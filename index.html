@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniPOS</title>
+  <link rel="stylesheet" href="./shared/common.css" />
+  <link rel="stylesheet" href="./index.css" />
+</head>
+<body>
+  <main class="cover-screen">
+    <div class="cover-content">
+      <div class="cover-logo">
+        <!-- 之後若有 Logo 圖，可取消下方註解並移除 h1 -->
+        <!-- <img src="./assets/cover/logo.png" alt="UniPOS" /> -->
+        <h1 class="game-title">UniPOS</h1>
+        <p class="game-subtitle">Playhouse Cashier Simulator</p>
+      </div>
+
+      <div class="cover-menu">
+        <a href="./lobby.html" class="btn btn-primary cover-btn" data-i18n="startGame">開始遊戲</a>
+        <button type="button" id="btn-open-settings" class="btn btn-secondary cover-btn" data-i18n="settings">設定</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 設定彈窗 -->
+  <div id="settings-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-box">
+      <h2 class="modal-title" data-i18n="settingsTitle">系統設定</h2>
+
+      <div class="setting-row">
+        <div class="setting-label-group">
+          <label for="volume-slider" data-i18n="volume">音量大小</label>
+          <span id="volume-value" class="volume-value">80%</span>
+        </div>
+        <input type="range" id="volume-slider" min="0" max="100" value="80" />
+      </div>
+
+      <div class="setting-row">
+        <span class="setting-label" data-i18n="language">語言</span>
+        <div class="lang-toggle">
+          <button type="button" class="lang-btn" data-lang="zh-TW">繁體中文</button>
+          <button type="button" class="lang-btn" data-lang="en">English</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-close-settings" class="btn btn-primary" data-i18n="close">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./shared/storage.js"></script>
+  <script src="./shared/common.js"></script>
+  <script src="./index.js"></script>
+</body>
+</html>
