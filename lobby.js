@@ -1,29 +1,28 @@
 // lobby.js
-// 座標以 16:9 地圖百分比計算，之後可視實際去背圖邊距微調 left / top / width
 const MAP_SPOTS = [
   {
     id: 'retail',
     icon: './assets/map/icon-store.png',
     path: './modules/retail/shop.html',
     left: '15%',
-    top: '25%',
-    width: '20%'
+    top: '25.5%',
+    width: '19.5%'
   },
   {
     id: 'ticketing',
     icon: './assets/map/icon-theater.png',
     path: './modules/ticketing/shop.html',
-    left: '41%',
+    left: '41.5%',
     top: '28%',
-    width: '24%'
+    width: '23.5%'
   },
   {
     id: 'booking',
     icon: './assets/map/icon-salon.png',
     path: './modules/booking/shop.html',
-    left: '64.5%',
-    top: '20%',
-    width: '19%'
+    left: '64%',
+    top: '20.5%',
+    width: '18%'
   },
   {
     id: 'rental',
@@ -31,23 +30,23 @@ const MAP_SPOTS = [
     path: './modules/rental/shop.html',
     left: '85.5%',
     top: '30%',
-    width: '21%'
+    width: '20.5%'
   },
   {
     id: 'pawn',
     icon: './assets/map/icon-appraise.png',
     path: './modules/pawn/shop.html',
     left: '19.5%',
-    top: '62%',
-    width: '23%'
+    top: '61%',
+    width: '22%'
   },
   {
     id: 'arcade',
     icon: './assets/map/icon-arcade.png',
     path: './modules/arcade/shop.html',
     left: '51.5%',
-    top: '74%',
-    width: '28%'
+    top: '72.5%',
+    width: '27%'
   }
 ];
 
@@ -82,9 +81,9 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.style.width = spot.width;
       btn.setAttribute('aria-label', labelText);
 
+      // 地圖上不顯示文字，僅保留建築圖標
       btn.innerHTML = `
         <img src="${spot.icon}" alt="${labelText}" class="map-pin-img" />
-        <span class="map-pin-label">${labelText}</span>
       `;
 
       btn.addEventListener('click', () => selectSpot(spot, btn));
