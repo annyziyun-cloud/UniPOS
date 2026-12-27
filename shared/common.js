@@ -77,3 +77,87 @@ function applyI18n() {
     el.textContent = t(key);
   });
 }
+
+// ================================
+// 全站共用按鍵音效系統（UniAudio）
+// ================================
+const UniAudio = (() => {
+  // 自動偵測根目錄路徑，確保未來在 modules/<id>/ 子資料夾內也能正確讀到音效
+  function getBasePath() {
+    const script = document.querySelector('script[src*="shared/common.js"]');
+    return script ? script.getAttribute('src').replace(/shared\/common\.js.*$/, '') : './';
+  }
+
+  const basePath = getBasePath();
+  const sounds = {
+    hover: new Audio(`${basePath}assets/audio/sfx-hover.mp3`),
+    click: new Audio(`${basePath}assets/audio/sfx-click.mp3`)
+  };
+
+  Object.values(sounds).forEach((audio) => {
+    audio.preload = 'auto';
+  });
+
+  function play(type) {
+    const { volume } = UniStorage.getSettings();
+    if (!sounds[type] || volume <= 0) return;
+
+    // 複製節點播放，避免快速滑過多個按鈕時音效被中斷
+    const instance = sounds[type].cloneNode();
+    instance.volume = Math.min(1, Math.max(0, volume / 100));
+    instance.play().catch(() => {
+      // 忽略瀏覽器在首次互動前阻擋自動播放的提示
+    });
+  }
+
+  return {
+    playHover: () => play('hover'),
+    playClick: () => play('click')
+  };
+})();
+
+// 全站自動綁定所有按鈕、連結與可點擊卡片
+document.addEventListener('DOMContentLoaded', () => {
+  const INTERACTIVE_SELECTOR = 'button, a, .btn, .module-card:not(.is-placeholder), [data-sfx]';
+  let currentHoverEl = null;
+
+  // 滑鼠移入播放 sfx-hover.mp3（避免在按鈕內部子元素移動時重複觸發）
+  document.addEventListener('mouseover', (e) => {
+    const target = e.target.closest(INTERACTIVE_SELECTOR);
+    if (target && target !== currentHoverEl) {
+      currentHoverEl = target;
+      UniAudio.playHover();
+    }
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    if (!currentHoverEl) return;
+    const related = e.relatedTarget;
+    if (!related || !currentHoverEl.contains(related)) {
+      currentHoverEl = null;
+    }
+  });
+
+  // 點擊播放 sfx-click.mp3；若是跳轉頁面的連結，延遲 180ms 讓音效完整播完
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest(INTERACTIVE_SELECTOR);
+    if (!target) return;
+
+    UniAudio.playClick();
+
+    const link = target.closest('a[href]');
+    if (
+      link &&
+      link.getAttribute('href') &&
+      !link.getAttribute('href').startsWith('#') &&
+      link.target !== '_blank' &&
+      !e.metaKey && !e.ctrlKey && !e.shiftKey
+    ) {
+      e.preventDefault();
+      const dest = link.href;
+      setTimeout(() => {
+        window.location.href = dest;
+      }, 180);
+    }
+  });
+});
