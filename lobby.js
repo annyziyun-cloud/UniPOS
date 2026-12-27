@@ -1,68 +1,108 @@
 // lobby.js
-const MODULES = [
-  { id: 'retail',    icon: '🛍️', path: './modules/retail/shop.html' },
-  { id: 'ticketing', icon: '🎟️', path: './modules/ticketing/shop.html' },
-  { id: 'booking',   icon: '📅', path: './modules/booking/shop.html' },
-  { id: 'rental',    icon: '⏱️', path: './modules/rental/shop.html' },
-  { id: 'pawn',      icon: '💎', path: './modules/pawn/shop.html' },
-  { id: 'arcade',    icon: '🪙', path: './modules/arcade/shop.html' }
+// 座標以 16:9 地圖百分比計算，之後可視實際去背圖邊距微調 left / top / width
+const MAP_SPOTS = [
+  {
+    id: 'retail',
+    icon: './assets/map/icon-store.png',
+    path: './modules/retail/shop.html',
+    left: '15%',
+    top: '25%',
+    width: '20%'
+  },
+  {
+    id: 'ticketing',
+    icon: './assets/map/icon-theater.png',
+    path: './modules/ticketing/shop.html',
+    left: '41%',
+    top: '28%',
+    width: '24%'
+  },
+  {
+    id: 'booking',
+    icon: './assets/map/icon-salon.png',
+    path: './modules/booking/shop.html',
+    left: '64.5%',
+    top: '20%',
+    width: '19%'
+  },
+  {
+    id: 'rental',
+    icon: './assets/map/icon-rentals.png',
+    path: './modules/rental/shop.html',
+    left: '85.5%',
+    top: '30%',
+    width: '21%'
+  },
+  {
+    id: 'pawn',
+    icon: './assets/map/icon-appraise.png',
+    path: './modules/pawn/shop.html',
+    left: '19.5%',
+    top: '62%',
+    width: '23%'
+  },
+  {
+    id: 'arcade',
+    icon: './assets/map/icon-arcade.png',
+    path: './modules/arcade/shop.html',
+    left: '51.5%',
+    top: '74%',
+    width: '28%'
+  }
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
-  const grid = document.getElementById('module-grid');
+  const pinsContainer = document.getElementById('map-pins');
   const modal = document.getElementById('confirm-modal');
   const confirmTitle = document.getElementById('confirm-title');
   const confirmMessage = document.getElementById('confirm-message');
   const btnYes = document.getElementById('btn-confirm-yes');
   const btnNo = document.getElementById('btn-confirm-no');
 
-  let selectedModule = null;
+  let selectedSpot = null;
+  let selectedEl = null;
 
   applyI18n();
-  renderCards();
+  renderMapPins();
 
-  function renderCards() {
-    grid.innerHTML = '';
+  function renderMapPins() {
+    pinsContainer.innerHTML = '';
 
-    MODULES.forEach((mod) => {
-      const saved = UniStorage.getModuleData(mod.id);
-      const isOpen = Boolean(saved && saved.shopName);
-      const badgeText = isOpen
-        ? `${saved.shopName} - ${t('statusOpen')}`
-        : t('statusPreparing');
+    MAP_SPOTS.forEach((spot) => {
+      const saved = UniStorage.getModuleData(spot.id);
+      const labelText = saved && saved.shopName
+        ? `${saved.shopName}`
+        : t(`${spot.id}_name`);
 
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'module-card';
-      card.innerHTML = `
-        <div class="card-top">
-          <div class="card-icon">${mod.icon}</div>
-          <span class="status-badge ${isOpen ? 'is-open' : 'is-prep'}">${badgeText}</span>
-        </div>
-        <div class="card-title">${t(`${mod.id}_name`)}</div>
-        <div class="card-tags">${t(`${mod.id}_tags`)}</div>
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'map-pin';
+      btn.style.left = spot.left;
+      btn.style.top = spot.top;
+      btn.style.width = spot.width;
+      btn.setAttribute('aria-label', labelText);
+
+      btn.innerHTML = `
+        <img src="${spot.icon}" alt="${labelText}" class="map-pin-img" />
+        <span class="map-pin-label">${labelText}</span>
       `;
 
-      card.addEventListener('click', () => openConfirmModal(mod));
-      grid.appendChild(card);
+      btn.addEventListener('click', () => selectSpot(spot, btn));
+      pinsContainer.appendChild(btn);
     });
-
-    // 角落的「＋ 敬請期待」卡片
-    const placeholder = document.createElement('div');
-    placeholder.className = 'module-card is-placeholder';
-    placeholder.innerHTML = `
-      <div class="placeholder-title">${t('comingSoon')}</div>
-      <div class="placeholder-desc">${t('comingSoonDesc')}</div>
-    `;
-    grid.appendChild(placeholder);
   }
 
-  function openConfirmModal(mod) {
-    selectedModule = mod;
-    confirmTitle.textContent = t(`${mod.id}_name`);
+  function selectSpot(spot, el) {
+    // 清除前一個放大狀態
+    if (selectedEl) {
+      selectedEl.classList.remove('is-selected');
+    }
 
-    // 未來導入存檔紀錄後，可在此檢查 UniStorage.getModuleData(mod.id)
-    // 若有紀錄，改顯示「目前已有紀錄，請問繼續遊戲還是覆蓋新開？」
+    selectedSpot = spot;
+    selectedEl = el;
+    selectedEl.classList.add('is-selected');
+
+    confirmTitle.textContent = t(`${spot.id}_name`);
     confirmMessage.textContent = t('confirmNewGameMsg');
 
     modal.classList.add('is-open');
@@ -72,7 +112,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function closeModal() {
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
-    selectedModule = null;
+
+    if (selectedEl) {
+      selectedEl.classList.remove('is-selected');
+      selectedEl = null;
+    }
+    selectedSpot = null;
   }
 
   btnNo.addEventListener('click', closeModal);
@@ -81,12 +126,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnYes.addEventListener('click', () => {
-    if (!selectedModule) return;
+    if (!selectedSpot) return;
 
-    // 各模組頁面尚未建立前，先以提示確認流程正常；
-    // 建立 modules/<id>/shop.html 後，改用下行跳轉即可：
-    // window.location.href = selectedModule.path;
-    alert(`即將開始【${t(`${selectedModule.id}_name`)}】（遊戲頁面尚未建立）`);
+    // 之後建立各店鋪頁面後，改用下方轉場並停止主畫面音樂：
+    // UniTransition.navigateTo(selectedSpot.path, { keepBgm: false });
+    alert(`即將進入【${t(`${selectedSpot.id}_name`)}】（遊戲頁面尚未建立）`);
     closeModal();
   });
 });
