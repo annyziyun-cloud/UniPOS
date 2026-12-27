@@ -19,18 +19,18 @@ const UniI18N = {
     no: '否',
     back: '← 返回',
     // 六大模組
-    retail_name: '一般零售',
-    retail_tags: '條碼結帳、找零收銀',
-    ticketing_name: '場次選位票務',
-    ticketing_tags: '劃位選座、票券列印',
-    booking_name: '預約服務',
-    booking_tags: '時段排程、顧客報到',
-    rental_name: '計時與租借制',
-    rental_tags: '開台計時、押金管理',
-    pawn_name: '二手收購 / 典當行',
-    pawn_tags: '估價折數、反向收銀',
-    arcade_name: '遊樂場代幣 / 儲值機',
-    arcade_tags: '現金換幣、點數兌換'
+    retail_name: '雜貨舖',
+    retail_tags: '掃碼結帳 · 找零銷售',
+    ticketing_name: '劇院',
+    ticketing_tags: '挑選位置 · 列印票根',
+    booking_name: '沙龍',
+    booking_tags: '安排時段 · 迎接貴賓',
+    rental_name: '時光驛站',
+    rental_tags: '開台計時 · 押金租借',
+    pawn_name: '鑑定屋',
+    pawn_tags: '鑑賞估價 · 現金收購',
+    arcade_name: '遊樂場',
+    arcade_tags: '兌換代幣 · 換取好禮'
   },
   'en': {
     // Cover
@@ -51,18 +51,18 @@ const UniI18N = {
     no: 'No',
     back: '← Back',
     // 6 Modules
-    retail_name: 'General Retail',
-    retail_tags: 'Barcode Scan, Cash Register',
-    ticketing_name: 'Seat Ticketing',
-    ticketing_tags: 'Seat Selection, Ticket Print',
-    booking_name: 'Booking Service',
-    booking_tags: 'Time Slots, Check-in',
-    rental_name: 'Time & Rental',
-    rental_tags: 'Live Timer, Deposit',
-    pawn_name: 'Pawn & Buyback',
-    pawn_tags: 'Appraisal, Reverse POS',
-    arcade_name: 'Arcade & Top-up',
-    arcade_tags: 'Token Exchange, Rewards'
+    retail_name: 'General Store',
+    retail_tags: 'Scan & Checkout',
+    ticketing_name: 'Theater',
+    ticketing_tags: 'Pick Seats · Print Tickets',
+    booking_name: 'Salon',
+    booking_tags: 'Schedule · Check-in',
+    rental_name: 'Time Waystation',
+    rental_tags: 'Live Timer · Rentals',
+    pawn_name: 'Appraisal Shop',
+    pawn_tags: 'Appraise · Buyback',
+    arcade_name: 'Arcade',
+    arcade_tags: 'Tokens · Prize Wall'
   }
 };
 
