@@ -66,12 +66,21 @@ const UniI18N = {
   }
 };
 
+function getSafeSettings() {
+  return typeof UniStorage !== 'undefined'
+    ? UniStorage.getSettings()
+    : { volume: 80, lang: 'zh-TW' };
+}
+
 function t(key) {
-  const { lang } = UniStorage.getSettings();
+  const { lang } = getSafeSettings();
   return (UniI18N[lang] && UniI18N[lang][key]) || UniI18N['zh-TW'][key] || key;
 }
 
 function applyI18n() {
+  const { lang } = getSafeSettings();
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     el.textContent = t(key);
@@ -99,11 +108,10 @@ const UniAudio = (() => {
     audio.preload = 'auto';
   });
 
-  // 背景音樂實例（僅在 data-bgm="main" 的頁面啟用）
   let bgm = null;
 
   function getNormalizedVolume() {
-    const { volume } = UniStorage.getSettings();
+    const { volume } = getSafeSettings();
     return Math.min(1, Math.max(0, volume / 100));
   }
 
@@ -119,27 +127,30 @@ const UniAudio = (() => {
   function initBgm() {
     const bgmMode = document.body.getAttribute('data-bgm');
 
-    // 若不是封面或大廳（例如進到各店面），自動清除秒數紀錄
+    // 非封面與大廳頁面（例如各店鋪模組）自動清除秒數紀錄
     if (bgmMode !== 'main') {
       sessionStorage.removeItem(BGM_TIME_KEY);
       return;
     }
+
+    if (bgm) return; // 避免重複建立實例
 
     bgm = new Audio(`${basePath}assets/audio/bg.mp3`);
     bgm.loop = true;
     bgm.preload = 'auto';
     bgm.volume = getNormalizedVolume();
 
-    // 讀取上一頁儲存的秒數並接續播放
     const savedTime = parseFloat(sessionStorage.getItem(BGM_TIME_KEY) || '0');
+
     const tryPlay = () => {
       if (savedTime > 0 && bgm.currentTime < 0.1) {
         if (!isNaN(bgm.duration) && savedTime < bgm.duration) {
           bgm.currentTime = savedTime;
         }
       }
+
       bgm.play().catch(() => {
-        // 若被瀏覽器擋住自動播放，在玩家第一次互動時立刻啟動
+        // 被瀏覽器阻擋自動播放時，於首次互動解鎖
         const unlock = () => {
           if (bgm && bgm.paused) {
             bgm.play().catch(() => {});
@@ -192,6 +203,7 @@ const UniAudio = (() => {
 // 頁面淡入淡出轉場控制
 const UniTransition = (() => {
   const DURATION = 380;
+  let isNavigating = false;
 
   function getOverlay() {
     let overlay = document.getElementById('page-transition');
@@ -205,8 +217,8 @@ const UniTransition = (() => {
   }
 
   function fadeIn() {
+    isNavigating = false;
     const overlay = getOverlay();
-    // 下一幀移除遮罩，觸發平滑淡入
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         overlay.classList.add('is-hidden');
@@ -215,6 +227,9 @@ const UniTransition = (() => {
   }
 
   function navigateTo(url, { keepBgm = true } = {}) {
+    if (isNavigating) return;
+    isNavigating = true;
+
     const overlay = getOverlay();
     overlay.classList.remove('is-hidden');
 
@@ -223,7 +238,6 @@ const UniTransition = (() => {
     }
 
     setTimeout(() => {
-      // 在跳轉前最後一刻存下精確秒數，讓下一頁無縫銜接
       if (keepBgm) {
         UniAudio.saveBgmState();
       }
@@ -234,7 +248,14 @@ const UniTransition = (() => {
   return { fadeIn, navigateTo };
 })();
 
-// 處理瀏覽器「上一頁」快取（避免停留在遮罩畫面）
+// 離開頁面時自動存下 BGM 秒數（支援瀏覽器返回／前進鍵）
+window.addEventListener('pagehide', () => {
+  if (document.body.getAttribute('data-bgm') === 'main') {
+    UniAudio.saveBgmState();
+  }
+});
+
+// 處理瀏覽器快取返回，避免停留在遮罩畫面
 window.addEventListener('pageshow', () => {
   UniTransition.fadeIn();
 });
@@ -278,25 +299,8 @@ document.addEventListener('DOMContentLoaded', () => {
       !e.metaKey && !e.ctrlKey && !e.shiftKey
     ) {
       e.preventDefault();
-      // 若連結指向 modules/ 底下，自動停止並重置主畫面音樂
       const isEnteringModule = link.getAttribute('href').includes('modules/');
       UniTransition.navigateTo(link.href, { keepBgm: !isEnteringModule });
     }
   });
 });
-
-/* 全站淡入淡出轉場遮罩（暖奶油白） */
-.page-transition-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: #fcf1e3;
-  z-index: 9999;
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity 0.38s ease;
-}
-
-.page-transition-overlay.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
