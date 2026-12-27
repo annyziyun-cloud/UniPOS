@@ -1,59 +1,232 @@
 /* index.css */
+:root {
+  --cover-cream: #fcf1e3;       /* 對齊 bg.jpg 外圍底色 */
+  --cover-tan: #d8b48e;         /* 左下角設定方塊色 */
+  --cover-tan-hover: #caa278;
+  --cover-social: #e5cbb0;      /* 右下角社群圓形色 */
+  --cover-social-hover: #d8b48e;
+  --cover-hint: #7e6656;        /* 中下方提示字色 */
+}
+
+body {
+  background-color: var(--cover-cream);
+  overflow: hidden;
+}
+
 .cover-screen {
-  min-height: 100vh;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  /* 預留封面背景美術圖位置：放圖後取消下行註解即可 */
-  /* background: url('./assets/cover/bg-cover.png') center / cover no-repeat; */
-  background: radial-gradient(circle at top, #fffdf9 0%, #efe9df 100%);
+  background-color: var(--cover-cream);
 }
 
-.cover-content {
-  text-align: center;
-  width: 100%;
-  max-width: 360px;
-  padding: 48px 32px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 28px;
-  box-shadow: var(--shadow-md);
-}
-
-.cover-logo {
-  margin-bottom: 40px;
-}
-
-.game-title {
-  font-size: 3rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: var(--text-main);
-}
-
-.game-subtitle {
-  margin-top: 6px;
-  font-size: 0.9rem;
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
-.cover-menu {
+/* 鎖定 16:9 舞台，確保標題永遠落在四格分鏡下緣 */
+.cover-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
 }
 
-.cover-btn {
+.cover-bg {
   width: 100%;
-  padding: 14px 24px;
-  font-size: 1.05rem;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
 }
 
-/* 設定視窗內部樣式 */
+/* 可點擊的標題圖片 */
+.title-link {
+  position: absolute;
+  left: 50%;
+  bottom: 9.5%;
+  transform: translateX(-50%);
+  width: 56%;
+  display: block;
+  cursor: pointer;
+  z-index: 5;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+.cover-title-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(74, 48, 36, 0.16));
+}
+
+.title-link:hover {
+  transform: translateX(-50%) scale(1.04) translateY(-3px);
+  filter: brightness(1.03);
+}
+
+.title-link:active {
+  transform: translateX(-50%) scale(0.98);
+}
+
+/* 中下方提示文字與柔和呼吸＋微浮動動畫 */
+.start-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 3.6%;
+  transform: translateX(-50%);
+  font-size: clamp(0.85rem, 1.55vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--cover-hint);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+  animation: hintFloatPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes hintFloatPulse {
+  0%, 100% {
+    opacity: 0.48;
+    transform: translate(-50%, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -4px);
+  }
+}
+
+/* ================================
+   左下方：純 CSS 齒輪設定按鈕
+================================ */
+.corner-settings-btn {
+  position: fixed;
+  left: 0;
+  bottom: 18px;
+  width: clamp(56px, 6.2vw, 76px);
+  height: clamp(56px, 6.2vw, 76px);
+  background-color: var(--cover-tan);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.corner-settings-btn:hover {
+  background-color: var(--cover-tan-hover);
+}
+
+.corner-settings-btn:hover .css-gear {
+  transform: rotate(45deg);
+}
+
+.css-gear {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+/* 8 個齒輪齒（由 4 條旋轉長條組成） */
+.gear-tooth {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 6px;
+  background-color: #ffffff;
+  border-radius: 2px;
+  transform-origin: center;
+}
+
+.gear-tooth:nth-child(1) { transform: translate(-50%, -50%) rotate(0deg); }
+.gear-tooth:nth-child(2) { transform: translate(-50%, -50%) rotate(45deg); }
+.gear-tooth:nth-child(3) { transform: translate(-50%, -50%) rotate(90deg); }
+.gear-tooth:nth-child(4) { transform: translate(-50%, -50%) rotate(135deg); }
+
+/* 齒輪外環與中空圓心 */
+.gear-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background-color: var(--cover-tan);
+  border: 5px solid #ffffff;
+  transition: background-color 0.2s ease;
+}
+
+.corner-settings-btn:hover .gear-core {
+  background-color: var(--cover-tan-hover);
+}
+
+/* ================================
+   右下方：純 CSS 社群圓形按鈕
+================================ */
+.corner-social-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: clamp(46px, 4.8vw, 58px);
+  height: clamp(46px, 4.8vw, 58px);
+  border-radius: 50%;
+  background-color: var(--cover-social);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.corner-social-btn:hover {
+  background-color: var(--cover-social-hover);
+  transform: translateY(-2px);
+}
+
+/* 純 CSS IG 相機圖示 */
+.css-ig {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid #ffffff;
+  border-radius: 7px;
+  display: block;
+}
+
+.css-ig::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2.5px solid #ffffff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.css-ig::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 3px;
+  height: 3px;
+  background-color: #ffffff;
+  border-radius: 50%;
+}
+
+/* 設定視窗內部樣式（維持原本結構） */
 .setting-row {
   margin-bottom: 20px;
 }
