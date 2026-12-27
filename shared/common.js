@@ -79,10 +79,11 @@ function applyI18n() {
 }
 
 // ================================
-// 全站共用按鍵音效系統（UniAudio）
+// 全站共用音效、背景音樂與轉場系統
 // ================================
 const UniAudio = (() => {
-  // 自動偵測根目錄路徑，確保未來在 modules/<id>/ 子資料夾內也能正確讀到音效
+  const BGM_TIME_KEY = 'unipos_bgm_time';
+
   function getBasePath() {
     const script = document.querySelector('script[src*="shared/common.js"]');
     return script ? script.getAttribute('src').replace(/shared\/common\.js.*$/, '') : './';
@@ -98,30 +99,154 @@ const UniAudio = (() => {
     audio.preload = 'auto';
   });
 
-  function play(type) {
-    const { volume } = UniStorage.getSettings();
-    if (!sounds[type] || volume <= 0) return;
+  // 背景音樂實例（僅在 data-bgm="main" 的頁面啟用）
+  let bgm = null;
 
-    // 複製節點播放，避免快速滑過多個按鈕時音效被中斷
+  function getNormalizedVolume() {
+    const { volume } = UniStorage.getSettings();
+    return Math.min(1, Math.max(0, volume / 100));
+  }
+
+  function playSfx(type) {
+    const vol = getNormalizedVolume();
+    if (!sounds[type] || vol <= 0) return;
+
     const instance = sounds[type].cloneNode();
-    instance.volume = Math.min(1, Math.max(0, volume / 100));
-    instance.play().catch(() => {
-      // 忽略瀏覽器在首次互動前阻擋自動播放的提示
-    });
+    instance.volume = vol;
+    instance.play().catch(() => {});
+  }
+
+  function initBgm() {
+    const bgmMode = document.body.getAttribute('data-bgm');
+
+    // 若不是封面或大廳（例如進到各店面），自動清除秒數紀錄
+    if (bgmMode !== 'main') {
+      sessionStorage.removeItem(BGM_TIME_KEY);
+      return;
+    }
+
+    bgm = new Audio(`${basePath}assets/audio/bg.mp3`);
+    bgm.loop = true;
+    bgm.preload = 'auto';
+    bgm.volume = getNormalizedVolume();
+
+    // 讀取上一頁儲存的秒數並接續播放
+    const savedTime = parseFloat(sessionStorage.getItem(BGM_TIME_KEY) || '0');
+    const tryPlay = () => {
+      if (savedTime > 0 && bgm.currentTime < 0.1) {
+        if (!isNaN(bgm.duration) && savedTime < bgm.duration) {
+          bgm.currentTime = savedTime;
+        }
+      }
+      bgm.play().catch(() => {
+        // 若被瀏覽器擋住自動播放，在玩家第一次互動時立刻啟動
+        const unlock = () => {
+          if (bgm && bgm.paused) {
+            bgm.play().catch(() => {});
+          }
+          document.removeEventListener('pointerdown', unlock);
+          document.removeEventListener('keydown', unlock);
+        };
+        document.addEventListener('pointerdown', unlock, { once: true });
+        document.addEventListener('keydown', unlock, { once: true });
+      });
+    };
+
+    if (bgm.readyState >= 1) {
+      tryPlay();
+    } else {
+      bgm.addEventListener('loadedmetadata', tryPlay, { once: true });
+    }
+  }
+
+  function updateVolume(volPercent) {
+    if (bgm) {
+      bgm.volume = Math.min(1, Math.max(0, volPercent / 100));
+    }
+  }
+
+  function saveBgmState() {
+    if (bgm && !bgm.paused) {
+      sessionStorage.setItem(BGM_TIME_KEY, String(bgm.currentTime));
+    }
+  }
+
+  function resetBgmState() {
+    if (bgm) {
+      bgm.pause();
+      bgm.currentTime = 0;
+    }
+    sessionStorage.removeItem(BGM_TIME_KEY);
   }
 
   return {
-    playHover: () => play('hover'),
-    playClick: () => play('click')
+    playHover: () => playSfx('hover'),
+    playClick: () => playSfx('click'),
+    initBgm,
+    updateVolume,
+    saveBgmState,
+    resetBgmState
   };
 })();
 
-// 全站自動綁定所有按鈕、連結與可點擊卡片
+// 頁面淡入淡出轉場控制
+const UniTransition = (() => {
+  const DURATION = 380;
+
+  function getOverlay() {
+    let overlay = document.getElementById('page-transition');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'page-transition';
+      overlay.className = 'page-transition-overlay is-hidden';
+      document.body.appendChild(overlay);
+    }
+    return overlay;
+  }
+
+  function fadeIn() {
+    const overlay = getOverlay();
+    // 下一幀移除遮罩，觸發平滑淡入
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        overlay.classList.add('is-hidden');
+      });
+    });
+  }
+
+  function navigateTo(url, { keepBgm = true } = {}) {
+    const overlay = getOverlay();
+    overlay.classList.remove('is-hidden');
+
+    if (!keepBgm) {
+      UniAudio.resetBgmState();
+    }
+
+    setTimeout(() => {
+      // 在跳轉前最後一刻存下精確秒數，讓下一頁無縫銜接
+      if (keepBgm) {
+        UniAudio.saveBgmState();
+      }
+      window.location.href = url;
+    }, DURATION);
+  }
+
+  return { fadeIn, navigateTo };
+})();
+
+// 處理瀏覽器「上一頁」快取（避免停留在遮罩畫面）
+window.addEventListener('pageshow', () => {
+  UniTransition.fadeIn();
+});
+
+// 全站自動綁定初始化、按鍵音效與連結轉場
 document.addEventListener('DOMContentLoaded', () => {
+  UniTransition.fadeIn();
+  UniAudio.initBgm();
+
   const INTERACTIVE_SELECTOR = 'button, a, .btn, .module-card:not(.is-placeholder), [data-sfx]';
   let currentHoverEl = null;
 
-  // 滑鼠移入播放 sfx-hover.mp3（避免在按鈕內部子元素移動時重複觸發）
   document.addEventListener('mouseover', (e) => {
     const target = e.target.closest(INTERACTIVE_SELECTOR);
     if (target && target !== currentHoverEl) {
@@ -138,7 +263,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 點擊播放 sfx-click.mp3；若是跳轉頁面的連結，延遲 180ms 讓音效完整播完
   document.addEventListener('click', (e) => {
     const target = e.target.closest(INTERACTIVE_SELECTOR);
     if (!target) return;
@@ -154,10 +278,9 @@ document.addEventListener('DOMContentLoaded', () => {
       !e.metaKey && !e.ctrlKey && !e.shiftKey
     ) {
       e.preventDefault();
-      const dest = link.href;
-      setTimeout(() => {
-        window.location.href = dest;
-      }, 180);
+      // 若連結指向 modules/ 底下，自動停止並重置主畫面音樂
+      const isEnteringModule = link.getAttribute('href').includes('modules/');
+      UniTransition.navigateTo(link.href, { keepBgm: !isEnteringModule });
     }
   });
 });
