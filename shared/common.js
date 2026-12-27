@@ -8,6 +8,7 @@ const UniI18N = {
     volume: '音量大小',
     language: '語言',
     close: '關閉',
+    clickToStart: '點擊標題開始遊戲。',
     // 大廳
     statusPreparing: '準備中',
     statusOpen: '營業中',
@@ -39,6 +40,7 @@ const UniI18N = {
     volume: 'Volume',
     language: 'Language',
     close: 'Close',
+    clickToStart: 'Click the title to start.',
     // Lobby
     statusPreparing: 'Preparing',
     statusOpen: 'Open',
