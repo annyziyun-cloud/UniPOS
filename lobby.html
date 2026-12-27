@@ -3,25 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UniPOS - Lobby</title>
+  <title>Uni-Open! - Town Map</title>
   <link rel="stylesheet" href="./shared/common.css" />
   <link rel="stylesheet" href="./lobby.css" />
 </head>
-<body>
-  <body data-bgm="main">
+<body data-bgm="main">
   <div id="page-transition" class="page-transition-overlay"></div>
+
+  <!-- 左上角返回封面按鈕 -->
   <a href="./index.html" class="lobby-back-btn" data-i18n="back">← 返回</a>
 
-  <main class="lobby-screen">
-    <section id="module-grid" class="module-grid" aria-label="營業模組列表">
-      <!-- 由 lobby.js 動態生成六大模組卡片 + 敬請期待卡片 -->
-    </section>
+  <!-- 滿版地圖大廳 -->
+  <main class="map-screen">
+    <div class="map-stage">
+      <img src="./assets/map/bg-map.jpg" alt="Uni-Open! 小鎮地圖" class="map-bg" />
+
+      <!-- 6 個可點擊的場所建築圖標（由 lobby.js 生成） -->
+      <div id="map-pins" class="map-pins" aria-label="小鎮場所列表"></div>
+    </div>
   </main>
 
   <!-- 開始新遊戲確認彈窗 -->
   <div id="confirm-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-box">
-      <h2 id="confirm-title" class="modal-title">一般零售</h2>
+      <h2 id="confirm-title" class="modal-title">雜貨舖</h2>
       <p id="confirm-message" class="confirm-message" data-i18n="confirmNewGameMsg">確認開始新遊戲嗎？</p>
       <div class="modal-actions">
         <button type="button" id="btn-confirm-no" class="btn btn-secondary" data-i18n="no">否</button>
