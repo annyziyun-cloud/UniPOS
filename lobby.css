@@ -132,3 +132,45 @@
   font-size: 1rem;
   line-height: 1.6;
 }
+
+/* 左上角懸浮返回鍵 */
+.lobby-back-btn {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.lobby-back-btn:hover {
+  background: var(--surface-soft);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.lobby-back-btn:active {
+  transform: scale(0.97);
+}
+
+/* 手機版上方多留一點空間，避免與第一張卡片重疊 */
+@media (max-width: 560px) {
+  .lobby-screen {
+    padding-top: 84px;
+  }
+
+  .lobby-back-btn {
+    top: 16px;
+    left: 16px;
+  }
+}
