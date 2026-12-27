@@ -1,0 +1,107 @@
+/* index.css */
+.cover-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  /* 預留封面背景美術圖位置：放圖後取消下行註解即可 */
+  /* background: url('./assets/cover/bg-cover.png') center / cover no-repeat; */
+  background: radial-gradient(circle at top, #fffdf9 0%, #efe9df 100%);
+}
+
+.cover-content {
+  text-align: center;
+  width: 100%;
+  max-width: 360px;
+  padding: 48px 32px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.cover-logo {
+  margin-bottom: 40px;
+}
+
+.game-title {
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-main);
+}
+
+.game-subtitle {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.cover-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cover-btn {
+  width: 100%;
+  padding: 14px 24px;
+  font-size: 1.05rem;
+}
+
+/* 設定視窗內部樣式 */
+.setting-row {
+  margin-bottom: 20px;
+}
+
+.setting-label-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.volume-value {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+#volume-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.setting-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.lang-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lang-btn {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-main);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lang-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
