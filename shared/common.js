@@ -161,3 +161,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+/* 全站淡入淡出轉場遮罩（暖奶油白） */
+.page-transition-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: #fcf1e3;
+  z-index: 9999;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.38s ease;
+}
+
+.page-transition-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
