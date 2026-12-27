@@ -16,6 +16,7 @@ const UniI18N = {
     confirmNewGameMsg: '確認開始新遊戲嗎？',
     yes: '是',
     no: '否',
+    back: '← 返回',
     // 六大模組
     retail_name: '一般零售',
     retail_tags: '條碼結帳、找零收銀',
@@ -46,6 +47,7 @@ const UniI18N = {
     confirmNewGameMsg: 'Start a new game?',
     yes: 'Yes',
     no: 'No',
+    back: '← Back',
     // 6 Modules
     retail_name: 'General Retail',
     retail_tags: 'Barcode Scan, Cash Register',
