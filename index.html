@@ -3,28 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UniPOS</title>
+  <title>Uni-Open!</title>
   <link rel="stylesheet" href="./shared/common.css" />
   <link rel="stylesheet" href="./index.css" />
 </head>
 <body>
   <main class="cover-screen">
-    <div class="cover-content">
-      <div class="cover-logo">
-        <!-- 之後若有 Logo 圖，可取消下方註解並移除 h1 -->
-        <!-- <img src="./assets/cover/logo.png" alt="UniPOS" /> -->
-        <h1 class="game-title">UniPOS</h1>
-        <p class="game-subtitle">Playhouse Cashier Simulator</p>
-      </div>
+    <!-- 置中 16:9 封面舞台，確保標題與背景分鏡比例鎖定 -->
+    <div class="cover-stage">
+      <img src="./assets/cover/bg.jpg" alt="Uni-Open! 背景" class="cover-bg" />
 
-      <div class="cover-menu">
-        <a href="./lobby.html" class="btn btn-primary cover-btn" data-i18n="startGame">開始遊戲</a>
-        <button type="button" id="btn-open-settings" class="btn btn-secondary cover-btn" data-i18n="settings">設定</button>
-      </div>
+      <!-- 點擊標題跳轉大廳 -->
+      <a href="./lobby.html" class="title-link" aria-label="開始遊戲">
+        <img src="./assets/cover/title.png" alt="UNI-OPEN!" class="cover-title-img" />
+      </a>
+
+      <!-- 中下方提示字樣 -->
+      <p class="start-hint" data-i18n="clickToStart">點擊標題開始遊戲。</p>
     </div>
+
+    <!-- 左下方：純 CSS 齒輪設定按鈕 -->
+    <button type="button" id="btn-open-settings" class="corner-settings-btn" aria-label="系統設定">
+      <span class="css-gear" aria-hidden="true">
+        <span class="gear-tooth"></span>
+        <span class="gear-tooth"></span>
+        <span class="gear-tooth"></span>
+        <span class="gear-tooth"></span>
+        <span class="gear-core"></span>
+      </span>
+    </button>
+
+    <!-- 右下方：純 CSS 社群圖示（目前暫不連結） -->
+    <button type="button" class="corner-social-btn" aria-label="社群連結">
+      <span class="css-ig" aria-hidden="true"></span>
+    </button>
   </main>
 
-  <!-- 設定彈窗 -->
+  <!-- 設定彈窗（沿用原本音量與語言功能） -->
   <div id="settings-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-box">
       <h2 class="modal-title" data-i18n="settingsTitle">系統設定</h2>
