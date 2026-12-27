@@ -30,11 +30,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === modal) closeModal();
   });
 
-  // 音量調整
+  // 音量調整（即時同步 BGM 與按鍵音效）
   volumeSlider.addEventListener('input', (e) => {
     const vol = Number(e.target.value);
     volumeValue.textContent = `${vol}%`;
     UniStorage.saveSettings({ volume: vol });
+    UniAudio.updateVolume(vol);
   });
 
   // 語言切換
