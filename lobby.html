@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniPOS - Lobby</title>
+  <link rel="stylesheet" href="./shared/common.css" />
+  <link rel="stylesheet" href="./lobby.css" />
+</head>
+<body>
+  <main class="lobby-screen">
+    <section id="module-grid" class="module-grid" aria-label="營業模組列表">
+      <!-- 由 lobby.js 動態生成六大模組卡片 + 敬請期待卡片 -->
+    </section>
+  </main>
+
+  <!-- 開始新遊戲確認彈窗 -->
+  <div id="confirm-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-box">
+      <h2 id="confirm-title" class="modal-title">一般零售</h2>
+      <p id="confirm-message" class="confirm-message" data-i18n="confirmNewGameMsg">確認開始新遊戲嗎？</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-no" class="btn btn-secondary" data-i18n="no">否</button>
+        <button type="button" id="btn-confirm-yes" class="btn btn-primary" data-i18n="yes">是</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./shared/storage.js"></script>
+  <script src="./shared/common.js"></script>
+  <script src="./lobby.js"></script>
+</body>
+</html>
