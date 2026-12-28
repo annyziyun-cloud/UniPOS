@@ -1,0 +1,427 @@
+/* modules/retail/css/storage.css */
+:root {
+  --wood-dark: #24160e;
+  --parchment-ink: #3c291d;
+  --pill-bg: rgba(252, 244, 232, 0.94);
+  --pill-border: #c9ae8c;
+  --brown-btn: #8d6b4c;
+  --brown-btn-hover: #74553a;
+}
+
+body {
+  background-color: var(--wood-dark);
+  overflow: hidden;
+}
+
+/* ================================
+   頂部資訊列（返回 & 存款）
+================================ */
+.storage-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.hud-pill {
+  pointer-events: auto;
+  background: var(--pill-bg);
+  border: 1.5px solid var(--pill-border);
+  color: var(--parchment-ink);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 12px rgba(20, 12, 8, 0.35);
+}
+
+.hud-back-btn {
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.hud-back-btn:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.hud-money {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.money-label {
+  font-size: 0.85rem;
+  color: #7d624c;
+}
+
+.money-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================
+   16:9 鎖定比例 5×4 貨架
+================================ */
+.storage-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--wood-dark);
+}
+
+.storage-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  user-select: none;
+}
+
+.storage-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* 5 欄 × 4 列網格（微調 padding 對齊木框邊緣） */
+.storage-grid {
+  position: absolute;
+  inset: 4.5% 2.6% 4% 2.6%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 2.2% 1.8%;
+}
+
+.shelf-cell {
+  position: relative;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6%;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shelf-cell.span-2 {
+  grid-column: span 2;
+}
+
+.shelf-cell:hover {
+  transform: scale(1.06);
+  z-index: 5;
+}
+
+.shelf-item-img {
+  max-width: 82%;
+  max-height: 86%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.35));
+  transition: filter 0.25s ease;
+}
+
+.shelf-cell.span-2 .shelf-item-img {
+  max-width: 72%;
+  max-height: 90%;
+}
+
+/* 庫存為 0 或未解鎖：復古灰褐色 */
+.shelf-cell.is-gray .shelf-item-img,
+.detail-img.is-gray {
+  filter: sepia(0.55) saturate(0.4) brightness(0.85) drop-shadow(0 3px 5px rgba(20, 12, 8, 0.28));
+}
+
+/* 右下角現貨數量圓圈 */
+.stock-badge {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  width: clamp(24px, 2.8vw, 38px);
+  height: clamp(24px, 2.8vw, 38px);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--parchment-ink);
+  font-size: clamp(0.78rem, 1.3vw, 1.1rem);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(20, 12, 8, 0.38);
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-cell.is-zero .stock-badge {
+  background: #e6dfd5;
+  color: #7d6d5f;
+}
+
+/* ================================
+   牛皮紙詳細視窗
+================================ */
+.detail-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 24px);
+  width: 100%;
+  max-width: 860px;
+}
+
+.nav-arrow {
+  background: transparent;
+  border: none;
+  color: #f6e7cf;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  cursor: pointer;
+  padding: 8px;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, color 0.2s ease;
+}
+
+.nav-arrow:hover {
+  color: #ffffff;
+  transform: scale(1.15);
+}
+
+.paper-card {
+  position: relative;
+  width: min(720px, 82vw);
+  min-height: 390px;
+  background: url('../../../assets/store/paper.png') center / 100% 100% no-repeat;
+  padding: clamp(26px, 4vw, 44px) clamp(26px, 4.5vw, 48px);
+  color: var(--parchment-ink);
+  filter: drop-shadow(0 16px 32px rgba(15, 9, 5, 0.55));
+}
+
+.paper-close {
+  position: absolute;
+  top: 22px;
+  right: 28px;
+  background: transparent;
+  border: none;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--parchment-ink);
+  cursor: pointer;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.paper-close:hover {
+  transform: scale(1.15);
+}
+
+.paper-body {
+  display: grid;
+  grid-template-columns: 0.9fr 1.25fr;
+  gap: 28px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+@media (max-width: 680px) {
+  .paper-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.paper-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.detail-img {
+  width: clamp(120px, 18vw, 190px);
+  height: clamp(120px, 18vw, 190px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(60, 41, 29, 0.2));
+}
+
+.detail-name {
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+.detail-desc {
+  font-size: clamp(0.88rem, 1.15vw, 1rem);
+  line-height: 1.75;
+  margin-bottom: 22px;
+  min-height: 76px;
+}
+
+.detail-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat-label {
+  font-weight: 800;
+  min-width: 52px;
+}
+
+.stat-value {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.price-input-pill,
+.stock-pill {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #e0cfb8;
+  border-radius: 999px;
+  padding: 5px 14px;
+  min-width: 88px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 800;
+}
+
+.price-input-pill input {
+  width: 48px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--parchment-ink);
+  outline: none;
+}
+
+.stat-arrow {
+  color: #6a8255;
+  font-weight: 900;
+}
+
+.brown-btn {
+  background: var(--brown-btn);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.brown-btn:hover {
+  background: var(--brown-btn-hover);
+}
+
+.brown-btn:active {
+  transform: scale(0.96);
+}
+
+.brown-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.detail-feedback {
+  min-height: 22px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #b83b3b;
+  margin-top: 4px;
+}
+
+.detail-feedback.is-success {
+  color: #2f6f4e;
+}
+
+.detail-locked {
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(60, 41, 29, 0.08);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ================================
+   叫貨數量小視窗
+================================ */
+.sub-modal {
+  z-index: 200;
+}
+
+.restock-box {
+  max-width: 340px;
+  text-align: center;
+}
+
+.restock-info {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.qty-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.qty-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-main);
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qty-btn:hover {
+  border-color: var(--accent);
+}
+
+.qty-val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  min-width: 36px;
+  font-variant-numeric: tabular-nums;
+}
+
+.restock-total {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.restock-error {
+  min-height: 20px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #b83b3b;
+}
