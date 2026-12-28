@@ -93,7 +93,7 @@ body {
   pointer-events: none;
 }
 
-/* 5 欄 × 4 列網格（整體往下移，讓物品貼近木頭層板） */
+/* 5 欄 × 4 列網格（鎖定每格尺寸，讓物品貼近木頭層板） */
 .storage-grid {
   position: absolute;
   inset: 6.2% 2.4% 2.4% 2.4%;
@@ -113,7 +113,7 @@ body {
   border: none;
   cursor: pointer;
   display: flex;
-  align-items: flex-end; /* 讓商品底部自然落在層板上 */
+  align-items: flex-end;
   justify-content: center;
   padding: 2% 14% 5% 4%;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -141,11 +141,11 @@ body {
   transition: filter 0.25s ease;
 }
 
-/* 掃帚：上下翻轉 + 轉正平躺 + 放大 */
+/* 掃帚：上下翻轉 + 水平平躺 + 放大 */
 .shelf-cell.span-2 .shelf-item-img {
-  max-width: 88%;
-  max-height: 92%;
-  transform: scaleY(-1) rotate(36deg) scale(1.65) translateY(-6%);
+  max-width: 86%;
+  max-height: 90%;
+  transform: scaleY(-1) rotate(-42deg) scale(1.5);
 }
 
 /* 右下角現貨數量圓圈 */
@@ -206,7 +206,6 @@ body {
   position: relative;
   width: min(940px, 84vw);
   min-height: 520px;
-  /* 放大背景圖以抵銷 paper.png 四周透明留白；若未來裁切過圖片可改回 100% 100% */
   background: url('../../../assets/store/paper.png') center / 172% 172% no-repeat;
   padding: clamp(44px, 5.2vw, 64px) clamp(44px, 5.8vw, 72px);
   color: var(--parchment-ink);
@@ -263,6 +262,13 @@ body {
   height: clamp(160px, 20vw, 240px);
   object-fit: contain;
   filter: drop-shadow(0 6px 12px rgba(60, 41, 29, 0.22));
+  transition: filter 0.25s ease;
+}
+
+/* 庫存為 0 或未解鎖：復古灰褐色（統一套用於貨架與詳細視窗） */
+.shelf-cell.is-gray .shelf-item-img,
+.detail-img.is-gray {
+  filter: sepia(0.55) saturate(0.4) brightness(0.85) drop-shadow(0 3px 5px rgba(20, 12, 8, 0.28));
 }
 
 .detail-name {
