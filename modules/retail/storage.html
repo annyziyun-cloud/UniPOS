@@ -13,7 +13,7 @@
   <!-- 頂部資訊列：左返回店鋪大廳 / 右目前存款 -->
   <header class="storage-hud">
     <a href="./shop.html" class="hud-pill hud-back-btn">← 返回</a>
-    <div class="hud-pill hud-money">
+    <div class="hud-pill hud-money" aria-label="目前存款">
       <span class="money-label">存款</span>
       <span id="money-display" class="money-val">60 G</span>
     </div>
@@ -28,11 +28,11 @@
   </main>
 
   <!-- 商品詳細資訊懸浮視窗（牛皮紙） -->
-  <div id="detail-modal" class="modal-overlay" aria-hidden="true">
+  <div id="detail-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-name" aria-hidden="true">
     <div class="detail-wrapper">
       <button type="button" id="btn-prev-item" class="nav-arrow nav-prev" aria-label="上一個商品">◀</button>
 
-      <div class="paper-card">
+      <div id="paper-card" class="paper-card">
         <button type="button" id="btn-close-detail" class="paper-close" aria-label="關閉">✕</button>
 
         <div class="paper-body">
@@ -46,8 +46,7 @@
           <div class="paper-right">
             <p id="detail-desc" class="detail-desc"></p>
 
-            <!-- 已解鎖操作區 -->
-            <div id="detail-unlocked-area" class="detail-stats">
+            <div class="detail-stats">
               <div class="stat-row">
                 <span class="stat-label">定價：</span>
                 <span id="detail-cost" class="stat-value">8 G</span>
@@ -56,10 +55,10 @@
               <div class="stat-row">
                 <label for="detail-price-input" class="stat-label">售價：</label>
                 <div class="price-input-pill">
-                  <input type="number" id="detail-price-input" min="1" step="1" />
+                  <input type="number" id="detail-price-input" min="1" step="1" inputmode="numeric" />
                   <span>G</span>
                 </div>
-                <span class="stat-arrow">➜</span>
+                <span class="stat-arrow" aria-hidden="true">➜</span>
                 <button type="button" id="btn-save-price" class="brown-btn">更改售價</button>
               </div>
 
@@ -68,17 +67,24 @@
                 <div class="stock-pill">
                   <span id="detail-stock">0</span> / 10
                 </div>
-                <span class="stat-arrow">➜</span>
+                <span class="stat-arrow" aria-hidden="true">➜</span>
                 <button type="button" id="btn-open-restock" class="brown-btn">叫貨</button>
               </div>
 
               <p id="detail-feedback" class="detail-feedback" aria-live="polite"></p>
             </div>
+          </div>
+        </div>
 
-            <!-- 未解鎖提示區 -->
-            <div id="detail-locked-area" class="detail-locked" hidden>
-              <p id="detail-lock-msg"></p>
-            </div>
+        <!-- 未解鎖遮罩（模糊背後內容並顯示鎖頭與解鎖條件） -->
+        <div id="detail-locked-area" class="paper-lock-overlay" hidden>
+          <div class="lock-badge">
+            <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor" />
+              <circle cx="12" cy="15.5" r="1.5" fill="#fbf1dc" />
+            </svg>
+            <p id="detail-lock-msg" class="lock-msg"></p>
           </div>
         </div>
       </div>
@@ -88,15 +94,15 @@
   </div>
 
   <!-- 叫貨數量選擇小視窗 -->
-  <div id="restock-modal" class="modal-overlay sub-modal" aria-hidden="true">
+  <div id="restock-modal" class="modal-overlay sub-modal" role="dialog" aria-modal="true" aria-labelledby="restock-title" aria-hidden="true">
     <div class="modal-box restock-box">
       <h3 id="restock-title" class="modal-title">叫貨</h3>
       <p id="restock-info" class="restock-info"></p>
 
       <div class="qty-picker">
-        <button type="button" id="btn-qty-minus" class="qty-btn">－</button>
+        <button type="button" id="btn-qty-minus" class="qty-btn" aria-label="減少數量">－</button>
         <span id="restock-qty" class="qty-val">1</span>
-        <button type="button" id="btn-qty-plus" class="qty-btn">＋</button>
+        <button type="button" id="btn-qty-plus" class="qty-btn" aria-label="增加數量">＋</button>
       </div>
 
       <p class="restock-total">
