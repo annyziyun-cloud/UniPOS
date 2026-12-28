@@ -127,8 +127,11 @@ document.addEventListener('DOMContentLoaded', () => {
   btnYes.addEventListener('click', () => {
     if (!selectedSpot) return;
 
-    // 之後建立各店鋪頁面後，改用下方轉場並停止主畫面音樂：
-    // UniTransition.navigateTo(selectedSpot.path, { keepBgm: false });
+    if (selectedSpot.id === 'retail') {
+      UniTransition.navigateTo(selectedSpot.path, { keepBgm: false });
+      return;
+    }
+
     alert(`即將進入【${t(`${selectedSpot.id}_name`)}】（遊戲頁面尚未建立）`);
     closeModal();
   });
