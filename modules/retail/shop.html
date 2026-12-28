@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uni-Open! - 雜貨舖</title>
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <link rel="stylesheet" href="./css/shop.css" />
+</head>
+<body>
+  <div id="page-transition" class="page-transition-overlay"></div>
+
+  <!-- 頂部固定資訊列：左返回、中店名、右時間 -->
+  <header class="shop-hud">
+    <div class="hud-left">
+      <a href="../../lobby.html" class="hud-back-btn" data-i18n="back">← 返回</a>
+    </div>
+
+    <div class="hud-center">
+      <h1 id="shop-name-display" class="hud-shop-name">XXX</h1>
+    </div>
+
+    <div class="hud-right">
+      <div id="shop-time-display" class="hud-time" aria-label="目前時間">07:00</div>
+    </div>
+  </header>
+
+  <!-- 16:9 鎖定比例店鋪舞台 -->
+  <main class="shop-screen">
+    <div class="shop-stage">
+      <img src="../../assets/store/bg-store.jpg" alt="雜貨舖店內背景" class="shop-bg" />
+
+      <!-- 1. 倉庫：補貨、叫貨、定價（左下木箱） -->
+      <a href="./storage.html" class="shop-hotspot hotspot-storage" aria-label="倉庫">
+        <img src="../../assets/store/icon-storage.png" alt="倉庫" class="hotspot-img" />
+      </a>
+
+      <!-- 2. 上架商品（中左藥水架） -->
+      <a href="./shelf.html" class="shop-hotspot hotspot-shelf" aria-label="上架商品">
+        <img src="../../assets/store/icon-shelf.png" alt="上架商品" class="hotspot-img" />
+      </a>
+
+      <!-- 3. 開業：進入收銀結帳（右門 Open 牌） -->
+      <a href="./pos.html" class="shop-hotspot hotspot-board" aria-label="開始營業">
+        <img src="../../assets/store/icon-board.png" alt="開始營業" class="hotspot-img" />
+      </a>
+
+      <!-- 4. 帳本：營運狀況（右下羽毛筆帳本） -->
+      <a href="./ledger.html" class="shop-hotspot hotspot-book" aria-label="查看帳本">
+        <img src="../../assets/store/icon-book.png" alt="查看帳本" class="hotspot-img" />
+      </a>
+    </div>
+  </main>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/common.js"></script>
+  <script src="./js/shop.js"></script>
+</body>
+</html>
