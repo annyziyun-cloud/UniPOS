@@ -2,6 +2,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const gridEl = document.getElementById('storage-grid');
   const moneyEl = document.getElementById('money-display');
+  const paperCard = document.getElementById('paper-card');
 
   // 詳細視窗元件
   const detailModal = document.getElementById('detail-modal');
@@ -12,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const detailPriceInput = document.getElementById('detail-price-input');
   const detailStock = document.getElementById('detail-stock');
   const detailFeedback = document.getElementById('detail-feedback');
-  const unlockedArea = document.getElementById('detail-unlocked-area');
   const lockedArea = document.getElementById('detail-locked-area');
   const lockMsg = document.getElementById('detail-lock-msg');
 
@@ -94,33 +94,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     detailName.textContent = `[ ${item.name} ]`;
     detailDesc.textContent = item.desc;
+    detailCost.textContent = `${item.cost} G`;
+    detailPriceInput.value = record.price;
+    detailStock.textContent = record.stock;
+
     detailFeedback.textContent = '';
     detailFeedback.classList.remove('is-success');
 
-    if (unlocked) {
-      unlockedArea.hidden = false;
-      lockedArea.hidden = true;
-      detailCost.textContent = `${item.cost} G`;
-      detailPriceInput.value = record.price;
-      detailStock.textContent = record.stock;
-      btnOpenRestock.disabled = record.stock >= RetailStore.MAX_STOCK;
-    } else {
-      unlockedArea.hidden = true;
-      lockedArea.hidden = false;
+    // 未解鎖時模糊頁面、顯示鎖頭並鎖死所有操作按鍵
+    paperCard.classList.toggle('is-locked', !unlocked);
+    lockedArea.hidden = unlocked;
+
+    detailPriceInput.disabled = !unlocked;
+    btnSavePrice.disabled = !unlocked;
+    btnOpenRestock.disabled = !unlocked || record.stock >= RetailStore.MAX_STOCK;
+
+    if (!unlocked) {
       lockMsg.textContent = `尚未解鎖\n存款達到 ${item.unlockAt} G 後自動解鎖`;
     }
   }
 
-  // 左右切換上下樣商品
-  btnPrevItem.addEventListener('click', () => {
-    currentIndex = (currentIndex - 1 + RETAIL_ITEMS.length) % RETAIL_ITEMS.length;
+  function stepItem(delta) {
+    currentIndex = (currentIndex + delta + RETAIL_ITEMS.length) % RETAIL_ITEMS.length;
     updateDetailView();
-  });
+  }
 
-  btnNextItem.addEventListener('click', () => {
-    currentIndex = (currentIndex + 1) % RETAIL_ITEMS.length;
-    updateDetailView();
-  });
+  // 左右切換上下樣商品
+  btnPrevItem.addEventListener('click', () => stepItem(-1));
+  btnNextItem.addEventListener('click', () => stepItem(1));
 
   btnCloseDetail.addEventListener('click', closeDetail);
   detailModal.addEventListener('click', (e) => {
@@ -128,10 +129,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 更改售價（防呆驗證）
-  btnSavePrice.addEventListener('click', () => {
+  function savePrice() {
     const item = RETAIL_ITEMS[currentIndex];
-    const newPrice = Math.floor(Number(detailPriceInput.value));
+    if (!RetailStore.isUnlocked(item, state)) return;
 
+    const newPrice = Math.floor(Number(detailPriceInput.value));
     detailFeedback.classList.remove('is-success');
 
     if (isNaN(newPrice) || newPrice < item.cost) {
@@ -151,14 +153,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     detailFeedback.classList.add('is-success');
     detailFeedback.textContent = `售價已更新為 ${newPrice} G！`;
+  }
+
+  btnSavePrice.addEventListener('click', savePrice);
+  detailPriceInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') savePrice();
   });
 
   // 開啟叫貨數量小視窗
   btnOpenRestock.addEventListener('click', () => {
     const item = RETAIL_ITEMS[currentIndex];
+    if (!RetailStore.isUnlocked(item, state)) return;
+
     const record = state.inventory[item.id];
     const maxCanOrder = RetailStore.MAX_STOCK - record.stock;
-
     if (maxCanOrder <= 0) return;
 
     orderQty = 1;
@@ -173,8 +181,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateRestockSummary() {
     const item = RETAIL_ITEMS[currentIndex];
+    const maxCanOrder = RetailStore.MAX_STOCK - state.inventory[item.id].stock;
+
     restockQtyEl.textContent = orderQty;
     restockTotalCostEl.textContent = `${orderQty * item.cost} G`;
+    btnQtyMinus.disabled = orderQty <= 1;
+    btnQtyPlus.disabled = orderQty >= maxCanOrder;
   }
 
   btnQtyMinus.addEventListener('click', () => {
@@ -225,5 +237,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     detailFeedback.classList.add('is-success');
     detailFeedback.textContent = `已叫貨 ${orderQty} 個，花費 ${totalCost} G！`;
+  });
+
+  // 鍵盤快捷操作（Esc 關閉視窗、左右鍵切換商品）
+  document.addEventListener('keydown', (e) => {
+    const isRestockOpen = restockModal.classList.contains('is-open');
+    const isDetailOpen = detailModal.classList.contains('is-open');
+
+    if (e.key === 'Escape') {
+      if (isRestockOpen) closeRestock();
+      else if (isDetailOpen) closeDetail();
+      return;
+    }
+
+    if (isDetailOpen && !isRestockOpen && document.activeElement !== detailPriceInput) {
+      if (e.key === 'ArrowLeft') stepItem(-1);
+      else if (e.key === 'ArrowRight') stepItem(1);
+    }
   });
 });
