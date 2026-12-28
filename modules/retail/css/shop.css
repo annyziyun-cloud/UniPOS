@@ -1,0 +1,170 @@
+/* modules/retail/css/shop.css */
+:root {
+  --store-wood-dark: #231812;
+  --store-parchment: rgba(252, 244, 232, 0.92);
+  --store-border: #c9ae8c;
+  --store-ink: #3f2d21;
+}
+
+body {
+  background-color: var(--store-wood-dark);
+  overflow: hidden;
+}
+
+/* ================================
+   頂部資訊列（左返回 / 中店名 / 右時間）
+================================ */
+.shop-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 24px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.hud-left {
+  justify-self: start;
+  pointer-events: auto;
+}
+
+.hud-center {
+  justify-self: center;
+  pointer-events: auto;
+}
+
+.hud-right {
+  justify-self: end;
+  pointer-events: auto;
+}
+
+.hud-back-btn,
+.hud-shop-name,
+.hud-time {
+  background: var(--store-parchment);
+  border: 1.5px solid var(--store-border);
+  color: var(--store-ink);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(20, 12, 8, 0.28);
+}
+
+.hud-back-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.hud-back-btn:hover {
+  background: #ffffff;
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.hud-back-btn:active {
+  transform: scale(0.96);
+}
+
+.hud-shop-name {
+  padding: 8px 28px;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.hud-time {
+  padding: 9px 20px;
+  font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+/* ================================
+   16:9 鎖定店鋪舞台
+================================ */
+.shop-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--store-wood-dark);
+}
+
+.shop-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  user-select: none;
+}
+
+.shop-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* ================================
+   四個互動圖標定位與手感
+================================ */
+.shop-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: block;
+  cursor: pointer;
+  z-index: 5;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+}
+
+.hotspot-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 8px rgba(28, 18, 12, 0.35));
+}
+
+.shop-hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.08) translateY(-3px);
+  z-index: 15;
+  filter: brightness(1.05);
+}
+
+.shop-hotspot:active {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
+/* 依 ex3.jpg 比例配置（後續可視實際去背圖邊距微調） */
+.hotspot-storage {
+  left: 24.5%;
+  top: 72%;
+  width: 16.5%;
+}
+
+.hotspot-shelf {
+  left: 41.8%;
+  top: 62%;
+  width: 11%;
+}
+
+.hotspot-board {
+  left: 70%;
+  top: 47%;
+  width: 7.5%;
+}
+
+.hotspot-book {
+  left: 66.5%;
+  top: 77.5%;
+  width: 14%;
+}
