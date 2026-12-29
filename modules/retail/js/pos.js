@@ -6,17 +6,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const DAY_START_MIN = 7 * 60;      // 07:00
   const DAY_END_MIN = 22 * 60;       // 22:00（共 900 遊戲分鐘 = 現實 15 分鐘）
   const TOTAL_REAL_SEC = 15 * 60;    // 現實 15 分鐘（1 秒 = 1 遊戲分鐘）
+  const CUSTOMER_INTERVAL_MS = 15000; // 結帳後固定 15 秒來下一位客人
   const OCCUPIED_TOKEN = '__OCCUPIED__';
 
+  // 8 位客人專屬立繪對位（x: 人物中心在原圖的水平百分比；y: 垂直微調；scale: 縮放倍率）
   const CUSTOMERS = [
-    { name: 'Clara', img: '../../assets/customer/Clara.png' },
-    { name: 'Damon', img: '../../assets/customer/Damon.png' },
-    { name: 'Elio', img: '../../assets/customer/Elio.png' },
-    { name: 'Elysia', img: '../../assets/customer/Elysia.png' },
-    { name: 'Harvey', img: '../../assets/customer/Harvey.png' },
-    { name: 'Lyra', img: '../../assets/customer/Lyra.png' },
-    { name: 'Morrigan', img: '../../assets/customer/Morrigan.png' },
-    { name: 'Soren', img: '../../assets/customer/Soren.png' }
+    { name: 'Clara',    img: '../../assets/customer/Clara.png',    x: 85, y: 6, scale: 1.12 },
+    { name: 'Damon',    img: '../../assets/customer/Damon.png',    x: 42, y: 4, scale: 1.24 },
+    { name: 'Elio',     img: '../../assets/customer/Elio.png',     x: 58, y: 8, scale: 1.05 },
+    { name: 'Elysia',   img: '../../assets/customer/Elysia.png',   x: 88, y: 6, scale: 1.14 },
+    { name: 'Harvey',   img: '../../assets/customer/Harvey.png',   x: 48, y: 6, scale: 1.08 },
+    { name: 'Lyra',     img: '../../assets/customer/Lyra.png',     x: 19, y: 6, scale: 1.08 },
+    { name: 'Morrigan', img: '../../assets/customer/Morrigan.png', x: 17, y: 8, scale: 1.08 },
+    { name: 'Soren',    img: '../../assets/customer/Soren.png',    x: 66, y: 6, scale: 1.08 }
   ];
 
   const GREETINGS = [
@@ -43,7 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnBack = document.getElementById('btn-pos-back');
   const btnEarlyClose = document.getElementById('btn-early-close');
 
-  const counterView = document.getElementById('counter-view');
   const customerImg = document.getElementById('customer-img');
   const speechBubble = document.getElementById('speech-bubble');
   const speechText = document.getElementById('speech-text');
@@ -67,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const plateCoinsEl = document.getElementById('plate-coins');
 
   const modalEl = document.getElementById('pos-modal');
+  const modalBoxEl = modalEl.querySelector('.pos-modal-box');
   const modalTitleEl = document.getElementById('pos-modal-title');
   const modalMsgEl = document.getElementById('pos-modal-msg');
   const modalActionsEl = document.getElementById('pos-modal-actions');
@@ -110,15 +112,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let todayRevenue = 0;
   let customerQueue = [];
 
-  // 當前客人狀態
   let currentCustomer = null;
-  let pendingItems = [];     // 尚未刷的商品（逐一出現）
-  let scannedItems = [];     // 已刷進清單的商品
+  let pendingItems = [];
+  let scannedItems = [];
   let currentTotal = 0;
   let customerPaid = 0;
   let changeDue = 0;
-  let plateMoney = [];       // [{ uid, value, type }]
-  let phase = 'idle';        // idle | greeting | scanning | change | farewell
+  let plateMoney = [];
+  let phase = 'idle'; // idle | greeting | scanning | change | farewell
 
   // ================================
   // 工具函式
@@ -146,7 +147,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
 
-  function showModal(title, message, buttons) {
+  function showModal(title, message, buttons, { isPaper = false } = {}) {
+    modalBoxEl.classList.toggle('is-paper', isPaper);
     modalTitleEl.textContent = title;
     modalMsgEl.textContent = message;
     modalActionsEl.innerHTML = '';
@@ -249,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     scheduleNextCustomer(1500);
   }
 
-  function scheduleNextCustomer(customDelayMs = null) {
+  function scheduleNextCustomer(customDelayMs = CUSTOMER_INTERVAL_MS) {
     if (!isDayRunning) return;
 
     const available = getAvailableShelvedItems();
@@ -261,29 +263,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (servedCount >= maxCustomersToday || customerQueue.length === 0) {
-      waitingBadge.textContent = '今天的客人都招待完囉，等待打烊或點擊返回結束。';
-      waitingBadge.hidden = false;
       btnEarlyClose.hidden = false;
+      waitingBadge.textContent = '今日好像沒有客人了~ 結束營業吧!';
+      waitingBadge.hidden = false;
       return;
     }
 
     waitingBadge.textContent = '正在等待下一位客人光臨…';
     waitingBadge.hidden = false;
 
-    // 依剩餘時間與剩餘客人數動態計算間隔（結帳越快，越容易接滿所有客人）
-    let delayMs = customDelayMs;
-    if (delayMs === null) {
-      const remainingSec = Math.max(10, TOTAL_REAL_SEC - elapsedSec);
-      const remainingCustomers = customerQueue.length;
-      const avgSec = remainingSec / (remainingCustomers + 0.5);
-      const clampedSec = Math.max(4, Math.min(avgSec * 0.45, 35));
-      delayMs = Math.floor(clampedSec * 1000);
-    }
-
     nextCustomerTimer = setTimeout(() => {
       if (!isDayRunning) return;
       spawnCustomer();
-    }, delayMs);
+    }, customDelayMs);
   }
 
   // ================================
@@ -324,9 +316,10 @@ document.addEventListener('DOMContentLoaded', () => {
     currentTotal = 0;
     scanErrorEl.textContent = '';
 
-    // 顯示客人上半身與右側打招呼氣泡（此時不顯示購買清單）
+    // 套用該客人專屬的水平置中與縮放校正
     customerImg.src = currentCustomer.img;
     customerImg.alt = currentCustomer.name;
+    customerImg.style.transform = `translateX(-${currentCustomer.x}%) translateY(${currentCustomer.y}%) scale(${currentCustomer.scale})`;
     customerImg.hidden = false;
 
     checkoutPanel.hidden = true;
@@ -338,7 +331,6 @@ document.addEventListener('DOMContentLoaded', () => {
     speechBubble.hidden = false;
   }
 
-  // 點擊氣泡對話框：打招呼 → 進入掃碼結帳；謝謝光臨 → 送走客人
   speechBubble.addEventListener('click', () => {
     if (phase === 'greeting') {
       speechBubble.hidden = true;
@@ -382,7 +374,6 @@ document.addEventListener('DOMContentLoaded', () => {
     currentTotal += item.price;
     scanErrorEl.textContent = '';
 
-    // 逐列新增（不合併）
     const li = document.createElement('li');
     li.className = 'checkout-row';
     li.innerHTML = `
@@ -412,7 +403,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // 找零階段（錢箱與金色小碟子）
   // ================================
   function calculateCustomerPayment(total) {
-    // 模擬客人以常見大鈔或整數金額付款
     const candidates = [];
     const next10 = Math.ceil(total / 10) * 10;
     const next50 = Math.ceil(total / 50) * 50;
@@ -446,7 +436,6 @@ document.addEventListener('DOMContentLoaded', () => {
     plateCoinsEl.innerHTML = '';
   }
 
-  // 點擊錢箱 5 個面額格子
   document.querySelectorAll('.cash-slot').forEach((slotBtn) => {
     slotBtn.addEventListener('click', () => {
       if (phase !== 'change') return;
@@ -455,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const type = slotBtn.dataset.type;
 
       if (type === 'bill') {
-        playSfx('../../assets/audio/sfx-paper.mp3', 2000); // 只播前 2 秒
+        playSfx('../../assets/audio/sfx-paper.mp3', 2000);
       } else {
         playSfx('../../assets/audio/sfx-coin.mp3');
       }
@@ -475,7 +464,6 @@ document.addEventListener('DOMContentLoaded', () => {
     img.className = `plate-money-item ${type === 'bill' ? 'is-bill' : 'is-coin'}`;
 
     if (type === 'bill') {
-      // 紙鈔：在下層，微幅錯落堆疊
       const left = 10 + Math.random() * 20;
       const top = 12 + Math.random() * 24;
       const rot = (Math.random() * 14) - 7;
@@ -484,7 +472,6 @@ document.addEventListener('DOMContentLoaded', () => {
       img.style.transform = `rotate(${rot}deg)`;
       plateBillsEl.appendChild(img);
     } else {
-      // 硬幣：在上層，隨機散落於碟子內
       const left = 6 + Math.random() * 68;
       const top = 8 + Math.random() * 62;
       const rot = Math.random() * 360;
@@ -494,7 +481,6 @@ document.addEventListener('DOMContentLoaded', () => {
       plateCoinsEl.appendChild(img);
     }
 
-    // 點擊碟子上的單一錢幣／紙鈔可收回
     img.addEventListener('click', () => {
       plateMoney = plateMoney.filter((m) => m.uid !== uid);
       img.remove();
@@ -516,7 +502,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 結帳成功：扣除庫存、增加存款、寫入帳本
     scannedItems.forEach((it) => {
       if (state.inventory[it.id] && state.inventory[it.id].stock > 0) {
         state.inventory[it.id].stock -= 1;
@@ -537,7 +522,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     RetailStore.saveState(state);
 
-    // 回到櫃檯顯示「謝謝光臨～」
     registerView.hidden = true;
     checkoutPanel.hidden = true;
     phase = 'farewell';
@@ -557,12 +541,11 @@ document.addEventListener('DOMContentLoaded', () => {
     customerImg.hidden = true;
     counterItemBtn.hidden = true;
 
-    // 檢查是否已全部賣光
     if (getAvailableShelvedItems().length === 0) {
       btnEarlyClose.hidden = false;
     }
 
-    scheduleNextCustomer();
+    scheduleNextCustomer(CUSTOMER_INTERVAL_MS);
   }
 
   // ================================
@@ -580,7 +563,8 @@ document.addEventListener('DOMContentLoaded', () => {
         label: '回到店鋪大廳',
         primary: true,
         onClick: () => { window.location.href = './shop.html'; }
-      }]
+      }],
+      { isPaper: true }
     );
   }
 
@@ -593,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
         {
           label: '確認打烊',
           primary: true,
-          onClick: () => endBusinessDay('已提早結束今日營業！')
+          onClick: () => endBusinessDay('已結束今日營業！')
         }
       ]
     );
