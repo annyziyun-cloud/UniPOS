@@ -121,28 +121,26 @@ body {
   inset: 0;
 }
 
-/* 16:9 人物立繪裁切區：底部對齊 bg-store.jpg 櫃檯桌面線 */
+/* 16:9 人物立繪裁切區：底部精準對齊 bg-store.jpg 櫃檯桌面線 */
 .customer-frame {
   position: absolute;
-  left: 15%;
-  top: 17%;
-  width: 34%;
-  height: 60.5%;
+  left: 14%;
+  top: 15%;
+  width: 35%;
+  height: 62.5%;
   overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
   pointer-events: none;
   z-index: 4;
 }
 
 .customer-img {
-  width: 155%;
-  height: auto;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  width: auto;
   max-width: none;
-  object-fit: cover;
-  object-position: center top;
-  transform: translateY(16%);
+  transform-origin: center bottom;
   filter: drop-shadow(0 6px 12px rgba(20, 12, 8, 0.25));
   transition: opacity 0.28s ease;
 }
@@ -150,9 +148,9 @@ body {
 /* 客人右側氣泡對話框 */
 .speech-bubble {
   position: absolute;
-  left: 48%;
-  top: 30%;
-  max-width: 34%;
+  left: 47%;
+  top: 28%;
+  max-width: 36%;
   background: rgba(255, 250, 240, 0.96);
   border: 2.5px solid #8d6b4c;
   border-radius: 22px;
@@ -285,7 +283,7 @@ body {
   position: relative;
   z-index: 2;
   height: 100%;
-  padding: 13% 12% 11% 12%;
+  padding: 13% 13% 11.5% 13%;
   display: flex;
   flex-direction: column;
   color: var(--parchment-ink);
@@ -293,60 +291,63 @@ body {
 
 .checkout-title {
   text-align: center;
-  font-size: clamp(1.15rem, 1.8vw, 1.6rem);
+  font-size: clamp(1.25rem, 1.95vw, 1.75rem);
   font-weight: 900;
   letter-spacing: 0.14em;
-  margin-bottom: 8%;
+  margin-bottom: 6%;
 }
 
+/* 清單放大、視覺置中 */
 .checkout-list {
   list-style: none;
   flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-right: 6px;
+  justify-content: center;
+  gap: 16px;
+  padding: 6px 8px;
 }
 
 .checkout-row {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
-  gap: 10px;
-  font-size: clamp(0.9rem, 1.3vw, 1.15rem);
+  gap: 12px;
+  font-size: clamp(1.05rem, 1.55vw, 1.42rem);
   font-weight: 800;
 }
 
 .checkout-dots {
   border-bottom: 2px dotted rgba(60, 41, 29, 0.45);
-  margin: 0 4px;
+  margin: 0 6px;
 }
 
 .scan-error {
-  min-height: 22px;
-  font-size: clamp(0.82rem, 1.05vw, 0.96rem);
+  min-height: 24px;
+  font-size: clamp(0.88rem, 1.15vw, 1.05rem);
   font-weight: 800;
   color: #b83b3b;
   text-align: center;
   margin: 6px 0;
 }
 
+/* 底部按鈕與總計（右側留白避開蘑菇與錢袋插畫） */
 .checkout-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 8px;
+  padding: 8px 18% 0 0;
 }
 
 .btn-confirm-list {
-  background: rgba(255, 250, 240, 0.9);
+  background: rgba(255, 250, 240, 0.92);
   border: 2px solid var(--parchment-ink);
   color: var(--parchment-ink);
   border-radius: 999px;
-  padding: 8px 24px;
-  font-size: clamp(0.88rem, 1.2vw, 1.08rem);
+  padding: 9px 26px;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
   font-weight: 800;
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.2s ease;
@@ -362,26 +363,28 @@ body {
 }
 
 .checkout-total {
-  font-size: clamp(1rem, 1.45vw, 1.3rem);
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 等客中提示 */
 .waiting-badge {
   position: absolute;
   left: 50%;
-  bottom: 10%;
+  bottom: 9%;
   transform: translateX(-50%);
-  background: rgba(35, 24, 18, 0.82);
+  background: rgba(35, 24, 18, 0.86);
   border: 1.5px solid #c9ae8c;
   color: #fbf1dc;
   border-radius: 999px;
-  padding: 10px 26px;
-  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  padding: 11px 28px;
+  font-size: clamp(0.92rem, 1.25vw, 1.1rem);
   font-weight: 700;
   letter-spacing: 0.06em;
   z-index: 16;
+  white-space: nowrap;
 }
 
 .waiting-badge[hidden] {
@@ -408,12 +411,12 @@ body {
   backdrop-filter: blur(2px);
 }
 
-/* 左側木頭錢箱 */
+/* 左側木頭錢箱（放大佔比） */
 .register-box {
   position: absolute;
-  left: 4%;
-  top: 7.5%;
-  width: 58%;
+  left: 2.5%;
+  top: 9%;
+  width: 63%;
   aspect-ratio: 1.48 / 1;
   z-index: 2;
 }
@@ -427,42 +430,58 @@ body {
   filter: drop-shadow(0 14px 26px rgba(10, 6, 3, 0.6));
 }
 
-/* 5 個面額點擊感應區（依 icon-register.png 格子對齊） */
+/* 5 個面額點擊感應區（移除大方框，改為中央暖金發光小圓圈） */
 .cash-slot {
   position: absolute;
   background: transparent;
-  border: 2px solid transparent;
-  border-radius: 10px;
+  border: none;
+  outline: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.cash-slot:hover {
-  background: rgba(255, 244, 210, 0.16);
-  border-color: rgba(255, 232, 168, 0.7);
+.cash-slot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(32px, 3.6vw, 48px);
+  height: clamp(32px, 3.6vw, 48px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.7);
+  background: radial-gradient(circle, rgba(255, 248, 210, 0.92) 0%, rgba(255, 215, 115, 0.45) 55%, rgba(255, 215, 115, 0) 75%);
+  box-shadow: 0 0 18px 4px rgba(255, 224, 130, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-.cash-slot:active {
-  background: rgba(255, 244, 210, 0.28);
+.cash-slot:hover::after {
+  opacity: 0.9;
+  transform: translate(-50%, -50%) scale(1);
 }
 
-.slot-1g   { left: 6%;  top: 12%; width: 27%; height: 38%; }
-.slot-5g   { left: 36%; top: 12%; width: 27%; height: 38%; }
-.slot-10g  { left: 66%; top: 12%; width: 28%; height: 38%; }
-.slot-50g  { left: 6%;  top: 55%; width: 42%; height: 37%; }
-.slot-100g { left: 52%; top: 55%; width: 42%; height: 37%; }
+.cash-slot:active::after {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.28);
+}
 
-/* 右上控制區：完成結帳 + 應找牛皮紙條 + 清空重拿 */
+.slot-1g   { left: 6%;  top: 13%; width: 27%; height: 37%; }
+.slot-5g   { left: 36%; top: 13%; width: 27%; height: 37%; }
+.slot-10g  { left: 66%; top: 13%; width: 28%; height: 37%; }
+.slot-50g  { left: 6%;  top: 56%; width: 42%; height: 36%; }
+.slot-100g { left: 52%; top: 56%; width: 42%; height: 36%; }
+
+/* 右上控制區：完成結帳 + 應找牛皮紙條（往下置中） + 清空重拿 */
 .register-controls {
   position: absolute;
-  right: 5%;
-  top: 10%;
-  width: 30%;
+  right: 3.5%;
+  top: 13%;
+  width: 29%;
   z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .btn-finish-checkout {
@@ -494,14 +513,15 @@ body {
 .change-note {
   width: 100%;
   max-width: 270px;
+  margin-top: 8px;
   background: linear-gradient(145deg, #fbf1dc 0%, #eed9b5 100%);
   border: 2px solid #c9ae8c;
   border-radius: 14px;
-  padding: 10px 16px;
+  padding: 12px 18px;
   color: var(--parchment-ink);
-  font-size: clamp(0.88rem, 1.15vw, 1.04rem);
+  font-size: clamp(0.95rem, 1.25vw, 1.12rem);
   font-weight: 800;
-  line-height: 1.65;
+  line-height: 1.7;
   text-align: center;
   box-shadow: 0 6px 16px rgba(10, 6, 3, 0.35);
 }
@@ -512,12 +532,12 @@ body {
 }
 
 .btn-clear-plate {
-  background: rgba(252, 244, 232, 0.9);
+  background: rgba(252, 244, 232, 0.92);
   border: 1.5px solid #c9ae8c;
   color: var(--parchment-ink);
   border-radius: 999px;
-  padding: 6px 18px;
-  font-size: clamp(0.8rem, 1vw, 0.92rem);
+  padding: 7px 20px;
+  font-size: clamp(0.84rem, 1.05vw, 0.96rem);
   font-weight: 800;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.15s ease;
@@ -533,7 +553,7 @@ body {
 
 .change-error {
   min-height: 22px;
-  font-size: clamp(0.82rem, 1.05vw, 0.95rem);
+  font-size: clamp(0.85rem, 1.1vw, 0.98rem);
   font-weight: 800;
   color: #ffb3a7;
   text-align: center;
@@ -543,9 +563,9 @@ body {
 /* 右下金色找零小碟子 */
 .plate-zone {
   position: absolute;
-  right: 3.5%;
-  bottom: 4%;
-  width: 45%;
+  right: 2.8%;
+  bottom: 3.5%;
+  width: 42%;
   aspect-ratio: 1.62 / 1;
   z-index: 3;
 }
@@ -593,7 +613,7 @@ body {
 }
 
 /* ================================
-   通用彈窗
+   通用彈窗 & 牛皮紙打烊結算視窗
 ================================ */
 .pos-modal-box {
   max-width: 420px;
@@ -605,4 +625,38 @@ body {
   line-height: 1.75;
   color: var(--text-muted);
   white-space: pre-line;
+}
+
+/* 今日打烊結算：套用 assets/store/paper.png */
+.pos-modal-box.is-paper {
+  max-width: 560px;
+  width: min(560px, 88vw);
+  min-height: 360px;
+  background: url('../../../assets/store/paper.png') center / 172% 172% no-repeat;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 18px 36px rgba(15, 9, 5, 0.58));
+  padding: clamp(42px, 5vw, 56px) clamp(36px, 5vw, 54px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--parchment-ink);
+}
+
+.pos-modal-box.is-paper .modal-title {
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  color: var(--parchment-ink);
+  margin-bottom: 14px;
+}
+
+.pos-modal-box.is-paper .pos-modal-msg {
+  font-size: clamp(1.02rem, 1.35vw, 1.18rem);
+  font-weight: 700;
+  color: var(--parchment-ink);
+  line-height: 1.9;
+}
+
+.pos-modal-box.is-paper .modal-actions {
+  margin-top: 24px;
+  justify-content: center;
 }
