@@ -145,33 +145,35 @@ body {
   transition: opacity 0.28s ease;
 }
 
-/* 客人右側氣泡對話框 */
+/* 客人右側氣泡對話框（放大字體與間距） */
 .speech-bubble {
   position: absolute;
-  left: 47%;
-  top: 28%;
-  max-width: 36%;
-  background: rgba(255, 250, 240, 0.96);
+  left: 46%;
+  top: 26%;
+  min-width: 24%;
+  max-width: 42%;
+  background: rgba(255, 250, 240, 0.97);
   border: 2.5px solid #8d6b4c;
-  border-radius: 22px;
-  padding: 16px 22px 14px;
+  border-radius: 24px;
+  padding: 20px 28px 16px;
   color: var(--parchment-ink);
   text-align: left;
   cursor: pointer;
   z-index: 15;
-  box-shadow: 0 10px 24px rgba(20, 12, 8, 0.28);
+  box-shadow: 0 10px 26px rgba(20, 12, 8, 0.3);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   transition: transform 0.18s ease, box-shadow 0.2s ease;
 }
 
+/* 預設（客人說話）：小三角形朝左指向客人 */
 .speech-bubble::before {
   content: '';
   position: absolute;
-  left: -14px;
-  top: 28px;
-  border-width: 10px 14px 10px 0;
+  left: -16px;
+  top: 32px;
+  border-width: 11px 16px 11px 0;
   border-style: solid;
   border-color: transparent #8d6b4c transparent transparent;
 }
@@ -179,11 +181,36 @@ body {
 .speech-bubble::after {
   content: '';
   position: absolute;
-  left: -10px;
-  top: 30px;
-  border-width: 8px 12px 8px 0;
+  left: -12px;
+  top: 34px;
+  border-width: 9px 14px 9px 0;
   border-style: solid;
-  border-color: transparent rgba(255, 250, 240, 0.96) transparent transparent;
+  border-color: transparent rgba(255, 250, 240, 0.97) transparent transparent;
+}
+
+/* 店員說話（謝謝光臨）：小三角形改為朝下指向玩家 */
+.speech-bubble.is-player {
+  left: 48%;
+  top: 38%;
+  text-align: center;
+}
+
+.speech-bubble.is-player::before {
+  left: 50%;
+  top: auto;
+  bottom: -16px;
+  transform: translateX(-50%);
+  border-width: 16px 11px 0 11px;
+  border-color: #8d6b4c transparent transparent transparent;
+}
+
+.speech-bubble.is-player::after {
+  left: 50%;
+  top: auto;
+  bottom: -12px;
+  transform: translateX(-50%);
+  border-width: 14px 9px 0 9px;
+  border-color: rgba(255, 250, 240, 0.97) transparent transparent transparent;
 }
 
 .speech-bubble:hover {
@@ -196,14 +223,14 @@ body {
 }
 
 .speech-text {
-  font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+  font-size: clamp(1.1rem, 1.55vw, 1.38rem);
   font-weight: 800;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .speech-hint {
   align-self: flex-end;
-  font-size: clamp(0.75rem, 0.95vw, 0.85rem);
+  font-size: clamp(0.84rem, 1.05vw, 0.96rem);
   font-weight: 700;
   color: #8d6b4c;
 }
@@ -332,13 +359,13 @@ body {
   margin: 6px 0;
 }
 
-/* 底部按鈕與總計（右側留白避開蘑菇與錢袋插畫） */
+/* 底部按鈕與總計：並排於左側，完全避開右下角蘑菇與錢袋插畫 */
 .checkout-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 18% 0 0;
+  justify-content: flex-start;
+  gap: 20px;
+  padding: 8px 0 0 0;
 }
 
 .btn-confirm-list {
