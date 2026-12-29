@@ -1,0 +1,379 @@
+/* modules/retail/css/shelf.css */
+:root {
+  --wood-dark: #24160e;
+  --parchment-ink: #3c291d;
+  --pill-bg: rgba(252, 244, 232, 0.94);
+  --pill-border: #c9ae8c;
+  --brown-btn: #8d6b4c;
+  --brown-btn-hover: #74553a;
+}
+
+body {
+  background-color: var(--wood-dark);
+  overflow: hidden;
+}
+
+/* ================================
+   頂部資訊列
+================================ */
+.shelf-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.hud-pill {
+  pointer-events: auto;
+  background: var(--pill-bg);
+  border: 1.5px solid var(--pill-border);
+  color: var(--parchment-ink);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 12px rgba(20, 12, 8, 0.35);
+}
+
+.hud-back-btn {
+  text-decoration: none;
+  user-select: none;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.hud-back-btn:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.hud-back-btn:active {
+  transform: scale(0.96);
+}
+
+.hud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-label {
+  font-size: 0.85rem;
+  color: #7d624c;
+}
+
+.status-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================
+   16:9 鎖定比例 3×4 展示架
+================================ */
+.shelf-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--wood-dark);
+}
+
+.shelf-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  user-select: none;
+}
+
+.shelf-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* 4 欄 × 3 列網格（對齊 bg-shelf.png 的木頭層板與告示牌） */
+.shelf-grid {
+  position: absolute;
+  inset: 5.5% 5.5% 4.5% 5.5%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 2.5% 2.6%;
+}
+
+/* 單一上架格位 */
+.shelf-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shelf-slot.span-2 {
+  grid-column: span 2;
+}
+
+.shelf-slot:hover {
+  transform: scale(1.03);
+  z-index: 6;
+}
+
+/* 上方木頭告示牌文字區 */
+.slot-price {
+  height: 36%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1rem, 2.1vw, 1.95rem);
+  font-weight: 900;
+  color: #24160e;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 0 rgba(255, 240, 215, 0.35);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* 飛行帚跨兩格時，價錢只對齊左側那塊告示牌 */
+.shelf-slot.span-2 .slot-price {
+  width: 48.6%;
+}
+
+/* 下方商品擺放區 */
+.slot-items {
+  position: relative;
+  height: 64%;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2%;
+  padding: 0 4% 4% 4%;
+  pointer-events: none;
+}
+
+/* 一般小物件：一格兩個 */
+.slot-items.is-pair .slot-img {
+  width: 46%;
+  max-height: 92%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.38));
+}
+
+/* 大物件（帽子）：一格一個 */
+.slot-items.is-single .slot-img {
+  width: 78%;
+  max-height: 96%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(20, 12, 8, 0.4));
+}
+
+/* 掃把：兩格一個，上下翻轉並平躺 */
+.slot-items.is-wide .slot-img {
+  width: 68%;
+  max-height: 115%;
+  object-fit: contain;
+  transform: scaleY(-1) rotate(-42deg) scale(1.55) translateY(-6%);
+  filter: drop-shadow(0 5px 8px rgba(20, 12, 8, 0.4));
+}
+
+/* 空格位提示（滑鼠移入時微亮顯示 ＋） */
+.slot-empty-hint {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px dashed rgba(252, 244, 232, 0.55);
+  color: rgba(252, 244, 232, 0.8);
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12%;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.shelf-slot:hover .slot-empty-hint {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+/* 庫存為 0：變灰並蓋上「已售完」標籤 */
+.shelf-slot.is-sold-out .slot-img {
+  filter: sepia(0.55) saturate(0.35) brightness(0.8) drop-shadow(0 3px 5px rgba(20, 12, 8, 0.3));
+}
+
+.sold-out-tag {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  background: rgba(168, 52, 46, 0.92);
+  color: #fff8ee;
+  border: 1.5px solid #f7dec4;
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: clamp(0.75rem, 1.15vw, 0.98rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 4px 10px rgba(20, 12, 8, 0.4);
+  white-space: nowrap;
+}
+
+/* ================================
+   選擇上架商品彈窗
+================================ */
+.picker-card {
+  width: min(760px, 90vw);
+  max-height: 82vh;
+  background: #fbf1dc;
+  border: 2px solid #c9ae8c;
+  border-radius: 22px;
+  box-shadow: 0 20px 44px rgba(15, 9, 5, 0.55);
+  padding: 24px 28px;
+  color: var(--parchment-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.picker-close {
+  background: transparent;
+  border: none;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--parchment-ink);
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.picker-close:hover {
+  color: var(--brown-btn-hover);
+}
+
+.picker-hint {
+  font-size: 0.92rem;
+  color: #7d624c;
+}
+
+.picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+
+.picker-item {
+  position: relative;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #dec9ab;
+  border-radius: 16px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--parchment-ink);
+  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.picker-item:hover:not(:disabled) {
+  border-color: var(--brown-btn);
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.picker-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.picker-item-img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+}
+
+.picker-item-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.picker-item-meta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #7d624c;
+}
+
+.picker-item-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #8d6b4c;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.picker-item-badge.is-warn {
+  background: #b83b3b;
+}
+
+.picker-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 6px;
+}
+
+.btn-remove {
+  background: #b84a42;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 22px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-remove:hover {
+  background: #983a33;
+}
+
+.btn-remove:active {
+  transform: scale(0.96);
+}
