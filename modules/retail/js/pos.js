@@ -33,7 +33,17 @@ document.addEventListener('DOMContentLoaded', () => {
     '嗨！路過聞到魔藥的香氣就進來看看了。',
     '早安～這些剛好是我今天需要的！',
     '午安，麻煩幫我結帳這些商品喔。',
-    '哈囉！聽說這間雜貨舖的商品很齊全呢。'
+    '哈囉！聽說這間雜貨舖的商品很齊全呢。',
+    '打擾了，今天有進什麼新鮮的貨嗎？',
+    '太好了，剛好趕在出門前來補個貨。',
+    '你好呀，這幾樣我找了好久，終於在這裡看到了！',
+    '嗨～店裡今天也好溫馨呢，麻煩幫我算一下這些。',
+    '不好意思，請問這幾樣可以幫我打包嗎？',
+    '聽鎮上的人推薦才過來的，這些看起來品質都很棒！',
+    '早安！今天天氣真好，順路來逛逛順便買點東西。',
+    '嘿，老闆！我又來光顧啦，今天想帶走這幾樣。',
+    '您好，這幾樣商品請幫我結帳，謝謝。',
+    '哇，架上擺得好整齊～我挑好了，麻煩結帳喔！'
   ];
 
   const MONEY_ICONS = {
@@ -468,16 +478,16 @@ document.addEventListener('DOMContentLoaded', () => {
     img.className = `plate-money-item ${type === 'bill' ? 'is-bill' : 'is-coin'}`;
 
     if (type === 'bill') {
-      const left = 10 + Math.random() * 20;
-      const top = 12 + Math.random() * 24;
-      const rot = Math.random() * 14 - 7;
+      const left = 6 + Math.random() * 22;
+      const top = 6 + Math.random() * 18;
+      const rot = Math.random() * 12 - 6;
       img.style.left = `${left}%`;
       img.style.top = `${top}%`;
       img.style.transform = `rotate(${rot}deg)`;
       plateBillsEl.appendChild(img);
     } else {
-      const left = 6 + Math.random() * 68;
-      const top = 8 + Math.random() * 62;
+      const left = 4 + Math.random() * 72;
+      const top = 4 + Math.random() * 44;
       const rot = Math.random() * 360;
       img.style.left = `${left}%`;
       img.style.top = `${top}%`;
