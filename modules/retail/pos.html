@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uni-Open! - 雜貨舖收銀台</title>
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <link rel="stylesheet" href="./css/pos.css" />
+</head>
+<body>
+  <div id="page-transition" class="page-transition-overlay"></div>
+
+  <!-- 頂部資訊列：左返回（含確認）／中店名／右遊戲時間與提早結束 -->
+  <header class="pos-hud">
+    <div class="hud-left">
+      <button type="button" id="btn-pos-back" class="hud-pill hud-back-btn">← 返回</button>
+    </div>
+
+    <div class="hud-center">
+      <h1 id="pos-shop-name" class="hud-pill hud-shop-name">XXX</h1>
+    </div>
+
+    <div class="hud-right">
+      <button type="button" id="btn-early-close" class="hud-pill hud-early-btn" hidden>提早結束</button>
+      <div id="pos-clock" class="hud-pill hud-time" aria-label="遊戲時間">07:00</div>
+    </div>
+  </header>
+
+  <!-- 16:9 鎖定比例收銀舞台 -->
+  <main class="pos-screen">
+    <div class="pos-stage">
+      <!-- 背景：魔藥店櫃檯 -->
+      <img src="../../assets/store/bg-store.jpg" alt="雜貨舖櫃檯" class="pos-bg" />
+
+      <!-- 階段一：櫃檯掃碼視角 -->
+      <section id="counter-view" class="counter-view">
+        <!-- 客人上半身裁切容器（底部對齊櫃檯桌面） -->
+        <div class="customer-frame">
+          <img id="customer-img" src="" alt="客人" class="customer-img" hidden />
+        </div>
+
+        <!-- 客人右側氣泡對話框（點擊任一處進入結帳） -->
+        <button type="button" id="speech-bubble" class="speech-bubble" hidden>
+          <span id="speech-text" class="speech-text"></span>
+          <span id="speech-hint" class="speech-hint">點擊繼續 ▸</span>
+        </button>
+
+        <!-- 櫃檯桌面：一次只出現 1 樣商品 -->
+        <div class="counter-table">
+          <button type="button" id="counter-item-btn" class="counter-item-btn" hidden aria-label="點選掃描商品">
+            <img id="counter-item-img" src="" alt="" class="counter-item-img" />
+          </button>
+        </div>
+
+        <!-- 右側購買清單卷軸（點完打招呼對話框後才顯示） -->
+        <aside id="checkout-panel" class="checkout-panel" hidden>
+          <img src="../../assets/store/icon-checkout.png" alt="" class="checkout-bg" aria-hidden="true" />
+          <div class="checkout-content">
+            <h2 class="checkout-title">購買清單</h2>
+
+            <ul id="checkout-list" class="checkout-list"></ul>
+
+            <p id="scan-error" class="scan-error" aria-live="polite"></p>
+
+            <div class="checkout-footer">
+              <button type="button" id="btn-confirm-list" class="btn-confirm-list">確認清單</button>
+              <div id="checkout-total" class="checkout-total">總計：0 G</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 等客中提示 -->
+        <div id="waiting-badge" class="waiting-badge" hidden>
+          正在等待下一位客人光臨…
+        </div>
+      </section>
+
+      <!-- 階段二：收銀錢箱找零視角 -->
+      <section id="register-view" class="register-view" hidden>
+        <div class="register-backdrop"></div>
+
+        <!-- 左側：木頭收銀機錢箱 + 5 個面額點擊區 -->
+        <div class="register-box">
+          <img src="../../assets/store/money/icon-register.png" alt="收銀錢箱" class="register-img" />
+          <button type="button" class="cash-slot slot-1g" data-value="1" data-type="coin" aria-label="拿取 1G 銅幣"></button>
+          <button type="button" class="cash-slot slot-5g" data-value="5" data-type="coin" aria-label="拿取 5G 銀幣"></button>
+          <button type="button" class="cash-slot slot-10g" data-value="10" data-type="coin" aria-label="拿取 10G 金幣"></button>
+          <button type="button" class="cash-slot slot-50g" data-value="50" data-type="bill" aria-label="拿取 50G 紙鈔"></button>
+          <button type="button" class="cash-slot slot-100g" data-value="100" data-type="bill" aria-label="拿取 100G 紙鈔"></button>
+        </div>
+
+        <!-- 右上：完成結帳按鈕 + 小牛皮紙條 + 清空重拿 -->
+        <div class="register-controls">
+          <button type="button" id="btn-finish-checkout" class="btn-finish-checkout">完成結帳</button>
+
+          <div class="change-note">
+            <div class="change-note-row">客人實付：<strong id="note-paid">0 G</strong></div>
+            <div class="change-note-row">應找零：<strong id="note-due">0 G</strong></div>
+          </div>
+
+          <div class="register-sub-actions">
+            <button type="button" id="btn-clear-plate" class="btn-clear-plate">清空重拿</button>
+          </div>
+
+          <p id="change-error" class="change-error" aria-live="polite"></p>
+        </div>
+
+        <!-- 右下：金色找零小碟子（紙鈔下層、硬幣上層） -->
+        <div class="plate-zone">
+          <img src="../../assets/store/money/icon-plate.png" alt="找零小碟子" class="plate-img" />
+          <div id="plate-bills" class="plate-layer plate-bills"></div>
+          <div id="plate-coins" class="plate-layer plate-coins"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 通用提示／確認彈窗（開場確認、不足3樣提示、返回確認、打烊結算） -->
+  <div id="pos-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pos-modal-title" aria-hidden="true">
+    <div class="modal-box pos-modal-box">
+      <h2 id="pos-modal-title" class="modal-title">準備營業</h2>
+      <p id="pos-modal-msg" class="pos-modal-msg"></p>
+      <div id="pos-modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/common.js"></script>
+  <script src="./js/retail-data.js"></script>
+  <script src="./js/pos.js"></script>
+</body>
+</html>
