@@ -98,14 +98,15 @@ body {
   pointer-events: none;
 }
 
-/* 4 欄 × 3 列網格（對齊 bg-shelf.png 的木頭層板與告示牌） */
+/* 4 欄 × 3 列網格（精準對齊 bg-shelf.png 的木頭告示牌與三層層板） */
 .shelf-grid {
   position: absolute;
-  inset: 5.5% 5.5% 4.5% 5.5%;
+  inset: 7.2% 7.4% 7.5% 7.4%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 2.5% 2.6%;
+  row-gap: 4.8%;
+  column-gap: 4.2%;
 }
 
 /* 單一上架格位 */
@@ -135,13 +136,14 @@ body {
   z-index: 6;
 }
 
-/* 上方木頭告示牌文字區 */
+/* 上方木頭告示牌文字區（垂直與水平置中於木牌中央） */
 .slot-price {
-  height: 36%;
+  height: 44%;
+  padding-top: 3%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(1rem, 2.1vw, 1.95rem);
+  font-size: clamp(1.1rem, 2.2vw, 2.05rem);
   font-weight: 900;
   color: #24160e;
   letter-spacing: 0.08em;
@@ -152,26 +154,27 @@ body {
 
 /* 飛行帚跨兩格時，價錢只對齊左側那塊告示牌 */
 .shelf-slot.span-2 .slot-price {
-  width: 48.6%;
+  width: 46%;
 }
 
 /* 下方商品擺放區 */
 .slot-items {
   position: relative;
-  height: 64%;
+  height: 56%;
   width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 2%;
-  padding: 0 4% 4% 4%;
+  gap: 0;
+  padding: 0 6% 2% 6%;
   pointer-events: none;
 }
 
-/* 一般小物件：一格兩個 */
+/* 一般小物件：一格兩個（拉近彼此間距，緊密並排） */
 .slot-items.is-pair .slot-img {
-  width: 46%;
-  max-height: 92%;
+  width: 45%;
+  max-height: 94%;
+  margin: 0 -2.5%;
   object-fit: contain;
   filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.38));
 }
@@ -179,7 +182,7 @@ body {
 /* 大物件（帽子）：一格一個 */
 .slot-items.is-single .slot-img {
   width: 78%;
-  max-height: 96%;
+  max-height: 98%;
   object-fit: contain;
   filter: drop-shadow(0 5px 8px rgba(20, 12, 8, 0.4));
 }
