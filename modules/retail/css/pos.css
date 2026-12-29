@@ -121,13 +121,13 @@ body {
   inset: 0;
 }
 
-/* 16:9 人物立繪裁切區：底部精準對齊 bg-store.jpg 櫃檯桌面線 */
+/* 16:9 人物立繪裁切區：底部對齊櫃檯後緣，不壓到桌面 */
 .customer-frame {
   position: absolute;
   left: 14%;
   top: 15%;
   width: 35%;
-  height: 62.5%;
+  height: 59.5%;
   overflow: hidden;
   pointer-events: none;
   z-index: 4;
