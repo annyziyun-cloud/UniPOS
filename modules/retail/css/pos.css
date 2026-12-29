@@ -606,10 +606,10 @@ body {
   filter: drop-shadow(0 14px 24px rgba(10, 6, 3, 0.55));
 }
 
-/* 碟子內框（紙鈔在下層 z-index:2，硬幣在上層 z-index:4） */
+/* 碟子內框（精準鎖在中央平底凹槽內，紙鈔在下層、硬幣在上層） */
 .plate-layer {
   position: absolute;
-  inset: 22% 17% 22% 17%;
+  inset: 25% 20% 27% 20%;
   pointer-events: none;
 }
 
@@ -630,12 +630,12 @@ body {
 }
 
 .plate-money-item.is-bill {
-  width: 68%;
+  width: 66%;
   height: auto;
 }
 
 .plate-money-item.is-coin {
-  width: 24%;
+  width: 21%;
   height: auto;
 }
 
