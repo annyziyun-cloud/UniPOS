@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uni-Open! - 上架商品</title>
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <link rel="stylesheet" href="./css/shelf.css" />
+</head>
+<body>
+  <div id="page-transition" class="page-transition-overlay"></div>
+
+  <!-- 頂部資訊列：左返回店鋪大廳 / 右已上架數量 -->
+  <header class="shelf-hud">
+    <a href="./shop.html" class="hud-pill hud-back-btn">← 返回</a>
+    <div class="hud-pill hud-status" aria-label="已上架商品數量">
+      <span class="status-label">已上架</span>
+      <span id="shelf-count-display" class="status-val">0 樣</span>
+    </div>
+  </header>
+
+  <!-- 16:9 鎖定比例 3×4 上架貨架 -->
+  <main class="shelf-screen">
+    <div class="shelf-stage">
+      <img src="../../assets/store/bg-shelf.png" alt="商品展示架" class="shelf-bg" />
+      <div id="shelf-grid" class="shelf-grid" aria-label="商品上架格位"></div>
+    </div>
+  </main>
+
+  <!-- 選擇上架商品彈窗 -->
+  <div id="picker-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="picker-title" aria-hidden="true">
+    <div class="picker-card">
+      <div class="picker-header">
+        <h2 id="picker-title" class="picker-title">選擇上架商品</h2>
+        <button type="button" id="btn-close-picker" class="picker-close" aria-label="關閉">✕</button>
+      </div>
+
+      <p id="picker-hint" class="picker-hint">僅顯示已解鎖商品，售價與庫存將自動同步倉庫資料。</p>
+
+      <div id="picker-list" class="picker-list"></div>
+
+      <div class="picker-footer">
+        <button type="button" id="btn-remove-item" class="btn-remove" hidden>下架此商品</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/common.js"></script>
+  <script src="./js/retail-data.js"></script>
+  <script src="./js/shelf.js"></script>
+</body>
+</html>
