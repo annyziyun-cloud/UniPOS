@@ -3,22 +3,29 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   // 常數設定
   // ================================
-  const DAY_START_MIN = 7 * 60;      // 07:00
-  const DAY_END_MIN = 22 * 60;       // 22:00（共 900 遊戲分鐘 = 現實 15 分鐘）
-  const TOTAL_REAL_SEC = 15 * 60;    // 現實 15 分鐘（1 秒 = 1 遊戲分鐘）
+  const DAY_START_MIN = 7 * 60;       // 07:00
+  const DAY_END_MIN = 12 * 60;        // 12:00（共 5 遊戲小時 = 現實 5 分鐘）
+  const TOTAL_REAL_SEC = 5 * 60;      // 現實 5 分鐘（1 分鐘 = 1 遊戲小時）
   const CUSTOMER_INTERVAL_MS = 15000; // 結帳後固定 15 秒來下一位客人
+  const FAREWELL_DURATION_MS = 1800;
   const OCCUPIED_TOKEN = '__OCCUPIED__';
 
-  // 8 位客人專屬立繪對位（x: 人物中心在原圖的水平百分比；y: 垂直微調；scale: 縮放倍率）
+  const SFX_PATHS = {
+    beep: '../../assets/audio/sfx-beep.mp3',
+    coin: '../../assets/audio/sfx-coin.mp3',
+    paper: '../../assets/audio/sfx-paper.mp3'
+  };
+
+  // 8 位客人專屬立繪對位（縮小倍率，避免卡到櫃檯與上方木樑）
   const CUSTOMERS = [
-    { name: 'Clara',    img: '../../assets/customer/Clara.png',    x: 85, y: 6, scale: 1.12 },
-    { name: 'Damon',    img: '../../assets/customer/Damon.png',    x: 42, y: 4, scale: 1.24 },
-    { name: 'Elio',     img: '../../assets/customer/Elio.png',     x: 58, y: 8, scale: 1.05 },
-    { name: 'Elysia',   img: '../../assets/customer/Elysia.png',   x: 88, y: 6, scale: 1.14 },
-    { name: 'Harvey',   img: '../../assets/customer/Harvey.png',   x: 48, y: 6, scale: 1.08 },
-    { name: 'Lyra',     img: '../../assets/customer/Lyra.png',     x: 19, y: 6, scale: 1.08 },
-    { name: 'Morrigan', img: '../../assets/customer/Morrigan.png', x: 17, y: 8, scale: 1.08 },
-    { name: 'Soren',    img: '../../assets/customer/Soren.png',    x: 66, y: 6, scale: 1.08 }
+    { name: 'Clara',    img: '../../assets/customer/Clara.png',    x: 85, y: 4, scale: 0.96 },
+    { name: 'Damon',    img: '../../assets/customer/Damon.png',    x: 42, y: 2, scale: 1.06 },
+    { name: 'Elio',     img: '../../assets/customer/Elio.png',     x: 58, y: 6, scale: 0.90 },
+    { name: 'Elysia',   img: '../../assets/customer/Elysia.png',   x: 88, y: 4, scale: 0.98 },
+    { name: 'Harvey',   img: '../../assets/customer/Harvey.png',   x: 48, y: 4, scale: 0.92 },
+    { name: 'Lyra',     img: '../../assets/customer/Lyra.png',     x: 19, y: 4, scale: 0.92 },
+    { name: 'Morrigan', img: '../../assets/customer/Morrigan.png', x: 17, y: 6, scale: 0.92 },
+    { name: 'Soren',    img: '../../assets/customer/Soren.png',    x: 66, y: 4, scale: 0.92 }
   ];
 
   const GREETINGS = [
@@ -36,6 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
     50: '../../assets/store/money/icon-50g.png',
     100: '../../assets/store/money/icon-100g.png'
   };
+
+  const ITEM_MAP = new Map(RETAIL_ITEMS.map((item) => [item.id, item]));
 
   // ================================
   // DOM 元件
@@ -87,7 +96,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function playSfx(path, maxDurationMs = 0) {
     const audio = new Audio(path);
     audio.volume = getSfxVolume();
-    audio.currentTime = 0;
     audio.play().catch(() => {});
 
     if (maxDurationMs > 0) {
@@ -101,11 +109,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   // 遊戲狀態
   // ================================
-  let state = RetailStore.getState();
+  const state = RetailStore.getState();
   let isDayRunning = false;
   let elapsedSec = 0;
   let clockTimer = null;
   let nextCustomerTimer = null;
+  let farewellTimer = null;
 
   let maxCustomersToday = 5;
   let servedCount = 0;
@@ -124,8 +133,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   // 工具函式
   // ================================
-  function getItemById(id) {
-    return RETAIL_ITEMS.find((it) => it.id === id) || null;
+  function clearAllTimers() {
+    clearInterval(clockTimer);
+    clearTimeout(nextCustomerTimer);
+    clearTimeout(farewellTimer);
+    clockTimer = null;
+    nextCustomerTimer = null;
+    farewellTimer = null;
   }
 
   function getAvailableShelvedItems() {
@@ -133,12 +147,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const uniqueIds = [...new Set(state.shelf.filter((id) => id && id !== OCCUPIED_TOKEN))];
     return uniqueIds
       .map((id) => {
-        const item = getItemById(id);
+        const item = ITEM_MAP.get(id);
         const rec = state.inventory[id];
         if (!item || !rec || rec.stock <= 0) return null;
         return { item, stock: rec.stock, price: rec.price };
       })
       .filter(Boolean);
+  }
+
+  function showSoldOutState() {
+    btnEarlyClose.hidden = false;
+    waitingBadge.textContent = '架上商品已全部售完！可點擊右上角「提早結束」。';
+    waitingBadge.hidden = false;
   }
 
   function formatClock(totalMin) {
@@ -183,38 +203,29 @@ document.addEventListener('DOMContentLoaded', () => {
     return copy;
   }
 
+  function goToShop() {
+    window.location.href = './shop.html';
+  }
+
   // ================================
   // 初始化與開場檢查
   // ================================
   shopNameEl.textContent = state.shopName || 'XXX';
   clockEl.textContent = '07:00';
 
-  const availableAtStart = getAvailableShelvedItems();
-  if (availableAtStart.length < 3) {
+  if (getAvailableShelvedItems().length < 3) {
     showModal(
       '無法開始營業',
       '好像商品種類有點少，記得先去進貨並上架商品唷！',
-      [{
-        label: '返回店鋪',
-        primary: true,
-        onClick: () => { window.location.href = './shop.html'; }
-      }]
+      [{ label: '返回店鋪', primary: true, onClick: goToShop }]
     );
   } else {
     showModal(
       '準備營業',
       '準備好迎接今天的客人了嗎？翻開招牌開始營業吧！',
       [
-        {
-          label: '先等等',
-          primary: false,
-          onClick: () => { window.location.href = './shop.html'; }
-        },
-        {
-          label: '開始營業',
-          primary: true,
-          onClick: startBusinessDay
-        }
+        { label: '先等等', primary: false, onClick: goToShop },
+        { label: '開始營業', primary: true, onClick: startBusinessDay }
       ]
     );
   }
@@ -254,11 +265,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function scheduleNextCustomer(customDelayMs = CUSTOMER_INTERVAL_MS) {
     if (!isDayRunning) return;
 
-    const available = getAvailableShelvedItems();
-    if (available.length === 0) {
-      btnEarlyClose.hidden = false;
-      waitingBadge.textContent = '架上商品已全部售完！可點擊右上角「提早結束」。';
-      waitingBadge.hidden = false;
+    if (getAvailableShelvedItems().length === 0) {
+      showSoldOutState();
       return;
     }
 
@@ -273,8 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
     waitingBadge.hidden = false;
 
     nextCustomerTimer = setTimeout(() => {
-      if (!isDayRunning) return;
-      spawnCustomer();
+      if (isDayRunning) spawnCustomer();
     }, customDelayMs);
   }
 
@@ -284,9 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function spawnCustomer() {
     const available = getAvailableShelvedItems();
     if (available.length === 0) {
-      btnEarlyClose.hidden = false;
-      waitingBadge.textContent = '架上商品已全部售完！可點擊右上角「提早結束」。';
-      waitingBadge.hidden = false;
+      showSoldOutState();
       return;
     }
 
@@ -295,8 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 隨機挑選 1～4 件商品（不超過倉庫現有庫存）
     const desiredCount = Math.floor(Math.random() * 4) + 1;
-    const tempStock = {};
-    available.forEach((a) => { tempStock[a.item.id] = a.stock; });
+    const tempStock = Object.fromEntries(available.map((a) => [a.item.id, a.stock]));
 
     pendingItems = [];
     for (let i = 0; i < desiredCount; i++) {
@@ -326,6 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     counterItemBtn.hidden = true;
 
     phase = 'greeting';
+    speechBubble.classList.remove('is-player');
     speechText.textContent = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
     speechHint.hidden = false;
     speechBubble.hidden = false;
@@ -367,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
   counterItemBtn.addEventListener('click', () => {
     if (phase !== 'scanning' || pendingItems.length === 0) return;
 
-    playSfx('../../assets/audio/sfx-beep.mp3');
+    playSfx(SFX_PATHS.beep);
 
     const item = pendingItems.shift();
     scannedItems.push(item);
@@ -403,17 +408,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // 找零階段（錢箱與金色小碟子）
   // ================================
   function calculateCustomerPayment(total) {
-    const candidates = [];
     const next10 = Math.ceil(total / 10) * 10;
     const next50 = Math.ceil(total / 50) * 50;
     const next100 = Math.ceil(total / 100) * 100;
+    const candidates = [next10, next50, next100];
 
-    if (next10 >= total) candidates.push(next10);
-    if (next50 >= total) candidates.push(next50);
-    if (next100 >= total) candidates.push(next100);
-    if (next50 + 50 >= total && next50 + 50 - total <= 100) candidates.push(next50 + 50);
+    if (next50 + 50 - total <= 100) {
+      candidates.push(next50 + 50);
+    }
 
-    const unique = [...new Set(candidates)];
+    const unique = [...new Set(candidates.filter((val) => val >= total))];
     return unique[Math.floor(Math.random() * unique.length)];
   }
 
@@ -444,9 +448,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const type = slotBtn.dataset.type;
 
       if (type === 'bill') {
-        playSfx('../../assets/audio/sfx-paper.mp3', 2000);
+        playSfx(SFX_PATHS.paper, 2000);
       } else {
-        playSfx('../../assets/audio/sfx-coin.mp3');
+        playSfx(SFX_PATHS.coin);
       }
 
       addMoneyToPlate(value, type);
@@ -466,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (type === 'bill') {
       const left = 10 + Math.random() * 20;
       const top = 12 + Math.random() * 24;
-      const rot = (Math.random() * 14) - 7;
+      const rot = Math.random() * 14 - 7;
       img.style.left = `${left}%`;
       img.style.top = `${top}%`;
       img.style.transform = `rotate(${rot}deg)`;
@@ -526,16 +530,20 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutPanel.hidden = true;
     phase = 'farewell';
 
+    speechBubble.classList.add('is-player');
     speechText.textContent = '謝謝光臨～歡迎下次再來！';
     speechHint.hidden = true;
     speechBubble.hidden = false;
 
-    setTimeout(() => {
+    farewellTimer = setTimeout(() => {
       if (phase === 'farewell') finishCustomerVisit();
-    }, 1800);
+    }, FAREWELL_DURATION_MS);
   });
 
   function finishCustomerVisit() {
+    clearTimeout(farewellTimer);
+    farewellTimer = null;
+
     phase = 'idle';
     speechBubble.hidden = true;
     customerImg.hidden = true;
@@ -553,17 +561,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   function endBusinessDay(reasonText) {
     isDayRunning = false;
-    clearInterval(clockTimer);
-    clearTimeout(nextCustomerTimer);
+    clearAllTimers();
 
     showModal(
       '今日打烊',
       `${reasonText}\n\n今日接待客人：${servedCount} 位\n今日營業額：${todayRevenue} G`,
-      [{
-        label: '回到店鋪大廳',
-        primary: true,
-        onClick: () => { window.location.href = './shop.html'; }
-      }],
+      [{ label: '回到店鋪大廳', primary: true, onClick: goToShop }],
       { isPaper: true }
     );
   }
@@ -585,7 +588,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnBack.addEventListener('click', () => {
     if (!isDayRunning) {
-      window.location.href = './shop.html';
+      goToShop();
       return;
     }
 
@@ -599,9 +602,8 @@ document.addEventListener('DOMContentLoaded', () => {
           primary: true,
           onClick: () => {
             isDayRunning = false;
-            clearInterval(clockTimer);
-            clearTimeout(nextCustomerTimer);
-            window.location.href = './shop.html';
+            clearAllTimers();
+            goToShop();
           }
         }
       ]
