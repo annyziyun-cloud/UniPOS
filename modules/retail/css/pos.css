@@ -1,0 +1,608 @@
+/* modules/retail/css/pos.css */
+:root {
+  --store-wood-dark: #231812;
+  --parchment-ink: #3c291d;
+  --pill-bg: rgba(252, 244, 232, 0.94);
+  --pill-border: #c9ae8c;
+  --brown-btn: #6f4e37;
+  --brown-btn-hover: #583c29;
+}
+
+body {
+  background-color: var(--store-wood-dark);
+  overflow: hidden;
+}
+
+/* ================================
+   頂部資訊列
+================================ */
+.pos-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 22px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.hud-left { justify-self: start; pointer-events: auto; }
+.hud-center { justify-self: center; pointer-events: auto; }
+.hud-right {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  background: var(--pill-bg);
+  border: 1.5px solid var(--pill-border);
+  color: var(--parchment-ink);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 12px rgba(20, 12, 8, 0.3);
+}
+
+.hud-back-btn,
+.hud-early-btn {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.hud-back-btn:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.hud-early-btn {
+  background: #b84a42;
+  border-color: #f3d2c8;
+  color: #fff8ee;
+}
+
+.hud-early-btn:hover {
+  background: #983a33;
+  transform: translateY(-2px);
+}
+
+.hud-shop-name {
+  padding: 8px 28px;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  letter-spacing: 0.08em;
+}
+
+.hud-time {
+  font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+/* ================================
+   16:9 鎖定舞台
+================================ */
+.pos-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--store-wood-dark);
+}
+
+.pos-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  user-select: none;
+}
+
+.pos-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* ================================
+   階段一：櫃檯與客人視角
+================================ */
+.counter-view {
+  position: absolute;
+  inset: 0;
+}
+
+/* 16:9 人物立繪裁切區：底部對齊 bg-store.jpg 櫃檯桌面線 */
+.customer-frame {
+  position: absolute;
+  left: 15%;
+  top: 17%;
+  width: 34%;
+  height: 60.5%;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.customer-img {
+  width: 155%;
+  height: auto;
+  max-width: none;
+  object-fit: cover;
+  object-position: center top;
+  transform: translateY(16%);
+  filter: drop-shadow(0 6px 12px rgba(20, 12, 8, 0.25));
+  transition: opacity 0.28s ease;
+}
+
+/* 客人右側氣泡對話框 */
+.speech-bubble {
+  position: absolute;
+  left: 48%;
+  top: 30%;
+  max-width: 34%;
+  background: rgba(255, 250, 240, 0.96);
+  border: 2.5px solid #8d6b4c;
+  border-radius: 22px;
+  padding: 16px 22px 14px;
+  color: var(--parchment-ink);
+  text-align: left;
+  cursor: pointer;
+  z-index: 15;
+  box-shadow: 0 10px 24px rgba(20, 12, 8, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.speech-bubble::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 28px;
+  border-width: 10px 14px 10px 0;
+  border-style: solid;
+  border-color: transparent #8d6b4c transparent transparent;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 30px;
+  border-width: 8px 12px 8px 0;
+  border-style: solid;
+  border-color: transparent rgba(255, 250, 240, 0.96) transparent transparent;
+}
+
+.speech-bubble:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 28px rgba(20, 12, 8, 0.35);
+}
+
+.speech-bubble[hidden] {
+  display: none;
+}
+
+.speech-text {
+  font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.speech-hint {
+  align-self: flex-end;
+  font-size: clamp(0.75rem, 0.95vw, 0.85rem);
+  font-weight: 700;
+  color: #8d6b4c;
+}
+
+/* 櫃檯桌面商品（疊在人物最上層） */
+.counter-table {
+  position: absolute;
+  left: 19%;
+  top: 56%;
+  width: 26%;
+  height: 28%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.counter-item-btn {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  width: 58%;
+  height: 92%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.counter-item-btn:hover {
+  transform: scale(1.1) translateY(-4px);
+}
+
+.counter-item-btn:active {
+  transform: scale(0.94);
+}
+
+.counter-item-btn[hidden] {
+  display: none;
+}
+
+.counter-item-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(20, 12, 8, 0.42));
+}
+
+/* 右側購買清單卷軸 */
+.checkout-panel {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  width: 50%;
+  height: 91%;
+  z-index: 14;
+}
+
+.checkout-panel[hidden] {
+  display: none;
+}
+
+.checkout-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 24px rgba(15, 9, 5, 0.45));
+}
+
+.checkout-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 13% 12% 11% 12%;
+  display: flex;
+  flex-direction: column;
+  color: var(--parchment-ink);
+}
+
+.checkout-title {
+  text-align: center;
+  font-size: clamp(1.15rem, 1.8vw, 1.6rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  margin-bottom: 8%;
+}
+
+.checkout-list {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 6px;
+}
+
+.checkout-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  font-size: clamp(0.9rem, 1.3vw, 1.15rem);
+  font-weight: 800;
+}
+
+.checkout-dots {
+  border-bottom: 2px dotted rgba(60, 41, 29, 0.45);
+  margin: 0 4px;
+}
+
+.scan-error {
+  min-height: 22px;
+  font-size: clamp(0.82rem, 1.05vw, 0.96rem);
+  font-weight: 800;
+  color: #b83b3b;
+  text-align: center;
+  margin: 6px 0;
+}
+
+.checkout-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.btn-confirm-list {
+  background: rgba(255, 250, 240, 0.9);
+  border: 2px solid var(--parchment-ink);
+  color: var(--parchment-ink);
+  border-radius: 999px;
+  padding: 8px 24px;
+  font-size: clamp(0.88rem, 1.2vw, 1.08rem);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.btn-confirm-list:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.btn-confirm-list:active {
+  transform: scale(0.96);
+}
+
+.checkout-total {
+  font-size: clamp(1rem, 1.45vw, 1.3rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 等客中提示 */
+.waiting-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  transform: translateX(-50%);
+  background: rgba(35, 24, 18, 0.82);
+  border: 1.5px solid #c9ae8c;
+  color: #fbf1dc;
+  border-radius: 999px;
+  padding: 10px 26px;
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  z-index: 16;
+}
+
+.waiting-badge[hidden] {
+  display: none;
+}
+
+/* ================================
+   階段二：收銀錢箱與金色小碟子
+================================ */
+.register-view {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+}
+
+.register-view[hidden] {
+  display: none;
+}
+
+.register-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 15, 10, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+/* 左側木頭錢箱 */
+.register-box {
+  position: absolute;
+  left: 4%;
+  top: 7.5%;
+  width: 58%;
+  aspect-ratio: 1.48 / 1;
+  z-index: 2;
+}
+
+.register-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 26px rgba(10, 6, 3, 0.6));
+}
+
+/* 5 個面額點擊感應區（依 icon-register.png 格子對齊） */
+.cash-slot {
+  position: absolute;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cash-slot:hover {
+  background: rgba(255, 244, 210, 0.16);
+  border-color: rgba(255, 232, 168, 0.7);
+}
+
+.cash-slot:active {
+  background: rgba(255, 244, 210, 0.28);
+}
+
+.slot-1g   { left: 6%;  top: 12%; width: 27%; height: 38%; }
+.slot-5g   { left: 36%; top: 12%; width: 27%; height: 38%; }
+.slot-10g  { left: 66%; top: 12%; width: 28%; height: 38%; }
+.slot-50g  { left: 6%;  top: 55%; width: 42%; height: 37%; }
+.slot-100g { left: 52%; top: 55%; width: 42%; height: 37%; }
+
+/* 右上控制區：完成結帳 + 應找牛皮紙條 + 清空重拿 */
+.register-controls {
+  position: absolute;
+  right: 5%;
+  top: 10%;
+  width: 30%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-finish-checkout {
+  width: 100%;
+  max-width: 260px;
+  background: var(--brown-btn);
+  color: #fff8ee;
+  border: 3px solid #f2e4ce;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-size: clamp(1rem, 1.55vw, 1.38rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(10, 6, 3, 0.45);
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.btn-finish-checkout:hover {
+  background: var(--brown-btn-hover);
+  transform: translateY(-2px);
+}
+
+.btn-finish-checkout:active {
+  transform: scale(0.96);
+}
+
+/* 應找金額小牛皮紙條 */
+.change-note {
+  width: 100%;
+  max-width: 270px;
+  background: linear-gradient(145deg, #fbf1dc 0%, #eed9b5 100%);
+  border: 2px solid #c9ae8c;
+  border-radius: 14px;
+  padding: 10px 16px;
+  color: var(--parchment-ink);
+  font-size: clamp(0.88rem, 1.15vw, 1.04rem);
+  font-weight: 800;
+  line-height: 1.65;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(10, 6, 3, 0.35);
+}
+
+.register-sub-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-clear-plate {
+  background: rgba(252, 244, 232, 0.9);
+  border: 1.5px solid #c9ae8c;
+  color: var(--parchment-ink);
+  border-radius: 999px;
+  padding: 6px 18px;
+  font-size: clamp(0.8rem, 1vw, 0.92rem);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-clear-plate:hover {
+  background: #ffffff;
+}
+
+.btn-clear-plate:active {
+  transform: scale(0.95);
+}
+
+.change-error {
+  min-height: 22px;
+  font-size: clamp(0.82rem, 1.05vw, 0.95rem);
+  font-weight: 800;
+  color: #ffb3a7;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* 右下金色找零小碟子 */
+.plate-zone {
+  position: absolute;
+  right: 3.5%;
+  bottom: 4%;
+  width: 45%;
+  aspect-ratio: 1.62 / 1;
+  z-index: 3;
+}
+
+.plate-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 24px rgba(10, 6, 3, 0.55));
+}
+
+/* 碟子內框（紙鈔在下層 z-index:2，硬幣在上層 z-index:4） */
+.plate-layer {
+  position: absolute;
+  inset: 22% 17% 22% 17%;
+  pointer-events: none;
+}
+
+.plate-bills { z-index: 2; }
+.plate-coins { z-index: 4; }
+
+.plate-money-item {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: center center;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  filter: drop-shadow(0 3px 5px rgba(20, 12, 8, 0.45));
+}
+
+.plate-money-item:hover {
+  filter: drop-shadow(0 0 8px rgba(255, 240, 180, 0.9));
+}
+
+.plate-money-item.is-bill {
+  width: 68%;
+  height: auto;
+}
+
+.plate-money-item.is-coin {
+  width: 24%;
+  height: auto;
+}
+
+/* ================================
+   通用彈窗
+================================ */
+.pos-modal-box {
+  max-width: 420px;
+  text-align: center;
+}
+
+.pos-modal-msg {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+  white-space: pre-line;
+}
