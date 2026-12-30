@@ -638,15 +638,15 @@ document.addEventListener('DOMContentLoaded', () => {
       img.style.transform = `rotate(${rot}deg)`;
       plateBillsEl.appendChild(img);
     } else {
-      const left = 4 + Math.random() * 72;
-      const top = 4 + Math.random() * 44;
+      const left = 10 + Math.random() * 56;
+      const top = 10 + Math.random() * 40;
       const rot = Math.random() * 360;
       img.style.left = `${left}%`;
       img.style.top = `${top}%`;
       img.style.transform = `rotate(${rot}deg)`;
       plateCoinsEl.appendChild(img);
     }
-
+    
     img.addEventListener('click', () => {
       plateMoney = plateMoney.filter((m) => m.uid !== uid);
       img.remove();
@@ -777,6 +777,12 @@ document.addEventListener('DOMContentLoaded', () => {
     img.src = item.icon;
     img.alt = item.name;
     img.className = 'packed-item-img';
+    const stackIndex = wrapPackedItems.children.length;
+    const offsetX = (stackIndex % 2 === 0 ? -1 : 1) * stackIndex * 3;
+    const offsetY = -stackIndex * 2;
+    const rot = (Math.random() * 14) - 7;
+    img.style.zIndex = String(stackIndex + 1);
+    img.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) rotate(${rot}deg)`;
     wrapPackedItems.appendChild(img);
 
     playSoftClick();
