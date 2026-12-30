@@ -121,13 +121,13 @@ body {
   inset: 0;
 }
 
-/* 16:9 人物立繪裁切區：底部對齊櫃檯後緣 */
+/* 16:9 人物立繪裁切區：底部精準貼齊櫃檯後緣（15% + 61.5% = 76.5%） */
 .customer-frame {
   position: absolute;
   left: 14%;
   top: 15%;
   width: 35%;
-  height: 59.5%;
+  height: 61.5%;
   overflow: hidden;
   pointer-events: none;
   z-index: 4;
@@ -238,11 +238,11 @@ body {
 /* 櫃檯左側加購服務區（牛皮紙袋 / 禮物包裝） */
 .counter-extras {
   position: absolute;
-  left: 7%;
-  bottom: 13%;
+  left: 5.5%;
+  bottom: 11.5%;
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 14px;
   z-index: 13;
 }
 
@@ -257,7 +257,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   padding: 4px;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -271,19 +271,19 @@ body {
 }
 
 .addon-img {
-  width: clamp(54px, 6.2vw, 84px);
-  height: clamp(54px, 6.2vw, 84px);
+  width: clamp(78px, 8.6vw, 122px);
+  height: clamp(78px, 8.6vw, 122px);
   object-fit: contain;
-  filter: drop-shadow(0 5px 8px rgba(20, 12, 8, 0.45));
+  filter: drop-shadow(0 6px 10px rgba(20, 12, 8, 0.45));
 }
 
 .addon-tag {
-  background: rgba(252, 244, 232, 0.94);
+  background: rgba(252, 244, 232, 0.95);
   border: 1.5px solid #8d6b4c;
   color: var(--parchment-ink);
   border-radius: 999px;
-  padding: 2px 9px;
-  font-size: clamp(0.68rem, 0.85vw, 0.82rem);
+  padding: 3px 11px;
+  font-size: clamp(0.76rem, 0.95vw, 0.92rem);
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 3px 6px rgba(20, 12, 8, 0.3);
@@ -705,11 +705,11 @@ body {
   backdrop-filter: blur(2px);
 }
 
-/* 左上角確認按鈕（對齊 ex11/ex12） */
+/* 左上角確認按鈕（避開頂部返回鍵） */
 .btn-wrap-action {
   position: absolute;
   left: 3.5%;
-  top: 4.5%;
+  top: 10.5%;
   z-index: 6;
   background: #472e1e;
   color: #fff8ee;
@@ -814,9 +814,9 @@ body {
 .wrap-layer-flower {
   position: absolute;
   z-index: 2;
-  left: 3%;
-  top: 4%;
-  width: 58%;
+  left: 9%;
+  top: 10%;
+  width: 52%;
   height: auto;
   object-fit: contain;
   pointer-events: none;
@@ -827,9 +827,9 @@ body {
 .wrap-layer-ribbon {
   position: absolute;
   z-index: 3;
-  left: 4%;
-  top: 3%;
-  width: 92%;
+  left: 2.5%;
+  top: 6%;
+  width: 95%;
   height: auto;
   object-fit: contain;
   pointer-events: none;
@@ -852,7 +852,7 @@ body {
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* 左下角客人指定款式氣泡（對齊 ex11/ex12） */
+/* 左下角客人指定款式氣泡 */
 .wrap-bottom-bar {
   position: absolute;
   left: 3.5%;
@@ -891,7 +891,7 @@ body {
   margin: 0 4px;
 }
 
-/* 右側復古郵票框選項區（對齊 ex11/ex12） */
+/* 右側復古郵票框選項區 */
 .wrap-panel {
   position: absolute;
   right: 3%;
@@ -923,6 +923,7 @@ body {
 /* Step 1：右側待裝箱商品列表 */
 .wrap-items-tray {
   flex: 1;
+  min-height: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -968,15 +969,18 @@ body {
   pointer-events: none;
 }
 
-/* Step 3：緞帶與花束選項按鈕 */
+/* Step 3：緞帶與花束選項按鈕（鎖定高度，確保 3 個選項完整收在框內） */
 .wrap-choices {
   flex: 1;
+  min-height: 0;
   width: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-evenly;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
 }
 
 .wrap-choices[hidden] {
@@ -984,12 +988,13 @@ body {
 }
 
 .wrap-choice-btn {
+  flex: 1;
+  min-height: 0;
+  width: 86%;
   background: transparent;
   border: 2px solid transparent;
   border-radius: 18px;
-  padding: 8px 16px;
-  width: 86%;
-  height: 28%;
+  padding: 6px 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -998,7 +1003,7 @@ body {
 }
 
 .wrap-choice-btn:hover {
-  transform: scale(1.07);
+  transform: scale(1.06);
   background: rgba(255, 255, 255, 0.55);
   border-color: #c9ae8c;
 }
@@ -1011,6 +1016,8 @@ body {
 .wrap-choice-btn img {
   max-width: 100%;
   max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.25));
