@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const wrapItemsTray = document.getElementById('wrap-items-tray');
   const wrapRibbonChoices = document.getElementById('wrap-ribbon-choices');
   const wrapFlowerChoices = document.getElementById('wrap-flower-choices');
+  const wrapChoiceBtns = document.querySelectorAll('.wrap-choice-btn');
 
   const modalEl = document.getElementById('pos-modal');
   const modalBoxEl = modalEl.querySelector('.pos-modal-box');
@@ -128,6 +129,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   // 音效播放
   // ================================
+  let clickAudioCtx = null;
+
   function getSfxVolume() {
     const settings = UniStorage.getSettings ? UniStorage.getSettings() : null;
     if (settings && typeof settings.volume === 'number') {
@@ -147,6 +150,32 @@ document.addEventListener('DOMContentLoaded', () => {
         audio.currentTime = 0;
       }, maxDurationMs);
     }
+  }
+
+  function playSoftClick() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!clickAudioCtx) clickAudioCtx = new AudioCtx();
+      if (clickAudioCtx.state === 'suspended') clickAudioCtx.resume();
+
+      const now = clickAudioCtx.currentTime;
+      const osc = clickAudioCtx.createOscillator();
+      const gain = clickAudioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.055);
+
+      const vol = getSfxVolume() * 0.22;
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+      osc.connect(gain);
+      gain.connect(clickAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.065);
+    } catch (_) {}
   }
 
   // ================================
@@ -260,6 +289,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function goToShop() {
     window.location.href = './shop.html';
+  }
+
+  function updateCheckoutTotal() {
+    checkoutTotalEl.textContent = `總計：${currentTotal} G`;
   }
 
   function appendCheckoutRow(label, price) {
@@ -439,7 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function enterScanningPhase() {
     phase = 'scanning';
     checkoutList.innerHTML = '';
-    checkoutTotalEl.textContent = '總計：0 G';
+    updateCheckoutTotal();
     scanErrorEl.textContent = '';
     checkoutPanel.hidden = false;
     counterExtras.hidden = false;
@@ -469,52 +502,49 @@ document.addEventListener('DOMContentLoaded', () => {
     scanErrorEl.textContent = '';
 
     appendCheckoutRow(`${item.name} - x1`, item.price);
-    checkoutTotalEl.textContent = `總計：${currentTotal} G`;
+    updateCheckoutTotal();
     showNextCounterItem();
   });
 
-  // 加購牛皮紙袋
-  btnAddonBag.addEventListener('click', () => {
+  function handleAddonClick(type, label, price, notNeededMsg, alreadyAddedMsg) {
     if (phase !== 'scanning') return;
 
-    if (customerAddon !== 'bag') {
-      scanErrorEl.textContent = '客人好像不需要加購紙袋。';
+    if (customerAddon !== type) {
+      scanErrorEl.textContent = notNeededMsg;
       return;
     }
     if (addonScanned) {
-      scanErrorEl.textContent = '已經加購過牛皮紙袋囉！';
+      scanErrorEl.textContent = alreadyAddedMsg;
       return;
     }
 
     playSfx(SFX_PATHS.beep);
     addonScanned = true;
-    currentTotal += BAG_PRICE;
+    currentTotal += price;
     scanErrorEl.textContent = '';
 
-    appendCheckoutRow('牛皮紙袋 - x1', BAG_PRICE);
-    checkoutTotalEl.textContent = `總計：${currentTotal} G`;
+    appendCheckoutRow(`${label} - x1`, price);
+    updateCheckoutTotal();
+  }
+
+  btnAddonBag.addEventListener('click', () => {
+    handleAddonClick(
+      'bag',
+      '牛皮紙袋',
+      BAG_PRICE,
+      '客人好像不需要加購紙袋。',
+      '已經加購過牛皮紙袋囉！'
+    );
   });
 
-  // 加購禮物包裝服務
   btnAddonWrap.addEventListener('click', () => {
-    if (phase !== 'scanning') return;
-
-    if (customerAddon !== 'wrap') {
-      scanErrorEl.textContent = '客人好像不需要禮物包裝。';
-      return;
-    }
-    if (addonScanned) {
-      scanErrorEl.textContent = '已經加入禮物包裝服務囉！';
-      return;
-    }
-
-    playSfx(SFX_PATHS.beep);
-    addonScanned = true;
-    currentTotal += WRAP_PRICE;
-    scanErrorEl.textContent = '';
-
-    appendCheckoutRow('禮物包裝 - x1', WRAP_PRICE);
-    checkoutTotalEl.textContent = `總計：${currentTotal} G`;
+    handleAddonClick(
+      'wrap',
+      '禮物包裝',
+      WRAP_PRICE,
+      '客人好像不需要禮物包裝。',
+      '已經加入禮物包裝服務囉！'
+    );
   });
 
   btnConfirmList.addEventListener('click', () => {
@@ -667,7 +697,6 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutPanel.hidden = true;
     counterExtras.hidden = true;
 
-    // 若客人有加購禮物包裝，進入包裝小遊戲；否則直接說謝謝光臨
     if (customerAddon === 'wrap') {
       enterWrapPhase();
     } else {
@@ -702,7 +731,7 @@ document.addEventListener('DOMContentLoaded', () => {
     wrapRibbonChoices.hidden = true;
     wrapFlowerChoices.hidden = true;
 
-    document.querySelectorAll('.wrap-choice-btn').forEach((b) => b.classList.remove('is-selected'));
+    wrapChoiceBtns.forEach((b) => b.classList.remove('is-selected'));
 
     btnWrapAction.textContent = '確認包裝';
     btnWrapAction.disabled = true;
@@ -729,12 +758,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <span>${item.name}</span>
       `;
 
-      // 支援拖曳放入
       el.addEventListener('dragstart', (e) => {
         e.dataTransfer.setData('text/plain', item.uid);
       });
-
-      // 也支援直接點擊放入（方便觸控或快速操作）
       el.addEventListener('click', () => packItemIntoBox(item.uid));
 
       wrapItemsTray.appendChild(el);
@@ -753,7 +779,7 @@ document.addEventListener('DOMContentLoaded', () => {
     img.className = 'packed-item-img';
     wrapPackedItems.appendChild(img);
 
-    playSfx(SFX_PATHS.beep);
+    playSoftClick();
     wrapErrorEl.textContent = '';
     renderUnpackTray();
   }
@@ -774,7 +800,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (uid) packItemIntoBox(uid);
   });
 
-  // 左上角按鈕：「確認包裝」→ 蓋盒進入選緞帶；「包裝完成」→ 結束包裝
   btnWrapAction.addEventListener('click', () => {
     if (phase !== 'wrapping') return;
 
@@ -784,7 +809,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Step 2：蓋上盒子動畫 → 進入 Step 3A 選緞帶
       wrapStep = 'ribbon';
       wrapErrorEl.textContent = '';
       playSfx(SFX_PATHS.paper, 1200);
@@ -803,6 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (wrapStep === 'done') {
+      playSoftClick();
       wrapView.hidden = true;
       showFarewell();
     }
@@ -824,7 +849,6 @@ document.addEventListener('DOMContentLoaded', () => {
       wrapRibbonLayer.src = wrapSpec.ribbon.img;
       wrapRibbonLayer.hidden = false;
 
-      // 切換到 Step 3B：選花束
       wrapStep = 'flower';
       wrapPanelTitle.textContent = '選擇正確的花束：';
       wrapRibbonChoices.hidden = true;
@@ -843,7 +867,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      playSfx(SFX_PATHS.beep);
+      playSoftClick();
       wrapErrorEl.textContent = '';
       btn.classList.add('is-selected');
       wrapFlowerLayer.src = wrapSpec.flower.img;
