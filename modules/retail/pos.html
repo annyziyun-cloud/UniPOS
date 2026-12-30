@@ -34,7 +34,7 @@
 
       <!-- 階段一：櫃檯掃碼視角 -->
       <section id="counter-view" class="counter-view">
-        <!-- 客人上半身裁切容器（底部對齊櫃檯桌面） -->
+        <!-- 客人上半身裁切容器（底部對齊櫃檯後緣） -->
         <div class="customer-frame">
           <img id="customer-img" src="" alt="客人" class="customer-img" hidden />
         </div>
@@ -45,14 +45,25 @@
           <span id="speech-hint" class="speech-hint">點擊繼續 ▸</span>
         </button>
 
-        <!-- 櫃檯桌面：一次只出現 1 樣商品 -->
+        <!-- 櫃檯桌面：左側加購服務（紙袋 / 禮物包裝）＋ 中央待刷商品 -->
+        <div class="counter-extras" id="counter-extras" hidden>
+          <button type="button" id="btn-addon-bag" class="addon-btn" title="加購牛皮紙袋 (+2G)">
+            <img src="../../assets/store/icon-paperbag.png" alt="牛皮紙袋" class="addon-img" />
+            <span class="addon-tag">紙袋 +2G</span>
+          </button>
+          <button type="button" id="btn-addon-wrap" class="addon-btn" title="禮物包裝服務 (+10G)">
+            <img src="../../assets/store/package/box-close.png" alt="禮物包裝" class="addon-img" />
+            <span class="addon-tag">包裝 +10G</span>
+          </button>
+        </div>
+
         <div class="counter-table">
           <button type="button" id="counter-item-btn" class="counter-item-btn" hidden aria-label="點選掃描商品">
             <img id="counter-item-img" src="" alt="" class="counter-item-img" />
           </button>
         </div>
 
-        <!-- 右側購買清單卷軸（點完打招呼對話框後才顯示） -->
+        <!-- 右側購買清單卷軸 -->
         <aside id="checkout-panel" class="checkout-panel" hidden>
           <img src="../../assets/store/icon-checkout.png" alt="" class="checkout-bg" aria-hidden="true" />
           <div class="checkout-content">
@@ -112,10 +123,76 @@
           <div id="plate-coins" class="plate-layer plate-coins"></div>
         </div>
       </section>
+
+      <!-- 階段三：禮物包裝小遊戲視角 -->
+      <section id="wrap-view" class="wrap-view" hidden>
+        <div class="wrap-backdrop"></div>
+
+        <!-- 左上角操作按鈕（確認包裝 / 包裝完成） -->
+        <button type="button" id="btn-wrap-action" class="btn-wrap-action">確認包裝</button>
+
+        <!-- 中左側：禮物盒舞台 -->
+        <div class="wrap-stage">
+          <!-- Step 1：打開的盒子（接收拖曳或點擊的商品） -->
+          <div id="wrap-open-box" class="wrap-box-container">
+            <img src="../../assets/store/package/box-open.png" alt="打開的禮物盒" class="wrap-box-img" />
+            <div id="wrap-drop-zone" class="wrap-drop-zone" aria-label="將商品拖曳至此處放入盒子">
+              <div id="wrap-packed-items" class="wrap-packed-items"></div>
+            </div>
+          </div>
+
+          <!-- Step 2 & 3：蓋上的盒子（圖層：盒子底層 → 花束中層 → 緞帶上層） -->
+          <div id="wrap-closed-box" class="wrap-box-container" hidden>
+            <img src="../../assets/store/package/box-close.png" alt="蓋上的禮物盒" class="wrap-layer-box" />
+            <img id="wrap-flower-layer" src="" alt="" class="wrap-layer-flower" hidden />
+            <img id="wrap-ribbon-layer" src="" alt="" class="wrap-layer-ribbon" hidden />
+          </div>
+        </div>
+
+        <!-- 左下角：客人指定款式氣泡與錯誤提示 -->
+        <div class="wrap-bottom-bar">
+          <p id="wrap-error" class="wrap-error" aria-live="polite"></p>
+          <div id="wrap-request-pill" class="wrap-request-pill"></div>
+        </div>
+
+        <!-- 右側：復古郵票框選項區 -->
+        <aside class="wrap-panel">
+          <h2 id="wrap-panel-title" class="wrap-panel-title">請將商品放入盒中：</h2>
+
+          <!-- Step 1：待裝箱商品列表 -->
+          <div id="wrap-items-tray" class="wrap-items-tray"></div>
+
+          <!-- Step 3A：3 色蝴蝶結選項 -->
+          <div id="wrap-ribbon-choices" class="wrap-choices" hidden>
+            <button type="button" class="wrap-choice-btn" data-ribbon="g" aria-label="綠色緞帶">
+              <img src="../../assets/store/package/icon-ribbon-g.png" alt="綠色緞帶" />
+            </button>
+            <button type="button" class="wrap-choice-btn" data-ribbon="p" aria-label="粉色緞帶">
+              <img src="../../assets/store/package/icon-ribbon-p.png" alt="粉色緞帶" />
+            </button>
+            <button type="button" class="wrap-choice-btn" data-ribbon="w" aria-label="白色緞帶">
+              <img src="../../assets/store/package/icon-ribbon-w.png" alt="白色緞帶" />
+            </button>
+          </div>
+
+          <!-- Step 3B：3 款花束選項 -->
+          <div id="wrap-flower-choices" class="wrap-choices" hidden>
+            <button type="button" class="wrap-choice-btn" data-flower="babysbreath" aria-label="滿天星">
+              <img src="../../assets/store/package/flower-babysbreath.png" alt="滿天星" />
+            </button>
+            <button type="button" class="wrap-choice-btn" data-flower="bunnytails" aria-label="兔尾草">
+              <img src="../../assets/store/package/flower-bunnytails.png" alt="兔尾草" />
+            </button>
+            <button type="button" class="wrap-choice-btn" data-flower="lavender" aria-label="薰衣草">
+              <img src="../../assets/store/package/flower-lavender.png" alt="薰衣草" />
+            </button>
+          </div>
+        </aside>
+      </section>
     </div>
   </main>
 
-  <!-- 通用提示／確認彈窗（開場確認、不足3樣提示、返回確認、打烊結算） -->
+  <!-- 通用提示／確認彈窗 -->
   <div id="pos-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pos-modal-title" aria-hidden="true">
     <div class="modal-box pos-modal-box">
       <h2 id="pos-modal-title" class="modal-title">準備營業</h2>
