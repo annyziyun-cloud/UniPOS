@@ -13,6 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
     minShelvedItems: 3,
     bagPrice: 2,
     wrapPrice: 10,
+    wrapChance: 0.45,           // 禮物包裝基礎機率 45%
+    bagThreshold: 0.80,         // 未觸發包裝且買 >=2 件時，35% 機率加購紙袋
     occupiedToken: '__OCCUPIED__'
   };
 
@@ -198,6 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let maxCustomersToday = 5;
   let servedCount = 0;
   let todayRevenue = 0;
+  let hasWrappedToday = false;
   let customerQueue = [];
 
   let currentCustomer = null;
@@ -207,6 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let customerPaid = 0;
   let changeDue = 0;
   let plateMoney = [];
+  let customerHadMistake = false;
 
   // 加購與包裝狀態
   let customerAddon = null;     // null | 'bag' | 'wrap'
@@ -220,6 +224,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   // 工具函式
   // ================================
+  function ensureStats() {
+    if (!state.stats || typeof state.stats !== 'object') {
+      state.stats = {};
+    }
+    return state.stats;
+  }
+
   function clearAllTimers() {
     clearInterval(clockTimer);
     clearTimeout(nextCustomerTimer);
@@ -351,6 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
     elapsedSec = 0;
     servedCount = 0;
     todayRevenue = 0;
+    hasWrappedToday = false;
 
     const shelfCount = getAvailableShelvedItems().length;
     const minC = Math.min(8, Math.max(3, Math.floor(shelfCount * 0.6) + 1));
@@ -408,6 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     el.waitingBadge.hidden = true;
     currentCustomer = customerQueue.shift();
+    customerHadMistake = false;
 
     const desiredCount = Math.floor(Math.random() * 4) + 1;
     const tempStock = Object.fromEntries(available.map((a) => [a.item.id, a.stock]));
@@ -435,19 +448,22 @@ document.addEventListener('DOMContentLoaded', () => {
     currentTotal = 0;
     el.scanError.textContent = '';
 
-    // 隨機決定是否需要「禮物包裝」或「加購紙袋」（兩者互斥）
+    // 45% 機率需要禮物包裝；若前兩位都沒遇到，第 3 位保底必出
     customerAddon = null;
     addonScanned = false;
     wrapSpec = null;
 
     const roll = Math.random();
-    if (roll < 0.30) {
+    const forceWrap = !hasWrappedToday && servedCount >= 2;
+
+    if (forceWrap || roll < CONFIG.wrapChance) {
       customerAddon = 'wrap';
+      hasWrappedToday = true;
       wrapSpec = {
         ribbon: pickRandom(RIBBONS),
         flower: pickRandom(FLOWERS)
       };
-    } else if (pendingItems.length >= 2 && roll < 0.65) {
+    } else if (pendingItems.length >= 2 && roll < CONFIG.bagThreshold) {
       customerAddon = 'bag';
     }
 
@@ -527,10 +543,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (phase !== 'scanning') return;
 
     if (customerAddon !== type) {
+      customerHadMistake = true;
       el.scanError.textContent = notNeededMsg;
       return;
     }
     if (addonScanned) {
+      customerHadMistake = true;
       el.scanError.textContent = alreadyAddedMsg;
       return;
     }
@@ -568,14 +586,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (phase !== 'scanning') return;
 
     if (pendingItems.length > 0) {
+      customerHadMistake = true;
       el.scanError.textContent = '還有商品在櫃檯桌上，再確認看看吧!';
       return;
     }
     if (customerAddon === 'bag' && !addonScanned) {
+      customerHadMistake = true;
       el.scanError.textContent = '客人剛剛有說需要加購牛皮紙袋喔！';
       return;
     }
     if (customerAddon === 'wrap' && !addonScanned) {
+      customerHadMistake = true;
       el.scanError.textContent = '客人剛剛有說需要禮物包裝服務喔！';
       return;
     }
@@ -681,6 +702,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const currentSum = plateMoney.reduce((acc, m) => acc + m.value, 0);
     if (currentSum !== changeDue) {
+      customerHadMistake = true;
       el.changeError.textContent = '好像不太正確喔！再確認看看吧。';
       return;
     }
@@ -707,6 +729,14 @@ document.addEventListener('DOMContentLoaded', () => {
       items: ledgerItems,
       total: currentTotal
     });
+
+    // 更新帳本統計數據
+    const stats = ensureStats();
+    stats.totalCustomers = (stats.totalCustomers || 0) + 1;
+    stats.totalRevenue = (stats.totalRevenue || 0) + currentTotal;
+    stats.maxSingleOrder = Math.max(stats.maxSingleOrder || 0, currentTotal);
+    if (customerAddon === 'bag') stats.totalBags = (stats.totalBags || 0) + 1;
+    if (customerAddon === 'wrap') stats.totalWraps = (stats.totalWraps || 0) + 1;
 
     RetailStore.saveState(state);
 
@@ -740,6 +770,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.wrapFlowerLayer.src = '';
     el.wrapRibbonLayer.hidden = true;
     el.wrapRibbonLayer.src = '';
+    delete el.wrapRibbonLayer.dataset.ribbon;
 
     el.wrapPanelTitle.textContent = '請將商品放入盒中：';
     el.wrapItemsTray.hidden = false;
@@ -835,6 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (wrapStep === 'pack') {
       if (unpackList.length > 0) {
+        customerHadMistake = true;
         el.wrapError.textContent = '還有商品還沒放進禮物盒裡喔！';
         return;
       }
@@ -868,6 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       if (wrapStep !== 'ribbon') return;
       if (btn.dataset.ribbon !== wrapSpec.ribbon.id) {
+        customerHadMistake = true;
         el.wrapError.textContent = '客人想要的似乎不是這個款式喔！';
         return;
       }
@@ -890,6 +923,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       if (wrapStep !== 'flower') return;
       if (btn.dataset.flower !== wrapSpec.flower.id) {
+        customerHadMistake = true;
         el.wrapError.textContent = '客人想要的似乎不是這個款式喔！';
         return;
       }
@@ -909,6 +943,19 @@ document.addEventListener('DOMContentLoaded', () => {
   // 送客與結束營業
   // ================================
   function showFarewell() {
+    // 結算該位客人的零失誤連勝紀錄
+    const stats = ensureStats();
+    if (customerHadMistake) {
+      stats.currentPerfectStreak = 0;
+    } else {
+      stats.currentPerfectStreak = (stats.currentPerfectStreak || 0) + 1;
+      stats.bestPerfectStreak = Math.max(
+        stats.bestPerfectStreak || 0,
+        stats.currentPerfectStreak
+      );
+    }
+    RetailStore.saveState(state);
+
     phase = 'farewell';
     el.speechBubble.classList.add('is-player');
     el.speechText.textContent = '謝謝光臨～歡迎下次再來！';
@@ -944,9 +991,16 @@ document.addEventListener('DOMContentLoaded', () => {
     el.registerView.hidden = true;
     el.wrapView.hidden = true;
 
+    // 結算今日營業天數、最高單日營收與每日 +1 EXP
+    const stats = ensureStats();
+    stats.daysOperated = (stats.daysOperated || 0) + 1;
+    stats.maxDailyRevenue = Math.max(stats.maxDailyRevenue || 0, todayRevenue);
+    state.exp = (state.exp || 0) + 1;
+    RetailStore.saveState(state);
+
     showModal(
       '今日打烊',
-      `${reasonText}\n\n今日接待客人：${servedCount} 位\n今日營業額：${todayRevenue} G`,
+      `${reasonText}\n\n今日接待客人：${servedCount} 位\n今日營業額：${todayRevenue} G\n經營經驗：+1 EXP`,
       [{ label: '回到店鋪大廳', primary: true, onClick: goToShop }],
       { isPaper: true }
     );
