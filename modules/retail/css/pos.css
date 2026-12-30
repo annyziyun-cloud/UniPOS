@@ -4,8 +4,14 @@
   --parchment-ink: #3c291d;
   --pill-bg: rgba(252, 244, 232, 0.94);
   --pill-border: #c9ae8c;
+  --accent-border: #8d6b4c;
   --brown-btn: #6f4e37;
   --brown-btn-hover: #583c29;
+  --error-light: #ffb3a7;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {
@@ -29,7 +35,7 @@ body {
   pointer-events: none;
 }
 
-.hud-left { justify-self: start; pointer-events: auto; }
+.hud-left   { justify-self: start;  pointer-events: auto; }
 .hud-center { justify-self: center; pointer-events: auto; }
 .hud-right {
   justify-self: end;
@@ -113,15 +119,25 @@ body {
   pointer-events: none;
 }
 
-/* ================================
-   階段一：櫃檯與客人視角
-================================ */
-.counter-view {
+/* 共用滿版層與遮罩 */
+.counter-view,
+.register-view,
+.wrap-view {
   position: absolute;
   inset: 0;
 }
 
-/* 16:9 人物立繪裁切區：底部精準貼齊櫃檯後緣（15% + 61.5% = 76.5%） */
+.register-backdrop,
+.wrap-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 15, 10, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+/* ================================
+   階段一：櫃檯與客人視角
+================================ */
 .customer-frame {
   position: absolute;
   left: 14%;
@@ -145,7 +161,7 @@ body {
   transition: opacity 0.28s ease;
 }
 
-/* 客人右側氣泡對話框 */
+/* 氣泡對話框 */
 .speech-bubble {
   position: absolute;
   left: 46%;
@@ -153,7 +169,7 @@ body {
   min-width: 24%;
   max-width: 42%;
   background: rgba(255, 250, 240, 0.97);
-  border: 2.5px solid #8d6b4c;
+  border: 2.5px solid var(--accent-border);
   border-radius: 24px;
   padding: 20px 28px 16px;
   color: var(--parchment-ink);
@@ -167,23 +183,24 @@ body {
   transition: transform 0.18s ease, box-shadow 0.2s ease;
 }
 
-.speech-bubble::before {
-  content: '';
-  position: absolute;
-  left: -16px;
-  top: 32px;
-  border-width: 11px 16px 11px 0;
-  border-style: solid;
-  border-color: transparent #8d6b4c transparent transparent;
-}
-
+.speech-bubble::before,
 .speech-bubble::after {
   content: '';
   position: absolute;
+  border-style: solid;
+}
+
+.speech-bubble::before {
+  left: -16px;
+  top: 32px;
+  border-width: 11px 16px 11px 0;
+  border-color: transparent var(--accent-border) transparent transparent;
+}
+
+.speech-bubble::after {
   left: -12px;
   top: 34px;
   border-width: 9px 14px 9px 0;
-  border-style: solid;
   border-color: transparent rgba(255, 250, 240, 0.97) transparent transparent;
 }
 
@@ -200,7 +217,7 @@ body {
   bottom: -16px;
   transform: translateX(-50%);
   border-width: 16px 11px 0 11px;
-  border-color: #8d6b4c transparent transparent transparent;
+  border-color: var(--accent-border) transparent transparent transparent;
 }
 
 .speech-bubble.is-player::after {
@@ -217,10 +234,6 @@ body {
   box-shadow: 0 14px 28px rgba(20, 12, 8, 0.35);
 }
 
-.speech-bubble[hidden] {
-  display: none;
-}
-
 .speech-text {
   font-size: clamp(1.05rem, 1.48vw, 1.32rem);
   font-weight: 800;
@@ -232,7 +245,7 @@ body {
   align-self: flex-end;
   font-size: clamp(0.84rem, 1.05vw, 0.96rem);
   font-weight: 700;
-  color: #8d6b4c;
+  color: var(--accent-border);
 }
 
 /* 櫃檯左側加購服務區（牛皮紙袋 / 禮物包裝） */
@@ -244,10 +257,6 @@ body {
   align-items: flex-end;
   gap: 14px;
   z-index: 13;
-}
-
-.counter-extras[hidden] {
-  display: none;
 }
 
 .addon-btn {
@@ -262,13 +271,8 @@ body {
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.addon-btn:hover {
-  transform: translateY(-4px) scale(1.07);
-}
-
-.addon-btn:active {
-  transform: scale(0.94);
-}
+.addon-btn:hover  { transform: translateY(-4px) scale(1.07); }
+.addon-btn:active { transform: scale(0.94); }
 
 .addon-img {
   width: clamp(78px, 8.6vw, 122px);
@@ -279,7 +283,7 @@ body {
 
 .addon-tag {
   background: rgba(252, 244, 232, 0.95);
-  border: 1.5px solid #8d6b4c;
+  border: 1.5px solid var(--accent-border);
   color: var(--parchment-ink);
   border-radius: 999px;
   padding: 3px 11px;
@@ -317,17 +321,8 @@ body {
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.counter-item-btn:hover {
-  transform: scale(1.1) translateY(-4px);
-}
-
-.counter-item-btn:active {
-  transform: scale(0.94);
-}
-
-.counter-item-btn[hidden] {
-  display: none;
-}
+.counter-item-btn:hover  { transform: scale(1.1) translateY(-4px); }
+.counter-item-btn:active { transform: scale(0.94); }
 
 .counter-item-img {
   max-width: 100%;
@@ -346,10 +341,6 @@ body {
   z-index: 14;
 }
 
-.checkout-panel[hidden] {
-  display: none;
-}
-
 .checkout-bg {
   position: absolute;
   inset: 0;
@@ -364,7 +355,7 @@ body {
   position: relative;
   z-index: 2;
   height: 100%;
-  padding: 13% 13% 11.5% 13%;
+  padding: 13% 13% 11.5%;
   display: flex;
   flex-direction: column;
   color: var(--parchment-ink);
@@ -417,7 +408,7 @@ body {
   align-items: center;
   justify-content: flex-start;
   gap: 20px;
-  padding: 8px 0 0 0;
+  padding-top: 8px;
 }
 
 .btn-confirm-list {
@@ -432,14 +423,8 @@ body {
   transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
-.btn-confirm-list:hover {
-  background: #ffffff;
-  transform: translateY(-2px);
-}
-
-.btn-confirm-list:active {
-  transform: scale(0.96);
-}
+.btn-confirm-list:hover  { background: #ffffff; transform: translateY(-2px); }
+.btn-confirm-list:active { transform: scale(0.96); }
 
 .checkout-total {
   font-size: clamp(1.1rem, 1.6vw, 1.45rem);
@@ -455,7 +440,7 @@ body {
   bottom: 9%;
   transform: translateX(-50%);
   background: rgba(35, 24, 18, 0.86);
-  border: 1.5px solid #c9ae8c;
+  border: 1.5px solid var(--pill-border);
   color: #fbf1dc;
   border-radius: 999px;
   padding: 11px 28px;
@@ -466,28 +451,11 @@ body {
   white-space: nowrap;
 }
 
-.waiting-badge[hidden] {
-  display: none;
-}
-
 /* ================================
    階段二：收銀錢箱與金色小碟子
 ================================ */
 .register-view {
-  position: absolute;
-  inset: 0;
   z-index: 25;
-}
-
-.register-view[hidden] {
-  display: none;
-}
-
-.register-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(24, 15, 10, 0.72);
-  backdrop-filter: blur(2px);
 }
 
 .register-box {
@@ -499,7 +467,8 @@ body {
   z-index: 2;
 }
 
-.register-img {
+.register-img,
+.plate-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -532,15 +501,8 @@ body {
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-.cash-slot:hover::after {
-  opacity: 0.9;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.cash-slot:active::after {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1.28);
-}
+.cash-slot:hover::after  { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+.cash-slot:active::after { opacity: 1;   transform: translate(-50%, -50%) scale(1.28); }
 
 .slot-1g   { left: 15%; top: 18%; width: 22%; height: 31%; }
 .slot-5g   { left: 39%; top: 18%; width: 22%; height: 31%; }
@@ -576,21 +538,15 @@ body {
   transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
-.btn-finish-checkout:hover {
-  background: var(--brown-btn-hover);
-  transform: translateY(-2px);
-}
-
-.btn-finish-checkout:active {
-  transform: scale(0.96);
-}
+.btn-finish-checkout:hover  { background: var(--brown-btn-hover); transform: translateY(-2px); }
+.btn-finish-checkout:active { transform: scale(0.96); }
 
 .change-note {
   width: 100%;
   max-width: 270px;
   margin-top: 8px;
   background: linear-gradient(145deg, #fbf1dc 0%, #eed9b5 100%);
-  border: 2px solid #c9ae8c;
+  border: 2px solid var(--pill-border);
   border-radius: 14px;
   padding: 12px 18px;
   color: var(--parchment-ink);
@@ -608,7 +564,7 @@ body {
 
 .btn-clear-plate {
   background: rgba(252, 244, 232, 0.92);
-  border: 1.5px solid #c9ae8c;
+  border: 1.5px solid var(--pill-border);
   color: var(--parchment-ink);
   border-radius: 999px;
   padding: 7px 20px;
@@ -618,21 +574,20 @@ body {
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-.btn-clear-plate:hover {
-  background: #ffffff;
-}
+.btn-clear-plate:hover  { background: #ffffff; }
+.btn-clear-plate:active { transform: scale(0.95); }
 
-.btn-clear-plate:active {
-  transform: scale(0.95);
+.change-error,
+.wrap-error {
+  min-height: 22px;
+  font-weight: 800;
+  color: var(--error-light);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
 }
 
 .change-error {
-  min-height: 22px;
   font-size: clamp(0.85rem, 1.1vw, 0.98rem);
-  font-weight: 800;
-  color: #ffb3a7;
   text-align: center;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
 
 .plate-zone {
@@ -642,15 +597,6 @@ body {
   width: 42%;
   aspect-ratio: 1.62 / 1;
   z-index: 3;
-}
-
-.plate-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-  filter: drop-shadow(0 14px 24px rgba(10, 6, 3, 0.55));
 }
 
 .plate-layer {
@@ -675,37 +621,16 @@ body {
   filter: drop-shadow(0 0 8px rgba(255, 240, 180, 0.9));
 }
 
-.plate-money-item.is-bill {
-  width: 66%;
-  height: auto;
-}
-
-.plate-money-item.is-coin {
-  width: 21%;
-  height: auto;
-}
+.plate-money-item.is-bill { width: 66%; height: auto; }
+.plate-money-item.is-coin { width: 21%; height: auto; }
 
 /* ================================
    階段三：禮物包裝小遊戲
 ================================ */
 .wrap-view {
-  position: absolute;
-  inset: 0;
   z-index: 28;
 }
 
-.wrap-view[hidden] {
-  display: none;
-}
-
-.wrap-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(24, 15, 10, 0.7);
-  backdrop-filter: blur(2px);
-}
-
-/* 左上角確認按鈕（避開頂部返回鍵） */
 .btn-wrap-action {
   position: absolute;
   left: 3.5%;
@@ -734,7 +659,6 @@ body {
   cursor: not-allowed;
 }
 
-/* 中左側禮物盒舞台 */
 .wrap-stage {
   position: absolute;
   left: 8%;
@@ -756,10 +680,6 @@ body {
   justify-content: center;
 }
 
-.wrap-box-container[hidden] {
-  display: none;
-}
-
 .wrap-box-img,
 .wrap-layer-box {
   width: 100%;
@@ -769,7 +689,7 @@ body {
   filter: drop-shadow(0 16px 28px rgba(10, 6, 3, 0.55));
 }
 
-/* Step 1：開盒拖放區（精準收在盒子內部中央） */
+/* Step 1：開盒拖放區 */
 .wrap-drop-zone {
   position: absolute;
   inset: 30% 24% 28% 30%;
@@ -792,7 +712,6 @@ body {
   height: 100%;
 }
 
-/* 商品固定在中心點疊加圖層 */
 .packed-item-img {
   position: absolute;
   left: 50%;
@@ -805,56 +724,55 @@ body {
   animation: packedStackIn 0.25s ease-out;
 }
 
-@keyframes packedStackIn {
-  0% { transform: translate(-50%, -50%) scale(0.65); opacity: 0; }
-  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-}
-
-/* Step 2 & 3：三層精準對齊（盒子 z:1 → 花束 z:2 → 緞帶 z:3） */
+/* Step 2 & 3：三層對齊（盒子 z:1 → 花束 z:2 → 緞帶 z:3） */
 .wrap-layer-box {
   position: relative;
   z-index: 1;
 }
 
-.wrap-layer-flower {
+.wrap-layer-flower,
+.wrap-layer-ribbon {
   position: absolute;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  animation: itemPopIn 0.28s ease-out;
+}
+
+.wrap-layer-flower {
   z-index: 2;
   left: 12%;
   top: 10%;
   width: 46%;
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
   filter: drop-shadow(0 4px 8px rgba(20, 12, 8, 0.35));
-  animation: itemPopIn 0.28s ease-out;
 }
 
 .wrap-layer-ribbon {
-  position: absolute;
   z-index: 3;
   left: 7.5%;
   top: 4.5%;
   width: 82%;
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
   filter: drop-shadow(0 5px 10px rgba(20, 12, 8, 0.35));
-  animation: itemPopIn 0.28s ease-out;
 }
 
 .wrap-box-container.is-closing {
   animation: boxClosePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes packedStackIn {
+  0%   { transform: translate(-50%, -50%) scale(0.65); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1);    opacity: 1; }
+}
+
 @keyframes boxClosePop {
-  0% { transform: scale(0.88); opacity: 0.5; }
-  60% { transform: scale(1.04); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0%   { transform: scale(0.88); opacity: 0.5; }
+  60%  { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
 }
 
 @keyframes itemPopIn {
-  0% { transform: scale(0.65); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
+  0%   { transform: scale(0.65); opacity: 0; }
+  100% { transform: scale(1);    opacity: 1; }
 }
 
 /* 左下角客人指定款式氣泡 */
@@ -870,16 +788,11 @@ body {
 }
 
 .wrap-error {
-  min-height: 22px;
   font-size: clamp(0.88rem, 1.15vw, 1.05rem);
-  font-weight: 800;
-  color: #ffb3a7;
   padding-left: 16px;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
 }
 
 .wrap-request-pill {
-  position: relative;
   background: #fbf4e6;
   color: var(--parchment-ink);
   border-radius: 999px;
@@ -896,7 +809,7 @@ body {
   margin: 0 4px;
 }
 
-/* 右側復古郵票框選項區（避開右上角時鐘） */
+/* 右側復古郵票框選項區 */
 .wrap-panel {
   position: absolute;
   right: 3%;
@@ -925,7 +838,6 @@ body {
   letter-spacing: 0.05em;
 }
 
-/* Step 1：右側待裝箱商品列表 */
 .wrap-items-tray {
   flex: 1;
   min-height: 0;
@@ -936,10 +848,6 @@ body {
   justify-content: center;
   gap: 12px;
   overflow-y: auto;
-}
-
-.wrap-items-tray[hidden] {
-  display: none;
 }
 
 .wrap-drag-item {
@@ -958,14 +866,8 @@ body {
   transition: transform 0.15s ease, border-color 0.2s ease;
 }
 
-.wrap-drag-item:hover {
-  border-color: #8d6b4c;
-  transform: translateY(-2px);
-}
-
-.wrap-drag-item:active {
-  cursor: grabbing;
-}
+.wrap-drag-item:hover  { border-color: var(--accent-border); transform: translateY(-2px); }
+.wrap-drag-item:active { cursor: grabbing; }
 
 .wrap-drag-item img {
   width: clamp(42px, 4.5vw, 58px);
@@ -974,7 +876,6 @@ body {
   pointer-events: none;
 }
 
-/* Step 3：緞帶與花束選項按鈕（鎖定高度，確保 3 個選項完整收在框內） */
 .wrap-choices {
   flex: 1;
   min-height: 0;
@@ -986,10 +887,6 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: 4px 0;
-}
-
-.wrap-choices[hidden] {
-  display: none;
 }
 
 .wrap-choice-btn {
@@ -1010,19 +907,17 @@ body {
 .wrap-choice-btn:hover {
   transform: scale(1.06);
   background: rgba(255, 255, 255, 0.55);
-  border-color: #c9ae8c;
+  border-color: var(--pill-border);
 }
 
 .wrap-choice-btn.is-selected {
   background: rgba(255, 248, 226, 0.9);
-  border-color: #8d6b4c;
+  border-color: var(--accent-border);
 }
 
 .wrap-choice-btn img {
   max-width: 100%;
   max-height: 100%;
-  width: auto;
-  height: auto;
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.25));
