@@ -542,11 +542,11 @@ body {
   transform: translate(-50%, -50%) scale(1.28);
 }
 
-.slot-1g   { left: 6%;  top: 13%; width: 27%; height: 37%; }
-.slot-5g   { left: 36%; top: 13%; width: 27%; height: 37%; }
-.slot-10g  { left: 66%; top: 13%; width: 28%; height: 37%; }
-.slot-50g  { left: 6%;  top: 56%; width: 42%; height: 36%; }
-.slot-100g { left: 52%; top: 56%; width: 42%; height: 36%; }
+.slot-1g   { left: 15%; top: 18%; width: 22%; height: 31%; }
+.slot-5g   { left: 39%; top: 18%; width: 22%; height: 31%; }
+.slot-10g  { left: 63%; top: 18%; width: 22%; height: 31%; }
+.slot-50g  { left: 16%; top: 56%; width: 33%; height: 31%; }
+.slot-100g { left: 51%; top: 56%; width: 33%; height: 31%; }
 
 .register-controls {
   position: absolute;
@@ -655,7 +655,7 @@ body {
 
 .plate-layer {
   position: absolute;
-  inset: 25% 20% 27% 20%;
+  inset: 27% 23% 29% 23%;
   pointer-events: none;
 }
 
@@ -769,10 +769,10 @@ body {
   filter: drop-shadow(0 16px 28px rgba(10, 6, 3, 0.55));
 }
 
-/* Step 1：開盒拖放區（精準收在盒子內部凹槽） */
+/* Step 1：開盒拖放區（精準收在盒子內部中央） */
 .wrap-drop-zone {
   position: absolute;
-  inset: 29% 19% 25% 27%;
+  inset: 30% 24% 28% 30%;
   border-radius: 14px;
   border: 2.5px dashed transparent;
   display: flex;
@@ -787,23 +787,27 @@ body {
 }
 
 .wrap-packed-items {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  align-content: center;
-  gap: 4px 8px;
+  position: relative;
   width: 100%;
   height: 100%;
-  padding: 2%;
 }
 
+/* 商品固定在中心點疊加圖層 */
 .packed-item-img {
-  width: 36%;
-  max-height: 45%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52%;
+  max-height: 76%;
   object-fit: contain;
+  transform: translate(-50%, -50%);
   filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.4));
-  animation: itemPopIn 0.25s ease-out;
+  animation: packedStackIn 0.25s ease-out;
+}
+
+@keyframes packedStackIn {
+  0% { transform: translate(-50%, -50%) scale(0.65); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
 
 /* Step 2 & 3：三層精準對齊（盒子 z:1 → 花束 z:2 → 緞帶 z:3） */
