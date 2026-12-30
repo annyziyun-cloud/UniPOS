@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     showModal(
       '準備營業',
-      '準備好迎接今天的客人了嗎？翻開招牌開始營業吧！',
+      '準備好迎接今天的客人了嗎？',
       [
         { label: '先等等', primary: false, onClick: goToShop },
         { label: '開始營業', primary: true, onClick: startBusinessDay }
