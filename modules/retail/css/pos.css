@@ -121,13 +121,13 @@ body {
   inset: 0;
 }
 
-/* 16:9 人物立繪裁切區：底部對齊櫃檯後緣，不壓到桌面 */
+/* 16:9 人物立繪裁切區：底部對齊櫃檯後緣 */
 .customer-frame {
   position: absolute;
   left: 14%;
   top: 15%;
   width: 35%;
-  height: 62.5%;
+  height: 59.5%;
   overflow: hidden;
   pointer-events: none;
   z-index: 4;
@@ -145,7 +145,7 @@ body {
   transition: opacity 0.28s ease;
 }
 
-/* 客人右側氣泡對話框（放大字體與間距） */
+/* 客人右側氣泡對話框 */
 .speech-bubble {
   position: absolute;
   left: 46%;
@@ -167,7 +167,6 @@ body {
   transition: transform 0.18s ease, box-shadow 0.2s ease;
 }
 
-/* 預設（客人說話）：小三角形朝左指向客人 */
 .speech-bubble::before {
   content: '';
   position: absolute;
@@ -188,7 +187,7 @@ body {
   border-color: transparent rgba(255, 250, 240, 0.97) transparent transparent;
 }
 
-/* 店員說話（謝謝光臨）：小三角形改為朝下指向玩家 */
+/* 店員說話（謝謝光臨）：三角形朝下 */
 .speech-bubble.is-player {
   left: 48%;
   top: 38%;
@@ -223,9 +222,10 @@ body {
 }
 
 .speech-text {
-  font-size: clamp(1.1rem, 1.55vw, 1.38rem);
+  font-size: clamp(1.05rem, 1.48vw, 1.32rem);
   font-weight: 800;
   line-height: 1.65;
+  white-space: pre-line;
 }
 
 .speech-hint {
@@ -235,12 +235,66 @@ body {
   color: #8d6b4c;
 }
 
-/* 櫃檯桌面商品（疊在人物最上層） */
+/* 櫃檯左側加購服務區（牛皮紙袋 / 禮物包裝） */
+.counter-extras {
+  position: absolute;
+  left: 7%;
+  bottom: 13%;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 13;
+}
+
+.counter-extras[hidden] {
+  display: none;
+}
+
+.addon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.addon-btn:hover {
+  transform: translateY(-4px) scale(1.07);
+}
+
+.addon-btn:active {
+  transform: scale(0.94);
+}
+
+.addon-img {
+  width: clamp(54px, 6.2vw, 84px);
+  height: clamp(54px, 6.2vw, 84px);
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(20, 12, 8, 0.45));
+}
+
+.addon-tag {
+  background: rgba(252, 244, 232, 0.94);
+  border: 1.5px solid #8d6b4c;
+  color: var(--parchment-ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: clamp(0.68rem, 0.85vw, 0.82rem);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 6px rgba(20, 12, 8, 0.3);
+}
+
+/* 櫃檯桌面商品 */
 .counter-table {
   position: absolute;
-  left: 19%;
+  left: 22%;
   top: 56%;
-  width: 26%;
+  width: 24%;
   height: 28%;
   display: flex;
   align-items: flex-end;
@@ -324,7 +378,6 @@ body {
   margin-bottom: 6%;
 }
 
-/* 清單放大、視覺置中 */
 .checkout-list {
   list-style: none;
   flex: 1;
@@ -332,7 +385,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   padding: 6px 8px;
 }
 
@@ -341,7 +394,7 @@ body {
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
   gap: 12px;
-  font-size: clamp(1.05rem, 1.55vw, 1.42rem);
+  font-size: clamp(1rem, 1.48vw, 1.35rem);
   font-weight: 800;
 }
 
@@ -359,7 +412,6 @@ body {
   margin: 6px 0;
 }
 
-/* 底部按鈕與總計：並排於左側，完全避開右下角蘑菇與錢袋插畫 */
 .checkout-footer {
   display: flex;
   align-items: center;
@@ -438,7 +490,6 @@ body {
   backdrop-filter: blur(2px);
 }
 
-/* 左側木頭錢箱（放大佔比） */
 .register-box {
   position: absolute;
   left: 2.5%;
@@ -457,7 +508,6 @@ body {
   filter: drop-shadow(0 14px 26px rgba(10, 6, 3, 0.6));
 }
 
-/* 5 個面額點擊感應區（移除大方框，改為中央暖金發光小圓圈） */
 .cash-slot {
   position: absolute;
   background: transparent;
@@ -498,7 +548,6 @@ body {
 .slot-50g  { left: 6%;  top: 56%; width: 42%; height: 36%; }
 .slot-100g { left: 52%; top: 56%; width: 42%; height: 36%; }
 
-/* 右上控制區：完成結帳 + 應找牛皮紙條（往下置中） + 清空重拿 */
 .register-controls {
   position: absolute;
   right: 3.5%;
@@ -536,7 +585,6 @@ body {
   transform: scale(0.96);
 }
 
-/* 應找金額小牛皮紙條 */
 .change-note {
   width: 100%;
   max-width: 270px;
@@ -587,7 +635,6 @@ body {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
 
-/* 右下金色找零小碟子 */
 .plate-zone {
   position: absolute;
   right: 2.8%;
@@ -606,7 +653,6 @@ body {
   filter: drop-shadow(0 14px 24px rgba(10, 6, 3, 0.55));
 }
 
-/* 碟子內框（精準鎖在中央平底凹槽內，紙鈔在下層、硬幣在上層） */
 .plate-layer {
   position: absolute;
   inset: 25% 20% 27% 20%;
@@ -640,6 +686,337 @@ body {
 }
 
 /* ================================
+   階段三：禮物包裝小遊戲
+================================ */
+.wrap-view {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+}
+
+.wrap-view[hidden] {
+  display: none;
+}
+
+.wrap-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 15, 10, 0.7);
+  backdrop-filter: blur(2px);
+}
+
+/* 左上角確認按鈕（對齊 ex11/ex12） */
+.btn-wrap-action {
+  position: absolute;
+  left: 3.5%;
+  top: 4.5%;
+  z-index: 6;
+  background: #472e1e;
+  color: #fff8ee;
+  border: 3px solid #f2e4ce;
+  border-radius: 999px;
+  padding: 10px 30px;
+  font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(10, 6, 3, 0.5);
+  transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-wrap-action:hover:not(:disabled) {
+  background: #5c3d28;
+  transform: translateY(-2px);
+}
+
+.btn-wrap-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 中左側禮物盒舞台 */
+.wrap-stage {
+  position: absolute;
+  left: 8%;
+  top: 10%;
+  width: 56%;
+  height: 70%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}
+
+.wrap-box-container {
+  position: relative;
+  width: 86%;
+  aspect-ratio: 1.15 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wrap-box-container[hidden] {
+  display: none;
+}
+
+.wrap-box-img,
+.wrap-layer-box {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 28px rgba(10, 6, 3, 0.55));
+}
+
+/* Step 1：開盒拖放區 */
+.wrap-drop-zone {
+  position: absolute;
+  inset: 22% 16% 24% 20%;
+  border-radius: 18px;
+  border: 2.5px dashed transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.wrap-drop-zone.is-dragover {
+  border-color: #fff2c6;
+  background: rgba(255, 242, 198, 0.18);
+}
+
+.wrap-packed-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 6%;
+}
+
+.packed-item-img {
+  width: 42%;
+  max-height: 52%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.4));
+  animation: itemPopIn 0.25s ease-out;
+}
+
+/* Step 2 & 3：三層精準對齊（盒子 z:1 → 花束 z:2 → 緞帶 z:3） */
+.wrap-layer-box {
+  position: relative;
+  z-index: 1;
+}
+
+.wrap-layer-flower {
+  position: absolute;
+  z-index: 2;
+  left: 3%;
+  top: 4%;
+  width: 58%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(20, 12, 8, 0.35));
+  animation: itemPopIn 0.28s ease-out;
+}
+
+.wrap-layer-ribbon {
+  position: absolute;
+  z-index: 3;
+  left: 4%;
+  top: 3%;
+  width: 92%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 10px rgba(20, 12, 8, 0.35));
+  animation: itemPopIn 0.28s ease-out;
+}
+
+.wrap-box-container.is-closing {
+  animation: boxClosePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes boxClosePop {
+  0% { transform: scale(0.88); opacity: 0.5; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes itemPopIn {
+  0% { transform: scale(0.65); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 左下角客人指定款式氣泡（對齊 ex11/ex12） */
+.wrap-bottom-bar {
+  position: absolute;
+  left: 3.5%;
+  bottom: 4.5%;
+  width: 52%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wrap-error {
+  min-height: 22px;
+  font-size: clamp(0.88rem, 1.15vw, 1.05rem);
+  font-weight: 800;
+  color: #ffb3a7;
+  padding-left: 16px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.wrap-request-pill {
+  position: relative;
+  background: #fbf4e6;
+  color: var(--parchment-ink);
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-size: clamp(0.95rem, 1.38vw, 1.25rem);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(10, 6, 3, 0.45);
+}
+
+.wrap-request-pill u {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2.5px;
+  margin: 0 4px;
+}
+
+/* 右側復古郵票框選項區（對齊 ex11/ex12） */
+.wrap-panel {
+  position: absolute;
+  right: 3%;
+  top: 5%;
+  bottom: 5%;
+  width: 28.5%;
+  z-index: 5;
+  background: #f9f2e3;
+  border: 6px double #b59268;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 24px rgba(141, 107, 76, 0.18),
+    0 14px 30px rgba(10, 6, 3, 0.55);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.wrap-panel-title {
+  font-size: clamp(0.95rem, 1.3vw, 1.18rem);
+  font-weight: 900;
+  color: var(--parchment-ink);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+/* Step 1：右側待裝箱商品列表 */
+.wrap-items-tray {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.wrap-items-tray[hidden] {
+  display: none;
+}
+
+.wrap-drag-item {
+  width: 82%;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1.5px solid #dec9ab;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: grab;
+  color: var(--parchment-ink);
+  font-weight: 800;
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.wrap-drag-item:hover {
+  border-color: #8d6b4c;
+  transform: translateY(-2px);
+}
+
+.wrap-drag-item:active {
+  cursor: grabbing;
+}
+
+.wrap-drag-item img {
+  width: clamp(42px, 4.5vw, 58px);
+  height: clamp(42px, 4.5vw, 58px);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Step 3：緞帶與花束選項按鈕 */
+.wrap-choices {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 10px;
+}
+
+.wrap-choices[hidden] {
+  display: none;
+}
+
+.wrap-choice-btn {
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 8px 16px;
+  width: 86%;
+  height: 28%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.wrap-choice-btn:hover {
+  transform: scale(1.07);
+  background: rgba(255, 255, 255, 0.55);
+  border-color: #c9ae8c;
+}
+
+.wrap-choice-btn.is-selected {
+  background: rgba(255, 248, 226, 0.9);
+  border-color: #8d6b4c;
+}
+
+.wrap-choice-btn img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.25));
+}
+
+/* ================================
    通用彈窗 & 牛皮紙打烊結算視窗
 ================================ */
 .pos-modal-box {
@@ -654,7 +1031,6 @@ body {
   white-space: pre-line;
 }
 
-/* 今日打烊結算：套用 assets/store/paper.png */
 .pos-modal-box.is-paper {
   max-width: 560px;
   width: min(560px, 88vw);
