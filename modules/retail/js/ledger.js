@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const GLOBAL_GEMS_KEY = 'uni_open_global_gems';
   const PAGE_FLIP_SFX = '../../assets/audio/sfx-paperbag.mp3';
   const STAMP_IMG = '../../assets/store/icon-stamp.png';
+  const STORE_ICON_IMG = '../../assets/map/icon-store.png';
 
   const LEVEL_TIERS = [
     { level: 1, title: '見習小舖',   reqExp: 0,   gemReward: 0, desc: '初始稱號（開場附贈 1 顆寶石）' },
@@ -105,8 +106,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const toastEl = document.getElementById('ledger-toast');
 
   // ================================
-  // 全域寶石（UniStorage）與帳本資料初始化
+  // 工具函式：文字安全跳脫與玩家資料讀取
   // ================================
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function getGlobalGems() {
     if (window.UniStorage && typeof UniStorage.getGems === 'function') {
       return UniStorage.getGems();
@@ -128,6 +138,27 @@ document.addEventListener('DOMContentLoaded', () => {
     return next;
   }
 
+  function getOwnerName(currentState) {
+    if (currentState.ownerName) return currentState.ownerName;
+    if (window.UniStorage) {
+      if (typeof UniStorage.getPlayerName === 'function') {
+        const name = UniStorage.getPlayerName();
+        if (name) return name;
+      }
+      if (typeof UniStorage.getProfile === 'function') {
+        const profile = UniStorage.getProfile();
+        if (profile) {
+          const name = profile.ownerName || profile.playerName || profile.name;
+          if (name) return name;
+        }
+      }
+    }
+    return '見習店長';
+  }
+
+  // ================================
+  // 帳本資料初始化
+  // ================================
   const state = RetailStore.getState();
 
   function ensureLedgerState() {
@@ -157,10 +188,12 @@ document.addEventListener('DOMContentLoaded', () => {
   ensureLedgerState();
 
   // ================================
-  // 音效與提示
+  // 音效與提示（預載翻頁音效減少延遲）
   // ================================
   let stampAudioCtx = null;
   let toastTimer = null;
+  const pageFlipAudio = new Audio(PAGE_FLIP_SFX);
+  pageFlipAudio.preload = 'auto';
 
   function getSfxVolume() {
     const settings = window.UniStorage && UniStorage.getSettings ? UniStorage.getSettings() : null;
@@ -172,13 +205,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 翻頁音效：剪掉前面 0.35 秒空白後播放
   function playPageFlipSfx() {
-    const audio = new Audio(PAGE_FLIP_SFX);
-    audio.volume = getSfxVolume();
-    audio.addEventListener('loadedmetadata', () => {
-      if (audio.duration > 0.35) audio.currentTime = 0.35;
-      audio.play().catch(() => {});
-    }, { once: true });
-    audio.load();
+    try {
+      pageFlipAudio.pause();
+      pageFlipAudio.volume = getSfxVolume();
+      const startPlay = () => {
+        pageFlipAudio.currentTime = pageFlipAudio.duration > 0.35 ? 0.35 : 0;
+        pageFlipAudio.play().catch(() => {});
+      };
+
+      if (pageFlipAudio.readyState >= 1) {
+        startPlay();
+      } else {
+        pageFlipAudio.addEventListener('loadedmetadata', startPlay, { once: true });
+        pageFlipAudio.load();
+      }
+    } catch (_) {}
   }
 
   // 蓋章低沉音效
@@ -253,17 +294,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 第 1 跨頁：左＝店鋪名稱＋等級／右＝稱號進度
+  // 第 1 跨頁：左＝店鋪檔案（外觀圖、店名／店主、等級）／右＝稱號進度
   function renderSpreadOne() {
     const info = getCurrentLevelInfo();
-    const shopName = state.shopName || '魔藥雜貨舖';
+    const shopName = escapeHtml(state.shopName || '魔藥雜貨舖');
+    const ownerName = escapeHtml(getOwnerName(state));
 
     pageLeftEl.innerHTML = `
       <h2 class="page-heading">店鋪檔案</h2>
       <div class="shop-profile-card">
-        <div class="shop-emblem">⚗️</div>
-        <div class="shop-display-name">${shopName}</div>
-        <div class="shop-level-badge">Lv.${info.level}・${info.tier.title}</div>
+        <img src="${STORE_ICON_IMG}" alt="店鋪外觀" class="shop-exterior-img" />
+
+        <div class="shop-identity">
+          <div class="shop-display-name">${shopName}</div>
+          <div class="shop-owner-name">店主：${ownerName}</div>
+        </div>
+
+        <div class="shop-level-badge">Lv.${info.tier.level}・${info.tier.title}</div>
 
         <div class="exp-box">
           <div class="exp-label-row">
@@ -415,11 +462,13 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     } else {
       const txHtml = recentTx.map((tx) => {
-        const names = (tx.items || []).map((i) => i.name).join('、');
+        const names = (tx.items || []).map((i) => escapeHtml(i.name)).join('、');
+        const time = escapeHtml(tx.time || '--:--');
+        const customer = escapeHtml(tx.customer || '客人');
         return `
           <li class="tx-item">
             <div class="tx-head">
-              <span>${tx.time || '--:--'}・${tx.customer || '客人'}</span>
+              <span>${time}・${customer}</span>
               <span>+${tx.total || 0} G</span>
             </div>
             <div class="tx-items-text">${names}</div>
@@ -467,6 +516,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnPrev.addEventListener('click', () => turnPage(-1));
   btnNext.addEventListener('click', () => turnPage(1));
+
+  // 支援鍵盤左右方向鍵翻頁
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') turnPage(-1);
+    if (e.key === 'ArrowRight') turnPage(1);
+  });
 
   // 初次載入渲染第 1 跨頁
   renderCurrentSpread();
