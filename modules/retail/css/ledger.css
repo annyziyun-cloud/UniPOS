@@ -292,7 +292,8 @@ body {
 }
 
 .shop-exterior-img {
-  width: clamp(100px, 11vw, 150px);
+  width: clamp(150px, 16.5vw, 230px);
+  max-height: 28%;
   height: auto;
   object-fit: contain;
   display: block;
@@ -374,16 +375,17 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .tier-row {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   border-radius: 10px;
   background: rgba(255, 250, 240, 0.62);
   border: 1.5px solid rgba(141, 107, 76, 0.3);
