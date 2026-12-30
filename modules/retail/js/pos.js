@@ -3,15 +3,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   // 常數設定
   // ================================
-  const DAY_START_MIN = 7 * 60;       // 07:00
-  const DAY_END_MIN = 12 * 60;        // 12:00（共 5 遊戲小時 = 現實 5 分鐘）
-  const TOTAL_REAL_SEC = 5 * 60;      // 現實 5 分鐘（1 分鐘 = 1 遊戲小時）
-  const CUSTOMER_INTERVAL_MS = 15000; // 結帳後固定 15 秒來下一位客人
-  const FAREWELL_DURATION_MS = 1800;
-  const OCCUPIED_TOKEN = '__OCCUPIED__';
-
-  const BAG_PRICE = 2;
-  const WRAP_PRICE = 10;
+  const CONFIG = {
+    dayStartMin: 7 * 60,        // 07:00
+    dayEndMin: 12 * 60,         // 12:00（共 5 遊戲小時 = 現實 5 分鐘）
+    totalRealSec: 5 * 60,       // 現實 5 分鐘（1 分鐘 = 1 遊戲小時）
+    firstCustomerDelayMs: 1500,
+    customerIntervalMs: 15000,  // 結帳後固定 15 秒來下一位客人
+    farewellDurationMs: 1800,
+    minShelvedItems: 3,
+    bagPrice: 2,
+    wrapPrice: 10,
+    occupiedToken: '__OCCUPIED__'
+  };
 
   const SFX_PATHS = {
     beep: '../../assets/audio/sfx-beep.mp3',
@@ -73,58 +76,62 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   // DOM 元件
   // ================================
-  const shopNameEl = document.getElementById('pos-shop-name');
-  const clockEl = document.getElementById('pos-clock');
-  const btnBack = document.getElementById('btn-pos-back');
-  const btnEarlyClose = document.getElementById('btn-early-close');
+  const $ = (id) => document.getElementById(id);
 
-  const customerImg = document.getElementById('customer-img');
-  const speechBubble = document.getElementById('speech-bubble');
-  const speechText = document.getElementById('speech-text');
-  const speechHint = document.getElementById('speech-hint');
-  const counterExtras = document.getElementById('counter-extras');
-  const btnAddonBag = document.getElementById('btn-addon-bag');
-  const btnAddonWrap = document.getElementById('btn-addon-wrap');
-  const counterItemBtn = document.getElementById('counter-item-btn');
-  const counterItemImg = document.getElementById('counter-item-img');
-  const checkoutPanel = document.getElementById('checkout-panel');
-  const checkoutList = document.getElementById('checkout-list');
-  const checkoutTotalEl = document.getElementById('checkout-total');
-  const scanErrorEl = document.getElementById('scan-error');
-  const btnConfirmList = document.getElementById('btn-confirm-list');
-  const waitingBadge = document.getElementById('waiting-badge');
+  const el = {
+    shopName: $('pos-shop-name'),
+    clock: $('pos-clock'),
+    btnBack: $('btn-pos-back'),
+    btnEarlyClose: $('btn-early-close'),
 
-  const registerView = document.getElementById('register-view');
-  const notePaidEl = document.getElementById('note-paid');
-  const noteDueEl = document.getElementById('note-due');
-  const changeErrorEl = document.getElementById('change-error');
-  const btnFinishCheckout = document.getElementById('btn-finish-checkout');
-  const btnClearPlate = document.getElementById('btn-clear-plate');
-  const plateBillsEl = document.getElementById('plate-bills');
-  const plateCoinsEl = document.getElementById('plate-coins');
+    customerImg: $('customer-img'),
+    speechBubble: $('speech-bubble'),
+    speechText: $('speech-text'),
+    speechHint: $('speech-hint'),
+    counterExtras: $('counter-extras'),
+    btnAddonBag: $('btn-addon-bag'),
+    btnAddonWrap: $('btn-addon-wrap'),
+    counterItemBtn: $('counter-item-btn'),
+    counterItemImg: $('counter-item-img'),
+    checkoutPanel: $('checkout-panel'),
+    checkoutList: $('checkout-list'),
+    checkoutTotal: $('checkout-total'),
+    scanError: $('scan-error'),
+    btnConfirmList: $('btn-confirm-list'),
+    waitingBadge: $('waiting-badge'),
 
-  // 包裝小遊戲元件
-  const wrapView = document.getElementById('wrap-view');
-  const btnWrapAction = document.getElementById('btn-wrap-action');
-  const wrapOpenBox = document.getElementById('wrap-open-box');
-  const wrapDropZone = document.getElementById('wrap-drop-zone');
-  const wrapPackedItems = document.getElementById('wrap-packed-items');
-  const wrapClosedBox = document.getElementById('wrap-closed-box');
-  const wrapFlowerLayer = document.getElementById('wrap-flower-layer');
-  const wrapRibbonLayer = document.getElementById('wrap-ribbon-layer');
-  const wrapErrorEl = document.getElementById('wrap-error');
-  const wrapRequestPill = document.getElementById('wrap-request-pill');
-  const wrapPanelTitle = document.getElementById('wrap-panel-title');
-  const wrapItemsTray = document.getElementById('wrap-items-tray');
-  const wrapRibbonChoices = document.getElementById('wrap-ribbon-choices');
-  const wrapFlowerChoices = document.getElementById('wrap-flower-choices');
+    registerView: $('register-view'),
+    notePaid: $('note-paid'),
+    noteDue: $('note-due'),
+    changeError: $('change-error'),
+    btnFinishCheckout: $('btn-finish-checkout'),
+    btnClearPlate: $('btn-clear-plate'),
+    plateBills: $('plate-bills'),
+    plateCoins: $('plate-coins'),
+
+    wrapView: $('wrap-view'),
+    btnWrapAction: $('btn-wrap-action'),
+    wrapOpenBox: $('wrap-open-box'),
+    wrapDropZone: $('wrap-drop-zone'),
+    wrapPackedItems: $('wrap-packed-items'),
+    wrapClosedBox: $('wrap-closed-box'),
+    wrapFlowerLayer: $('wrap-flower-layer'),
+    wrapRibbonLayer: $('wrap-ribbon-layer'),
+    wrapError: $('wrap-error'),
+    wrapRequestPill: $('wrap-request-pill'),
+    wrapPanelTitle: $('wrap-panel-title'),
+    wrapItemsTray: $('wrap-items-tray'),
+    wrapRibbonChoices: $('wrap-ribbon-choices'),
+    wrapFlowerChoices: $('wrap-flower-choices'),
+
+    modal: $('pos-modal'),
+    modalTitle: $('pos-modal-title'),
+    modalMsg: $('pos-modal-msg'),
+    modalActions: $('pos-modal-actions')
+  };
+
+  const modalBoxEl = el.modal.querySelector('.pos-modal-box');
   const wrapChoiceBtns = document.querySelectorAll('.wrap-choice-btn');
-
-  const modalEl = document.getElementById('pos-modal');
-  const modalBoxEl = modalEl.querySelector('.pos-modal-box');
-  const modalTitleEl = document.getElementById('pos-modal-title');
-  const modalMsgEl = document.getElementById('pos-modal-msg');
-  const modalActionsEl = document.getElementById('pos-modal-actions');
 
   // ================================
   // 音效播放
@@ -167,8 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       osc.frequency.setValueAtTime(520, now);
       osc.frequency.exponentialRampToValueAtTime(280, now + 0.055);
 
-      const vol = getSfxVolume() * 0.22;
-      gain.gain.setValueAtTime(vol, now);
+      gain.gain.setValueAtTime(getSfxVolume() * 0.22, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
 
       osc.connect(gain);
@@ -187,6 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let clockTimer = null;
   let nextCustomerTimer = null;
   let farewellTimer = null;
+  let moneyUidCounter = 0;
 
   let maxCustomersToday = 5;
   let servedCount = 0;
@@ -206,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let addonScanned = false;
   let wrapSpec = null;          // { ribbon, flower }
   let wrapStep = 'pack';        // pack | ribbon | flower | done
-  let unpackList = [];          // 尚未放入盒子的商品
+  let unpackList = [];
 
   let phase = 'idle';           // idle | greeting | scanning | change | wrapping | farewell
 
@@ -224,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getAvailableShelvedItems() {
     if (!Array.isArray(state.shelf)) return [];
-    const uniqueIds = [...new Set(state.shelf.filter((id) => id && id !== OCCUPIED_TOKEN))];
+    const uniqueIds = [...new Set(state.shelf.filter((id) => id && id !== CONFIG.occupiedToken))];
     return uniqueIds
       .map((id) => {
         const item = ITEM_MAP.get(id);
@@ -236,9 +243,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showSoldOutState() {
-    btnEarlyClose.hidden = false;
-    waitingBadge.textContent = '架上商品已全部售完！可點擊右上角「提早結束」。';
-    waitingBadge.hidden = false;
+    el.btnEarlyClose.hidden = false;
+    el.waitingBadge.textContent = '架上商品已全部售完！可點擊右上角「提早結束」。';
+    el.waitingBadge.hidden = false;
   }
 
   function formatClock(totalMin) {
@@ -249,9 +256,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showModal(title, message, buttons, { isPaper = false } = {}) {
     modalBoxEl.classList.toggle('is-paper', isPaper);
-    modalTitleEl.textContent = title;
-    modalMsgEl.textContent = message;
-    modalActionsEl.innerHTML = '';
+    el.modalTitle.textContent = title;
+    el.modalMsg.textContent = message;
+    el.modalActions.innerHTML = '';
 
     buttons.forEach((cfg) => {
       const btn = document.createElement('button');
@@ -262,16 +269,16 @@ document.addEventListener('DOMContentLoaded', () => {
         closeModal();
         if (cfg.onClick) cfg.onClick();
       });
-      modalActionsEl.appendChild(btn);
+      el.modalActions.appendChild(btn);
     });
 
-    modalEl.classList.add('is-open');
-    modalEl.setAttribute('aria-hidden', 'false');
+    el.modal.classList.add('is-open');
+    el.modal.setAttribute('aria-hidden', 'false');
   }
 
   function closeModal() {
-    modalEl.classList.remove('is-open');
-    modalEl.setAttribute('aria-hidden', 'true');
+    el.modal.classList.remove('is-open');
+    el.modal.setAttribute('aria-hidden', 'true');
   }
 
   function shuffle(arr) {
@@ -292,28 +299,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateCheckoutTotal() {
-    checkoutTotalEl.textContent = `總計：${currentTotal} G`;
+    el.checkoutTotal.textContent = `總計：${currentTotal} G`;
   }
 
   function appendCheckoutRow(label, price) {
     const li = document.createElement('li');
     li.className = 'checkout-row';
-    li.innerHTML = `
-      <span>${label}</span>
-      <span class="checkout-dots"></span>
-      <span>${price} G</span>
-    `;
-    checkoutList.appendChild(li);
-    checkoutList.scrollTop = checkoutList.scrollHeight;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = label;
+
+    const dotsSpan = document.createElement('span');
+    dotsSpan.className = 'checkout-dots';
+
+    const priceSpan = document.createElement('span');
+    priceSpan.textContent = `${price} G`;
+
+    li.append(nameSpan, dotsSpan, priceSpan);
+    el.checkoutList.appendChild(li);
+    el.checkoutList.scrollTop = el.checkoutList.scrollHeight;
   }
 
   // ================================
   // 初始化與開場檢查
   // ================================
-  shopNameEl.textContent = state.shopName || 'XXX';
-  clockEl.textContent = '07:00';
+  el.shopName.textContent = state.shopName || 'XXX';
+  el.clock.textContent = formatClock(CONFIG.dayStartMin);
 
-  if (getAvailableShelvedItems().length < 3) {
+  if (getAvailableShelvedItems().length < CONFIG.minShelvedItems) {
     showModal(
       '無法開始營業',
       '好像商品種類有點少，記得先去進貨並上架商品唷！',
@@ -349,18 +362,18 @@ document.addEventListener('DOMContentLoaded', () => {
     clockTimer = setInterval(() => {
       if (!isDayRunning) return;
       elapsedSec += 1;
-      const currentMin = Math.min(DAY_END_MIN, DAY_START_MIN + elapsedSec);
-      clockEl.textContent = formatClock(currentMin);
+      const currentMin = Math.min(CONFIG.dayEndMin, CONFIG.dayStartMin + elapsedSec);
+      el.clock.textContent = formatClock(currentMin);
 
-      if (elapsedSec >= TOTAL_REAL_SEC) {
+      if (elapsedSec >= CONFIG.totalRealSec) {
         endBusinessDay('打烊時間到囉！今日營業結束。');
       }
     }, 1000);
 
-    scheduleNextCustomer(1500);
+    scheduleNextCustomer(CONFIG.firstCustomerDelayMs);
   }
 
-  function scheduleNextCustomer(customDelayMs = CUSTOMER_INTERVAL_MS) {
+  function scheduleNextCustomer(customDelayMs = CONFIG.customerIntervalMs) {
     if (!isDayRunning) return;
 
     if (getAvailableShelvedItems().length === 0) {
@@ -369,14 +382,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (servedCount >= maxCustomersToday || customerQueue.length === 0) {
-      btnEarlyClose.hidden = false;
-      waitingBadge.textContent = '今日好像沒有客人了~ 結束營業吧!';
-      waitingBadge.hidden = false;
+      el.btnEarlyClose.hidden = false;
+      el.waitingBadge.textContent = '今日好像沒有客人了~ 結束營業吧!';
+      el.waitingBadge.hidden = false;
       return;
     }
 
-    waitingBadge.textContent = '正在等待下一位客人光臨…';
-    waitingBadge.hidden = false;
+    el.waitingBadge.textContent = '正在等待下一位客人光臨…';
+    el.waitingBadge.hidden = false;
 
     nextCustomerTimer = setTimeout(() => {
       if (isDayRunning) spawnCustomer();
@@ -393,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    waitingBadge.hidden = true;
+    el.waitingBadge.hidden = true;
     currentCustomer = customerQueue.shift();
 
     const desiredCount = Math.floor(Math.random() * 4) + 1;
@@ -413,9 +426,14 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    if (pendingItems.length === 0) {
+      showSoldOutState();
+      return;
+    }
+
     scannedItems = [];
     currentTotal = 0;
-    scanErrorEl.textContent = '';
+    el.scanError.textContent = '';
 
     // 隨機決定是否需要「禮物包裝」或「加購紙袋」（兩者互斥）
     customerAddon = null;
@@ -433,33 +451,32 @@ document.addEventListener('DOMContentLoaded', () => {
       customerAddon = 'bag';
     }
 
-    // 組合打招呼台詞
     let greetingMsg = pickRandom(GREETINGS);
     if (customerAddon === 'bag') {
-      greetingMsg += `\n對了，東西有點多，可以加購一個牛皮紙袋嗎？（+${BAG_PRICE}G）`;
+      greetingMsg += `\n對了，東西有點多，可以加購一個牛皮紙袋嗎？（+${CONFIG.bagPrice}G）`;
     } else if (customerAddon === 'wrap') {
-      greetingMsg += `\n這份是要送人的，可以幫我用「${wrapSpec.ribbon.label}」搭配「${wrapSpec.flower.label}」包裝嗎？（+${WRAP_PRICE}G）`;
+      greetingMsg += `\n這份是要送人的，可以幫我用「${wrapSpec.ribbon.label}」搭配「${wrapSpec.flower.label}」包裝嗎？（+${CONFIG.wrapPrice}G）`;
     }
 
-    customerImg.src = currentCustomer.img;
-    customerImg.alt = currentCustomer.name;
-    customerImg.style.transform = `translateX(-${currentCustomer.x}%) translateY(${currentCustomer.y}%) scale(${currentCustomer.scale})`;
-    customerImg.hidden = false;
+    el.customerImg.src = currentCustomer.img;
+    el.customerImg.alt = currentCustomer.name;
+    el.customerImg.style.transform = `translateX(-${currentCustomer.x}%) translateY(${currentCustomer.y}%) scale(${currentCustomer.scale})`;
+    el.customerImg.hidden = false;
 
-    checkoutPanel.hidden = true;
-    counterItemBtn.hidden = true;
-    counterExtras.hidden = true;
+    el.checkoutPanel.hidden = true;
+    el.counterItemBtn.hidden = true;
+    el.counterExtras.hidden = true;
 
     phase = 'greeting';
-    speechBubble.classList.remove('is-player');
-    speechText.textContent = greetingMsg;
-    speechHint.hidden = false;
-    speechBubble.hidden = false;
+    el.speechBubble.classList.remove('is-player');
+    el.speechText.textContent = greetingMsg;
+    el.speechHint.hidden = false;
+    el.speechBubble.hidden = false;
   }
 
-  speechBubble.addEventListener('click', () => {
+  el.speechBubble.addEventListener('click', () => {
     if (phase === 'greeting') {
-      speechBubble.hidden = true;
+      el.speechBubble.hidden = true;
       enterScanningPhase();
     } else if (phase === 'farewell') {
       finishCustomerVisit();
@@ -471,11 +488,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   function enterScanningPhase() {
     phase = 'scanning';
-    checkoutList.innerHTML = '';
+    el.checkoutList.innerHTML = '';
     updateCheckoutTotal();
-    scanErrorEl.textContent = '';
-    checkoutPanel.hidden = false;
-    counterExtras.hidden = false;
+    el.scanError.textContent = '';
+    el.checkoutPanel.hidden = false;
+    el.counterExtras.hidden = false;
 
     showNextCounterItem();
   }
@@ -483,15 +500,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function showNextCounterItem() {
     if (pendingItems.length > 0) {
       const next = pendingItems[0];
-      counterItemImg.src = next.icon;
-      counterItemImg.alt = next.name;
-      counterItemBtn.hidden = false;
+      el.counterItemImg.src = next.icon;
+      el.counterItemImg.alt = next.name;
+      el.counterItemBtn.hidden = false;
     } else {
-      counterItemBtn.hidden = true;
+      el.counterItemBtn.hidden = true;
     }
   }
 
-  counterItemBtn.addEventListener('click', () => {
+  el.counterItemBtn.addEventListener('click', () => {
     if (phase !== 'scanning' || pendingItems.length === 0) return;
 
     playSfx(SFX_PATHS.beep);
@@ -499,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const item = pendingItems.shift();
     scannedItems.push(item);
     currentTotal += item.price;
-    scanErrorEl.textContent = '';
+    el.scanError.textContent = '';
 
     appendCheckoutRow(`${item.name} - x1`, item.price);
     updateCheckoutTotal();
@@ -510,56 +527,56 @@ document.addEventListener('DOMContentLoaded', () => {
     if (phase !== 'scanning') return;
 
     if (customerAddon !== type) {
-      scanErrorEl.textContent = notNeededMsg;
+      el.scanError.textContent = notNeededMsg;
       return;
     }
     if (addonScanned) {
-      scanErrorEl.textContent = alreadyAddedMsg;
+      el.scanError.textContent = alreadyAddedMsg;
       return;
     }
 
     playSfx(SFX_PATHS.beep);
     addonScanned = true;
     currentTotal += price;
-    scanErrorEl.textContent = '';
+    el.scanError.textContent = '';
 
     appendCheckoutRow(`${label} - x1`, price);
     updateCheckoutTotal();
   }
 
-  btnAddonBag.addEventListener('click', () => {
+  el.btnAddonBag.addEventListener('click', () => {
     handleAddonClick(
       'bag',
       '牛皮紙袋',
-      BAG_PRICE,
+      CONFIG.bagPrice,
       '客人好像不需要加購紙袋。',
       '已經加購過牛皮紙袋囉！'
     );
   });
 
-  btnAddonWrap.addEventListener('click', () => {
+  el.btnAddonWrap.addEventListener('click', () => {
     handleAddonClick(
       'wrap',
       '禮物包裝',
-      WRAP_PRICE,
+      CONFIG.wrapPrice,
       '客人好像不需要禮物包裝。',
       '已經加入禮物包裝服務囉！'
     );
   });
 
-  btnConfirmList.addEventListener('click', () => {
+  el.btnConfirmList.addEventListener('click', () => {
     if (phase !== 'scanning') return;
 
     if (pendingItems.length > 0) {
-      scanErrorEl.textContent = '還有商品在櫃檯桌上，再確認看看吧!';
+      el.scanError.textContent = '還有商品在櫃檯桌上，再確認看看吧!';
       return;
     }
     if (customerAddon === 'bag' && !addonScanned) {
-      scanErrorEl.textContent = '客人剛剛有說需要加購牛皮紙袋喔！';
+      el.scanError.textContent = '客人剛剛有說需要加購牛皮紙袋喔！';
       return;
     }
     if (customerAddon === 'wrap' && !addonScanned) {
-      scanErrorEl.textContent = '客人剛剛有說需要禮物包裝服務喔！';
+      el.scanError.textContent = '客人剛剛有說需要禮物包裝服務喔！';
       return;
     }
 
@@ -588,18 +605,18 @@ document.addEventListener('DOMContentLoaded', () => {
     customerPaid = calculateCustomerPayment(currentTotal);
     changeDue = customerPaid - currentTotal;
 
-    notePaidEl.textContent = `${customerPaid} G`;
-    noteDueEl.textContent = `${changeDue} G`;
-    changeErrorEl.textContent = '';
+    el.notePaid.textContent = `${customerPaid} G`;
+    el.noteDue.textContent = `${changeDue} G`;
+    el.changeError.textContent = '';
 
     clearPlate();
-    registerView.hidden = false;
+    el.registerView.hidden = false;
   }
 
   function clearPlate() {
     plateMoney = [];
-    plateBillsEl.innerHTML = '';
-    plateCoinsEl.innerHTML = '';
+    el.plateBills.innerHTML = '';
+    el.plateCoins.innerHTML = '';
   }
 
   document.querySelectorAll('.cash-slot').forEach((slotBtn) => {
@@ -616,12 +633,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       addMoneyToPlate(value, type);
-      changeErrorEl.textContent = '';
+      el.changeError.textContent = '';
     });
   });
 
   function addMoneyToPlate(value, type) {
-    const uid = `${Date.now()}_${Math.random()}`;
+    const uid = ++moneyUidCounter;
     plateMoney.push({ uid, value, type });
 
     const img = document.createElement('img');
@@ -636,7 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
       img.style.left = `${left}%`;
       img.style.top = `${top}%`;
       img.style.transform = `rotate(${rot}deg)`;
-      plateBillsEl.appendChild(img);
+      el.plateBills.appendChild(img);
     } else {
       const left = 10 + Math.random() * 56;
       const top = 10 + Math.random() * 40;
@@ -644,27 +661,27 @@ document.addEventListener('DOMContentLoaded', () => {
       img.style.left = `${left}%`;
       img.style.top = `${top}%`;
       img.style.transform = `rotate(${rot}deg)`;
-      plateCoinsEl.appendChild(img);
+      el.plateCoins.appendChild(img);
     }
-    
+
     img.addEventListener('click', () => {
       plateMoney = plateMoney.filter((m) => m.uid !== uid);
       img.remove();
-      changeErrorEl.textContent = '';
+      el.changeError.textContent = '';
     });
   }
 
-  btnClearPlate.addEventListener('click', () => {
+  el.btnClearPlate.addEventListener('click', () => {
     clearPlate();
-    changeErrorEl.textContent = '';
+    el.changeError.textContent = '';
   });
 
-  btnFinishCheckout.addEventListener('click', () => {
+  el.btnFinishCheckout.addEventListener('click', () => {
     if (phase !== 'change') return;
 
     const currentSum = plateMoney.reduce((acc, m) => acc + m.value, 0);
     if (currentSum !== changeDue) {
-      changeErrorEl.textContent = '好像不太正確喔！再確認看看吧。';
+      el.changeError.textContent = '好像不太正確喔！再確認看看吧。';
       return;
     }
 
@@ -680,12 +697,12 @@ document.addEventListener('DOMContentLoaded', () => {
     servedCount += 1;
 
     const ledgerItems = scannedItems.map((it) => ({ name: it.name, price: it.price }));
-    if (customerAddon === 'bag') ledgerItems.push({ name: '牛皮紙袋', price: BAG_PRICE });
-    if (customerAddon === 'wrap') ledgerItems.push({ name: '禮物包裝', price: WRAP_PRICE });
+    if (customerAddon === 'bag') ledgerItems.push({ name: '牛皮紙袋', price: CONFIG.bagPrice });
+    if (customerAddon === 'wrap') ledgerItems.push({ name: '禮物包裝', price: CONFIG.wrapPrice });
 
     if (!Array.isArray(state.ledger)) state.ledger = [];
     state.ledger.push({
-      time: clockEl.textContent,
+      time: el.clock.textContent,
       customer: currentCustomer.name,
       items: ledgerItems,
       total: currentTotal
@@ -693,9 +710,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     RetailStore.saveState(state);
 
-    registerView.hidden = true;
-    checkoutPanel.hidden = true;
-    counterExtras.hidden = true;
+    el.registerView.hidden = true;
+    el.checkoutPanel.hidden = true;
+    el.counterExtras.hidden = true;
 
     if (customerAddon === 'wrap') {
       enterWrapPhase();
@@ -712,58 +729,63 @@ document.addEventListener('DOMContentLoaded', () => {
     wrapStep = 'pack';
     unpackList = scannedItems.map((it, idx) => ({ ...it, uid: `pack_${idx}` }));
 
-    wrapErrorEl.textContent = '';
-    wrapRequestPill.innerHTML = `想要 <u>${wrapSpec.ribbon.label}</u> 搭配 <u>${wrapSpec.flower.label}</u>`;
+    el.wrapError.textContent = '';
+    el.wrapRequestPill.innerHTML = `想要 <u>${wrapSpec.ribbon.label}</u> 搭配 <u>${wrapSpec.flower.label}</u>`;
 
-    // 重置盒子與圖層
-    wrapOpenBox.hidden = false;
-    wrapClosedBox.hidden = true;
-    wrapClosedBox.classList.remove('is-closing');
-    wrapPackedItems.innerHTML = '';
-    wrapFlowerLayer.hidden = true;
-    wrapFlowerLayer.src = '';
-    wrapRibbonLayer.hidden = true;
-    wrapRibbonLayer.src = '';
+    el.wrapOpenBox.hidden = false;
+    el.wrapClosedBox.hidden = true;
+    el.wrapClosedBox.classList.remove('is-closing');
+    el.wrapPackedItems.innerHTML = '';
+    el.wrapFlowerLayer.hidden = true;
+    el.wrapFlowerLayer.src = '';
+    el.wrapRibbonLayer.hidden = true;
+    el.wrapRibbonLayer.src = '';
 
-    // 重置右側選項區（Step 1：裝箱）
-    wrapPanelTitle.textContent = '請將商品放入盒中：';
-    wrapItemsTray.hidden = false;
-    wrapRibbonChoices.hidden = true;
-    wrapFlowerChoices.hidden = true;
+    el.wrapPanelTitle.textContent = '請將商品放入盒中：';
+    el.wrapItemsTray.hidden = false;
+    el.wrapRibbonChoices.hidden = true;
+    el.wrapFlowerChoices.hidden = true;
 
     wrapChoiceBtns.forEach((b) => b.classList.remove('is-selected'));
 
-    btnWrapAction.textContent = '確認包裝';
-    btnWrapAction.disabled = true;
+    el.btnWrapAction.textContent = '確認包裝';
+    el.btnWrapAction.disabled = true;
 
     renderUnpackTray();
-    wrapView.hidden = false;
+    el.wrapView.hidden = false;
   }
 
   function renderUnpackTray() {
-    wrapItemsTray.innerHTML = '';
+    el.wrapItemsTray.innerHTML = '';
 
     if (unpackList.length === 0) {
-      wrapItemsTray.innerHTML = '<p style="color:#7d624c;font-weight:800;">商品已全部放進盒子裡囉！</p>';
-      btnWrapAction.disabled = false;
+      const doneMsg = document.createElement('p');
+      doneMsg.style.cssText = 'color:#7d624c;font-weight:800;';
+      doneMsg.textContent = '商品已全部放進盒子裡囉！';
+      el.wrapItemsTray.appendChild(doneMsg);
+      el.btnWrapAction.disabled = false;
       return;
     }
 
     unpackList.forEach((item) => {
-      const el = document.createElement('div');
-      el.className = 'wrap-drag-item';
-      el.draggable = true;
-      el.innerHTML = `
-        <img src="${item.icon}" alt="${item.name}" />
-        <span>${item.name}</span>
-      `;
+      const card = document.createElement('div');
+      card.className = 'wrap-drag-item';
+      card.draggable = true;
 
-      el.addEventListener('dragstart', (e) => {
+      const img = document.createElement('img');
+      img.src = item.icon;
+      img.alt = item.name;
+
+      const label = document.createElement('span');
+      label.textContent = item.name;
+
+      card.append(img, label);
+      card.addEventListener('dragstart', (e) => {
         e.dataTransfer.setData('text/plain', item.uid);
       });
-      el.addEventListener('click', () => packItemIntoBox(item.uid));
+      card.addEventListener('click', () => packItemIntoBox(item.uid));
 
-      wrapItemsTray.appendChild(el);
+      el.wrapItemsTray.appendChild(card);
     });
   }
 
@@ -777,110 +799,108 @@ document.addEventListener('DOMContentLoaded', () => {
     img.src = item.icon;
     img.alt = item.name;
     img.className = 'packed-item-img';
-    const stackIndex = wrapPackedItems.children.length;
+
+    const stackIndex = el.wrapPackedItems.children.length;
     const offsetX = (stackIndex % 2 === 0 ? -1 : 1) * stackIndex * 3;
     const offsetY = -stackIndex * 2;
-    const rot = (Math.random() * 14) - 7;
+    const rot = Math.random() * 14 - 7;
+
     img.style.zIndex = String(stackIndex + 1);
     img.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) rotate(${rot}deg)`;
-    wrapPackedItems.appendChild(img);
+    el.wrapPackedItems.appendChild(img);
 
     playSoftClick();
-    wrapErrorEl.textContent = '';
+    el.wrapError.textContent = '';
     renderUnpackTray();
   }
 
-  wrapDropZone.addEventListener('dragover', (e) => {
+  el.wrapDropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
-    if (wrapStep === 'pack') wrapDropZone.classList.add('is-dragover');
+    if (wrapStep === 'pack') el.wrapDropZone.classList.add('is-dragover');
   });
 
-  wrapDropZone.addEventListener('dragleave', () => {
-    wrapDropZone.classList.remove('is-dragover');
+  el.wrapDropZone.addEventListener('dragleave', () => {
+    el.wrapDropZone.classList.remove('is-dragover');
   });
 
-  wrapDropZone.addEventListener('drop', (e) => {
+  el.wrapDropZone.addEventListener('drop', (e) => {
     e.preventDefault();
-    wrapDropZone.classList.remove('is-dragover');
+    el.wrapDropZone.classList.remove('is-dragover');
     const uid = e.dataTransfer.getData('text/plain');
     if (uid) packItemIntoBox(uid);
   });
 
-  btnWrapAction.addEventListener('click', () => {
+  el.btnWrapAction.addEventListener('click', () => {
     if (phase !== 'wrapping') return;
 
     if (wrapStep === 'pack') {
       if (unpackList.length > 0) {
-        wrapErrorEl.textContent = '還有商品還沒放進禮物盒裡喔！';
+        el.wrapError.textContent = '還有商品還沒放進禮物盒裡喔！';
         return;
       }
 
       wrapStep = 'ribbon';
-      wrapErrorEl.textContent = '';
+      el.wrapError.textContent = '';
       playSfx(SFX_PATHS.paper, 1200);
 
-      wrapOpenBox.hidden = true;
-      wrapClosedBox.hidden = false;
-      wrapClosedBox.classList.add('is-closing');
+      el.wrapOpenBox.hidden = true;
+      el.wrapClosedBox.hidden = false;
+      el.wrapClosedBox.classList.add('is-closing');
 
-      wrapItemsTray.hidden = true;
-      wrapPanelTitle.textContent = '選擇正確的緞帶：';
-      wrapRibbonChoices.hidden = false;
+      el.wrapItemsTray.hidden = true;
+      el.wrapPanelTitle.textContent = '選擇正確的緞帶：';
+      el.wrapRibbonChoices.hidden = false;
 
-      btnWrapAction.textContent = '包裝完成';
-      btnWrapAction.disabled = true;
+      el.btnWrapAction.textContent = '包裝完成';
+      el.btnWrapAction.disabled = true;
       return;
     }
 
     if (wrapStep === 'done') {
       playSoftClick();
-      wrapView.hidden = true;
+      el.wrapView.hidden = true;
       showFarewell();
     }
   });
 
   // Step 3A：點選緞帶
-  wrapRibbonChoices.querySelectorAll('.wrap-choice-btn').forEach((btn) => {
+  el.wrapRibbonChoices.querySelectorAll('.wrap-choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (wrapStep !== 'ribbon') return;
-      const chosenId = btn.dataset.ribbon;
-
-      if (chosenId !== wrapSpec.ribbon.id) {
-        wrapErrorEl.textContent = '客人想要的似乎不是這個款式喔！';
+      if (btn.dataset.ribbon !== wrapSpec.ribbon.id) {
+        el.wrapError.textContent = '客人想要的似乎不是這個款式喔！';
         return;
       }
 
       playSfx(SFX_PATHS.paper, 1200);
-      wrapErrorEl.textContent = '';
-      wrapRibbonLayer.src = wrapSpec.ribbon.img;
-      wrapRibbonLayer.hidden = false;
+      el.wrapError.textContent = '';
+      el.wrapRibbonLayer.src = wrapSpec.ribbon.img;
+      el.wrapRibbonLayer.hidden = false;
 
       wrapStep = 'flower';
-      wrapPanelTitle.textContent = '選擇正確的花束：';
-      wrapRibbonChoices.hidden = true;
-      wrapFlowerChoices.hidden = false;
+      el.wrapPanelTitle.textContent = '選擇正確的花束：';
+      el.wrapRibbonChoices.hidden = true;
+      el.wrapFlowerChoices.hidden = false;
     });
   });
 
   // Step 3B：點選花束（疊在盒子上、緞帶下）
-  wrapFlowerChoices.querySelectorAll('.wrap-choice-btn').forEach((btn) => {
+  el.wrapFlowerChoices.querySelectorAll('.wrap-choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (wrapStep !== 'flower') return;
-      const chosenId = btn.dataset.flower;
-
-      if (chosenId !== wrapSpec.flower.id) {
-        wrapErrorEl.textContent = '客人想要的似乎不是這個款式喔！';
+      if (btn.dataset.flower !== wrapSpec.flower.id) {
+        el.wrapError.textContent = '客人想要的似乎不是這個款式喔！';
         return;
       }
 
       playSoftClick();
-      wrapErrorEl.textContent = '';
+      el.wrapError.textContent = '';
       btn.classList.add('is-selected');
-      wrapFlowerLayer.src = wrapSpec.flower.img;
-      wrapFlowerLayer.hidden = false;
+      el.wrapFlowerLayer.src = wrapSpec.flower.img;
+      el.wrapFlowerLayer.hidden = false;
 
       wrapStep = 'done';
-      btnWrapAction.disabled = false;
+      el.btnWrapAction.disabled = false;
     });
   });
 
@@ -889,14 +909,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================================
   function showFarewell() {
     phase = 'farewell';
-    speechBubble.classList.add('is-player');
-    speechText.textContent = '謝謝光臨～歡迎下次再來！';
-    speechHint.hidden = true;
-    speechBubble.hidden = false;
+    el.speechBubble.classList.add('is-player');
+    el.speechText.textContent = '謝謝光臨～歡迎下次再來！';
+    el.speechHint.hidden = true;
+    el.speechBubble.hidden = false;
 
     farewellTimer = setTimeout(() => {
       if (phase === 'farewell') finishCustomerVisit();
-    }, FAREWELL_DURATION_MS);
+    }, CONFIG.farewellDurationMs);
   }
 
   function finishCustomerVisit() {
@@ -904,21 +924,24 @@ document.addEventListener('DOMContentLoaded', () => {
     farewellTimer = null;
 
     phase = 'idle';
-    speechBubble.hidden = true;
-    customerImg.hidden = true;
-    counterItemBtn.hidden = true;
-    counterExtras.hidden = true;
+    el.speechBubble.hidden = true;
+    el.customerImg.hidden = true;
+    el.counterItemBtn.hidden = true;
+    el.counterExtras.hidden = true;
 
     if (getAvailableShelvedItems().length === 0) {
-      btnEarlyClose.hidden = false;
+      el.btnEarlyClose.hidden = false;
     }
 
-    scheduleNextCustomer(CUSTOMER_INTERVAL_MS);
+    scheduleNextCustomer(CONFIG.customerIntervalMs);
   }
 
   function endBusinessDay(reasonText) {
     isDayRunning = false;
     clearAllTimers();
+
+    el.registerView.hidden = true;
+    el.wrapView.hidden = true;
 
     showModal(
       '今日打烊',
@@ -928,7 +951,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   }
 
-  btnEarlyClose.addEventListener('click', () => {
+  el.btnEarlyClose.addEventListener('click', () => {
     showModal(
       '提早打烊',
       '確定要提早結束今天的營業嗎？',
@@ -943,7 +966,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   });
 
-  btnBack.addEventListener('click', () => {
+  el.btnBack.addEventListener('click', () => {
     if (!isDayRunning) {
       goToShop();
       return;
