@@ -875,6 +875,7 @@ document.addEventListener('DOMContentLoaded', () => {
       playSfx(SFX_PATHS.paper, 1200);
       el.wrapError.textContent = '';
       el.wrapRibbonLayer.src = wrapSpec.ribbon.img;
+      el.wrapRibbonLayer.dataset.ribbon = wrapSpec.ribbon.id;
       el.wrapRibbonLayer.hidden = false;
 
       wrapStep = 'flower';
