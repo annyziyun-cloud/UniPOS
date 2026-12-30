@@ -769,11 +769,11 @@ body {
   filter: drop-shadow(0 16px 28px rgba(10, 6, 3, 0.55));
 }
 
-/* Step 1：開盒拖放區 */
+/* Step 1：開盒拖放區（精準收在盒子內部凹槽） */
 .wrap-drop-zone {
   position: absolute;
-  inset: 22% 16% 24% 20%;
-  border-radius: 18px;
+  inset: 29% 19% 25% 27%;
+  border-radius: 14px;
   border: 2.5px dashed transparent;
   display: flex;
   align-items: center;
@@ -791,15 +791,16 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  align-content: center;
+  gap: 4px 8px;
   width: 100%;
   height: 100%;
-  padding: 6%;
+  padding: 2%;
 }
 
 .packed-item-img {
-  width: 42%;
-  max-height: 52%;
+  width: 36%;
+  max-height: 45%;
   object-fit: contain;
   filter: drop-shadow(0 4px 6px rgba(20, 12, 8, 0.4));
   animation: itemPopIn 0.25s ease-out;
@@ -814,9 +815,9 @@ body {
 .wrap-layer-flower {
   position: absolute;
   z-index: 2;
-  left: 9%;
+  left: 12%;
   top: 10%;
-  width: 52%;
+  width: 46%;
   height: auto;
   object-fit: contain;
   pointer-events: none;
@@ -827,9 +828,9 @@ body {
 .wrap-layer-ribbon {
   position: absolute;
   z-index: 3;
-  left: 2.5%;
-  top: 6%;
-  width: 95%;
+  left: 10.5%;
+  top: 7.5%;
+  width: 82%;
   height: auto;
   object-fit: contain;
   pointer-events: none;
@@ -891,12 +892,12 @@ body {
   margin: 0 4px;
 }
 
-/* 右側復古郵票框選項區 */
+/* 右側復古郵票框選項區（避開右上角時鐘） */
 .wrap-panel {
   position: absolute;
   right: 3%;
-  top: 5%;
-  bottom: 5%;
+  top: 9.5%;
+  bottom: 4.5%;
   width: 28.5%;
   z-index: 5;
   background: #f9f2e3;
@@ -905,11 +906,11 @@ body {
   box-shadow:
     inset 0 0 24px rgba(141, 107, 76, 0.18),
     0 14px 30px rgba(10, 6, 3, 0.55);
-  padding: 22px 18px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .wrap-panel-title {
