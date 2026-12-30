@@ -731,12 +731,28 @@ body {
 }
 
 .wrap-layer-flower,
+/* 預設以綠色緞帶為基準 */
 .wrap-layer-ribbon {
   position: absolute;
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
-  animation: itemPopIn 0.28s ease-out;
+  z-index: 3;
+  left: 7.5%;
+  top: 4.5%;
+  width: 82%;
+  filter: drop-shadow(0 5px 10px rgba(20, 12, 8, 0.35));
+}
+
+/* 白色緞帶：微調上方留白與寬度 */
+.wrap-layer-ribbon[data-ribbon="w"] {
+  left: 7.2%;
+  top: 3.5%;
+  width: 83%;
+}
+
+/* 粉色緞帶：補償右側較多留白，等比放大並對齊盒角 */
+.wrap-layer-ribbon[data-ribbon="p"] {
+  left: 6.8%;
+  top: 3%;
+  width: 88%;
 }
 
 .wrap-layer-flower {
