@@ -2,7 +2,7 @@
 :root {
   --wood-dark: #231812;
   --ink: #3c291d;
-  --ink-muted: #765c48;
+  --ink-muted: #6e5340;
   --ink-line: rgba(92, 65, 45, 0.28);
   --pill-bg: rgba(252, 244, 232, 0.94);
   --pill-border: #c9ae8c;
@@ -54,7 +54,7 @@ body {
   border-radius: 999px;
   padding: 8px 18px;
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: clamp(0.95rem, 1.15vw, 1.1rem);
   box-shadow: 0 4px 12px rgba(20, 12, 8, 0.3);
   text-decoration: none;
   display: inline-flex;
@@ -73,7 +73,7 @@ body {
 
 .hud-title {
   padding: 8px 28px;
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
   letter-spacing: 0.12em;
 }
 
@@ -143,19 +143,24 @@ body {
 /* 左右內頁安全排版區（避開皮革邊框與中線書脊） */
 .book-page {
   position: absolute;
-  top: 12.5%;
-  bottom: 13.5%;
-  width: 36.2%;
-  padding: 2.2% 2.8%;
+  top: 12%;
+  bottom: 13%;
+  width: 36.8%;
+  padding: 1.8% 2.4%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
   z-index: 6;
   transition: opacity 0.18s ease;
 }
 
-.page-left  { left: 11.8%; }
-.page-right { left: 52%; }
+.book-page::-webkit-scrollbar {
+  display: none;
+}
+
+.page-left  { left: 11.4%; }
+.page-right { left: 51.8%; }
 
 .book-page.is-fading {
   opacity: 0.15;
@@ -163,16 +168,18 @@ body {
 
 /* ================================
    3D 翻頁動態紙張（notepaper.png）
+   對齊單邊內頁尺寸，不再超出書皮
 ================================ */
 .flip-sheet {
   position: absolute;
-  top: 10.5%;
-  bottom: 11.5%;
-  width: 39%;
+  top: 12.4%;
+  bottom: 13.4%;
+  width: 37.2%;
   z-index: 20;
   pointer-events: none;
   transform-style: preserve-3d;
   overflow: hidden;
+  border-radius: 3px;
 }
 
 .flip-sheet-img {
@@ -180,7 +187,7 @@ body {
   height: 125%;
   object-fit: cover;
   transform: translate(-12%, -10%);
-  filter: drop-shadow(0 8px 18px rgba(20, 12, 8, 0.35));
+  filter: drop-shadow(0 6px 14px rgba(20, 12, 8, 0.3));
 }
 
 /* 往下一頁翻：右頁向左折疊 */
@@ -220,8 +227,8 @@ body {
   border: 1.5px solid var(--pill-border);
   color: var(--ink);
   border-radius: 999px;
-  padding: 6px 18px;
-  font-size: clamp(0.82rem, 1.05vw, 0.96rem);
+  padding: 7px 20px;
+  font-size: clamp(0.95rem, 1.18vw, 1.1rem);
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(15, 9, 5, 0.4);
@@ -247,12 +254,12 @@ body {
   bottom: 4%;
   transform: translateX(-50%);
   z-index: 25;
-  background: rgba(35, 24, 18, 0.82);
+  background: rgba(35, 24, 18, 0.85);
   border: 1px solid var(--pill-border);
   color: #fbf1dc;
   border-radius: 999px;
-  padding: 4px 14px;
-  font-size: clamp(0.78rem, 0.95vw, 0.9rem);
+  padding: 5px 16px;
+  font-size: clamp(0.9rem, 1.08vw, 1.04rem);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -261,63 +268,77 @@ body {
    內頁共用排版元素
 ================================ */
 .page-heading {
-  font-size: clamp(1rem, 1.45vw, 1.32rem);
+  font-size: clamp(1.3rem, 1.8vw, 1.68rem);
   font-weight: 900;
   letter-spacing: 0.1em;
   text-align: center;
   padding-bottom: 8px;
   margin-bottom: 12px;
   border-bottom: 2px solid var(--ink-line);
+  flex-shrink: 0;
 }
 
-/* 第 1 左頁：店鋪名片與等級 */
+/* ================================
+   第 1 左頁：店鋪檔案（外觀圖 + 店名／店主名）
+================================ */
 .shop-profile-card {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
   text-align: center;
 }
 
-.shop-emblem {
-  width: clamp(64px, 6.2vw, 84px);
-  height: clamp(64px, 6.2vw, 84px);
-  border-radius: 50%;
-  border: 2.5px dashed #a47e5b;
-  background: rgba(255, 250, 240, 0.65);
+.shop-exterior-img {
+  width: clamp(100px, 11vw, 150px);
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(60, 41, 29, 0.22));
+}
+
+.shop-identity {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+  gap: 4px;
 }
 
 .shop-display-name {
-  font-size: clamp(1.25rem, 1.85vw, 1.68rem);
+  font-size: clamp(1.45rem, 2.15vw, 1.98rem);
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+}
+
+.shop-owner-name {
+  font-size: clamp(1rem, 1.32vw, 1.24rem);
+  font-weight: 800;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
 }
 
 .shop-level-badge {
   background: #6f4e37;
   color: #fff8ee;
   border-radius: 999px;
-  padding: 5px 18px;
-  font-size: clamp(0.86rem, 1.1vw, 1rem);
+  padding: 6px 22px;
+  font-size: clamp(1.02rem, 1.32vw, 1.24rem);
   font-weight: 800;
   letter-spacing: 0.06em;
 }
 
 .exp-box {
-  width: 88%;
-  margin-top: 6px;
+  width: 92%;
+  margin-top: 4px;
 }
 
 .exp-label-row {
   display: flex;
   justify-content: space-between;
-  font-size: clamp(0.76rem, 0.95vw, 0.88rem);
+  font-size: clamp(0.95rem, 1.2vw, 1.12rem);
   font-weight: 800;
   color: var(--ink-muted);
   margin-bottom: 6px;
@@ -325,7 +346,7 @@ body {
 
 .exp-bar-track {
   width: 100%;
-  height: 12px;
+  height: 14px;
   background: rgba(92, 65, 45, 0.16);
   border: 1.5px solid #a47e5b;
   border-radius: 999px;
@@ -340,56 +361,60 @@ body {
 }
 
 .shop-tip {
-  font-size: clamp(0.74rem, 0.9vw, 0.84rem);
+  font-size: clamp(0.92rem, 1.12vw, 1.06rem);
   color: var(--ink-muted);
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
-/* 第 1 右頁：稱號階梯 */
+/* ================================
+   第 1 右頁：稱號進度（縮小間距 + 放大字體）
+================================ */
 .tier-list {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px;
 }
 
 .tier-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 10px;
+  padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(255, 250, 240, 0.55);
-  border: 1.5px solid rgba(141, 107, 76, 0.28);
+  background: rgba(255, 250, 240, 0.62);
+  border: 1.5px solid rgba(141, 107, 76, 0.3);
 }
 
 .tier-row.is-current {
-  background: rgba(255, 244, 214, 0.88);
+  background: rgba(255, 244, 214, 0.92);
   border-color: #a87544;
 }
 
 .tier-row.is-locked {
-  opacity: 0.62;
+  opacity: 0.72;
 }
 
 .tier-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .tier-name {
-  font-size: clamp(0.84rem, 1.08vw, 0.98rem);
+  font-size: clamp(1.08rem, 1.4vw, 1.32rem);
   font-weight: 900;
+  line-height: 1.25;
 }
 
 .tier-req {
-  font-size: clamp(0.7rem, 0.86vw, 0.78rem);
+  font-size: clamp(0.88rem, 1.1vw, 1.04rem);
   color: var(--ink-muted);
   font-weight: 700;
+  line-height: 1.3;
 }
 
 .tier-claim-btn {
@@ -397,8 +422,8 @@ body {
   color: #ffffff;
   border: none;
   border-radius: 999px;
-  padding: 5px 12px;
-  font-size: clamp(0.72rem, 0.88vw, 0.82rem);
+  padding: 6px 14px;
+  font-size: clamp(0.9rem, 1.12vw, 1.05rem);
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
@@ -410,7 +435,7 @@ body {
 }
 
 .tier-status {
-  font-size: clamp(0.72rem, 0.88vw, 0.82rem);
+  font-size: clamp(0.9rem, 1.12vw, 1.05rem);
   font-weight: 800;
   color: var(--ink-muted);
   white-space: nowrap;
@@ -420,13 +445,15 @@ body {
   color: #4f62a8;
 }
 
-/* 第 2 跨頁：店長里程碑（每頁 4 個） */
+/* ================================
+   第 2 跨頁：店長里程碑（每頁 4 個）
+================================ */
 .milestone-list {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .milestone-card {
@@ -435,17 +462,17 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 3px;
-  padding: 8px 12px;
+  gap: 4px;
+  padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(255, 250, 240, 0.58);
-  border: 1.5px solid rgba(141, 107, 76, 0.3);
+  background: rgba(255, 250, 240, 0.62);
+  border: 1.5px solid rgba(141, 107, 76, 0.32);
   transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .milestone-card.is-claimable {
   cursor: pointer;
-  background: rgba(255, 245, 212, 0.92);
+  background: rgba(255, 245, 212, 0.94);
   border-color: #c25b3f;
   box-shadow: 0 0 0 2px rgba(194, 91, 63, 0.2);
 }
@@ -458,30 +485,31 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
 }
 
 .milestone-title {
-  font-size: clamp(0.84rem, 1.06vw, 0.96rem);
+  font-size: clamp(1.08rem, 1.38vw, 1.3rem);
   font-weight: 900;
 }
 
 .milestone-progress {
-  font-size: clamp(0.72rem, 0.88vw, 0.82rem);
+  font-size: clamp(0.95rem, 1.18vw, 1.12rem);
   font-weight: 800;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .milestone-desc {
-  font-size: clamp(0.68rem, 0.84vw, 0.78rem);
+  font-size: clamp(0.88rem, 1.08vw, 1.02rem);
   color: var(--ink-muted);
   font-weight: 700;
   line-height: 1.35;
 }
 
 .milestone-reward {
-  font-size: clamp(0.7rem, 0.85vw, 0.78rem);
+  font-size: clamp(0.9rem, 1.1vw, 1.04rem);
   font-weight: 800;
   color: #6f4e37;
 }
@@ -496,10 +524,10 @@ body {
 /* 復古紅章（icon-stamp.png） */
 .stamp-img {
   position: absolute;
-  right: 8px;
+  right: 10px;
   top: 50%;
-  width: clamp(50px, 5.2vw, 68px);
-  height: clamp(50px, 5.2vw, 68px);
+  width: clamp(56px, 5.6vw, 74px);
+  height: clamp(56px, 5.6vw, 74px);
   object-fit: contain;
   transform: translateY(-50%) rotate(-12deg);
   opacity: 0.88;
@@ -521,7 +549,9 @@ body {
   50%      { transform: scale(1.05); }
 }
 
-/* 第 3 跨頁：經營統計與交易明細 */
+/* ================================
+   第 3 跨頁：經營統計與交易明細
+================================ */
 .stats-list {
   list-style: none;
   flex: 1;
@@ -534,9 +564,9 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 6px 4px;
+  padding: 7px 4px;
   border-bottom: 1.5px dotted var(--ink-line);
-  font-size: clamp(0.8rem, 1.02vw, 0.94rem);
+  font-size: clamp(1.02rem, 1.3vw, 1.22rem);
   font-weight: 800;
 }
 
@@ -549,29 +579,29 @@ body {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   padding-right: 4px;
 }
 
 .tx-item {
-  background: rgba(255, 250, 240, 0.55);
+  background: rgba(255, 250, 240, 0.62);
   border: 1px solid var(--ink-line);
   border-radius: 8px;
-  padding: 7px 10px;
-  font-size: clamp(0.72rem, 0.88vw, 0.82rem);
+  padding: 9px 12px;
+  font-size: clamp(0.9rem, 1.12vw, 1.05rem);
 }
 
 .tx-head {
   display: flex;
   justify-content: space-between;
   font-weight: 900;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .tx-items-text {
   color: var(--ink-muted);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .empty-note {
@@ -582,7 +612,7 @@ body {
   text-align: center;
   color: var(--ink-muted);
   font-weight: 700;
-  font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+  font-size: clamp(1.02rem, 1.28vw, 1.2rem);
   line-height: 1.7;
 }
 
@@ -597,7 +627,7 @@ body {
   color: #fff6e6;
   border-radius: 999px;
   padding: 10px 24px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
   opacity: 0;
   pointer-events: none;
