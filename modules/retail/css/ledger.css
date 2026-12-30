@@ -533,13 +533,14 @@ body {
 /* 復古紅章（icon-stamp.png） */
 .stamp-img {
   position: absolute;
-  right: 10px;
+  right: 12px;
   top: 50%;
-  width: clamp(56px, 5.6vw, 74px);
-  height: clamp(56px, 5.6vw, 74px);
+  height: 92%;
+  width: auto;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
   transform: translateY(-50%) rotate(-12deg);
-  opacity: 0.88;
+  opacity: 0.9;
   pointer-events: none;
 }
 
