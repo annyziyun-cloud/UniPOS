@@ -744,7 +744,7 @@ body {
   position: absolute;
   z-index: 3;
   left: 6.2%;
-  top: 5.8%;
+  top: 7.6%;
   width: 80%;
   filter: drop-shadow(0 5px 10px rgba(20, 12, 8, 0.35));
 }
@@ -752,14 +752,14 @@ body {
 /* 白色緞帶 */
 .wrap-layer-ribbon[data-ribbon="w"] {
   left: 6%;
-  top: 4.8%;
+  top: 6.6%;
   width: 80.5%;
 }
 
-/* 粉色緞帶：保留右側留白補償，同步縮小並往左下微調 */
+/* 粉色緞帶 */
 .wrap-layer-ribbon[data-ribbon="p"] {
   left: 5.6%;
-  top: 4.3%;
+  top: 6.1%;
   width: 85.5%;
 }
 
