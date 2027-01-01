@@ -177,7 +177,7 @@ body {
 /* 8 位角色獨立尺寸與位置微調 */
 .guest-clara    { left: -22%;  bottom: 24.3%; height: 57%; }
 .guest-damon    { left: 3.5%;  bottom: 24%;   height: 58%; }
-.guest-elio     { left: -5%;   bottom: 24.3%; height: 57%; clip-path: inset(0 0 0 28%); }
+.guest-elio     { left: -5%;   bottom: 24.3%; height: 57%; clip-path: inset(0 0 0 40.5%); }
 .guest-elysia   { left: -23%;  bottom: 24.3%; height: 57%; }
 .guest-harvey   { left: 3%;    bottom: 24.3%; height: 57%; }
 .guest-lyra     { left: 17%;   bottom: 24.3%; height: 57%; }
@@ -235,41 +235,15 @@ body {
   position: relative;
   width: 100%;
   min-height: 46%;
-  padding: 28px 34px 44px;
+  padding: 28px 36px 44px;
   box-sizing: border-box;
-  background: rgba(246, 236, 217, 0.96);
-  border: 2px solid #8a6a4d;
+  background: transparent url('../../../assets/store/paper.png') center / 152% 158% no-repeat;
+  border: none;
   border-radius: 18px;
-  box-shadow: 0 8px 24px rgba(15, 9, 5, 0.35);
+  filter: drop-shadow(0 8px 20px rgba(15, 9, 5, 0.35));
   display: flex;
   align-items: center;
   cursor: pointer;
-}
-
-.dialogue-text {
-  margin: 0;
-  font-size: clamp(1.18rem, 1.65vw, 1.55rem);
-  line-height: 1.8;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-}
-
-/* 重要資訊：粗體 + 放大 */
-.dialogue-text .key-info {
-  font-size: 1.18em;
-  font-weight: 900;
-  color: #1f1108;
-  padding: 0 2px;
-}
-
-.dialogue-next-hint {
-  position: absolute;
-  right: 24px;
-  bottom: 14px;
-  font-size: clamp(0.88rem, 1.1vw, 1.05rem);
-  font-weight: 700;
-  color: var(--ink-soft);
-  letter-spacing: 0.1em;
 }
 
 /* 魔導平板氣泡面板 */
@@ -277,12 +251,12 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 20px 26px;
+  padding: 22px 28px;
   box-sizing: border-box;
-  background: rgba(246, 236, 217, 0.97);
-  border: 2px solid #8a6a4d;
+  background: transparent url('../../../assets/store/paper.png') center / 152% 158% no-repeat;
+  border: none;
   border-radius: 20px;
-  box-shadow: 0 10px 28px rgba(15, 9, 5, 0.42);
+  filter: drop-shadow(0 10px 24px rgba(15, 9, 5, 0.42));
   display: flex;
   flex-direction: column;
   justify-content: center;
