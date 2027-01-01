@@ -743,23 +743,23 @@ body {
 .wrap-layer-ribbon {
   position: absolute;
   z-index: 3;
-  left: 6.2%;
-  top: 7.6%;
+  left: 8.2%;
+  top: 7.2%;
   width: 80%;
   filter: drop-shadow(0 5px 10px rgba(20, 12, 8, 0.35));
 }
 
 /* 白色緞帶 */
 .wrap-layer-ribbon[data-ribbon="w"] {
-  left: 6%;
-  top: 6.6%;
+  left: 8%;
+  top: 6.2%;
   width: 80.5%;
 }
 
 /* 粉色緞帶 */
 .wrap-layer-ribbon[data-ribbon="p"] {
-  left: 5.6%;
-  top: 6.1%;
+  left: 7.6%;
+  top: 6.5%;
   width: 85.5%;
 }
 
