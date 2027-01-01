@@ -1,0 +1,349 @@
+/* modules/theater/css/food.css */
+:root {
+  --wood-dark: #231812;
+  --ink: #3c291d;
+  --ink-soft: #644936;
+  --pill-bg: #fcf6ea;
+  --pill-border: #3c291d;
+  --card-bg: #f6ecd9;
+  --danger: #c93b2b;
+  --ok: #3a6b43;
+}
+
+body {
+  margin: 0;
+  background-color: var(--wood-dark);
+  overflow: hidden;
+  color: var(--ink);
+  font-family: 'LXGW WenKai TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+/* ================================
+   頂部資訊列
+================================ */
+.food-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.hud-left,
+.hud-right {
+  pointer-events: auto;
+}
+
+.hud-pill {
+  background: var(--pill-bg);
+  border: 2px solid var(--pill-border);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 24px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+  letter-spacing: 0.08em;
+  box-shadow: 0 4px 12px rgba(15, 9, 5, 0.4);
+  cursor: default;
+}
+
+.hud-back-btn {
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.hud-back-btn:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* ================================
+   16:9 舞台與背景
+================================ */
+.food-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--wood-dark);
+}
+
+.food-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  user-select: none;
+}
+
+.food-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* ================================
+   9 樣原物料貼紙共用樣式
+================================ */
+.shelf-item {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  transform-origin: bottom center;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+}
+
+.shelf-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.shelf-item:hover {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(255, 240, 200, 0.9));
+  z-index: 18;
+}
+
+.shelf-item:active {
+  transform: scale(0.98);
+}
+
+/* 層板下方的庫存小紙條 */
+.stock-tag {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(246, 236, 217, 0.94);
+  border: 1.5px solid #8a6a4d;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(0.68rem, 0.88vw, 0.85rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(15, 9, 5, 0.45);
+  pointer-events: none;
+}
+
+.stock-tag.is-low {
+  background: #fdf5f3;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.stock-tag.is-full {
+  background: #edf5ee;
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+/* ================================
+   各原物料精準定位（依 ex17.png 三層層板）
+================================ */
+/* 上排：爆米花原料 */
+.item-corn     { left: 35.2%; bottom: 51.8%; width: 10.2%; }
+.item-caramel  { left: 46.5%; bottom: 51.8%; width: 5.2%;  }
+.item-choco    { left: 59.6%; bottom: 51.8%; width: 4.8%;  }
+
+/* 中排：飲料原料 */
+.item-blacktea { left: 27.6%; bottom: 33.2%; width: 9.6%; }
+.item-greentea { left: 37.0%; bottom: 33.2%; width: 9.6%; }
+.item-coffee   { left: 53.7%; bottom: 33.2%; width: 9.3%; }
+.item-milktea  { left: 62.7%; bottom: 33.2%; width: 9.4%; }
+
+/* 下排：容器包材 */
+.item-bucket   { left: 35.8%; bottom: 14.8%; width: 12.2%; }
+.item-cup      { left: 52.0%; bottom: 14.8%; width: 12.2%; }
+
+/* ================================
+   右下角：今日可供應餐點預覽小看板
+================================ */
+.menu-preview-card {
+  position: absolute;
+  right: 1.6%;
+  bottom: 2.5%;
+  width: 17.5%;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: rgba(246, 236, 217, 0.94);
+  border: 2px solid #8a6a4d;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(15, 9, 5, 0.5);
+  z-index: 20;
+}
+
+.preview-title {
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px dashed #bfa586;
+  font-size: clamp(0.78rem, 1vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--ink);
+}
+
+.preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.preview-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(0.68rem, 0.86vw, 0.84rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.preview-status.is-ready {
+  color: var(--ok);
+}
+
+.preview-status.is-missing {
+  color: var(--danger);
+}
+
+.container-alert {
+  margin: 6px 0 0;
+  padding-top: 5px;
+  border-top: 1px solid rgba(201, 59, 43, 0.3);
+  font-size: clamp(0.66rem, 0.82vw, 0.8rem);
+  font-weight: 700;
+  color: var(--danger);
+  line-height: 1.35;
+}
+
+/* ================================
+   購買確認彈窗
+================================ */
+.buy-modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 10, 6, 0.65);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.buy-modal-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.buy-modal-box {
+  width: min(400px, 84%);
+  padding: 26px 28px;
+  box-sizing: border-box;
+  background: var(--card-bg);
+  border: 2.5px solid #8a6a4d;
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.modal-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.modal-spec {
+  margin: 0 0 8px;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.modal-stock {
+  margin: 0 0 14px;
+  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.modal-warning {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fbeae7;
+  border: 1.5px solid var(--danger);
+  color: var(--danger);
+  font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.btn-modal {
+  min-width: 112px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: clamp(0.92rem, 1.15vw, 1.08rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: 2px solid var(--pill-border);
+  transition: transform 0.14s ease, background-color 0.18s ease;
+}
+
+.btn-cancel {
+  background: #e6dac6;
+  color: var(--ink);
+}
+
+.btn-confirm {
+  background: #fbf5ea;
+  color: var(--ink);
+  border-color: #8a6a4d;
+}
+
+.btn-modal:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #ffffff;
+}
+
+.btn-confirm:disabled {
+  background: #c8c4be;
+  border-color: #8f8b85;
+  color: #5e5b56;
+  cursor: not-allowed;
+}
