@@ -339,6 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
     TheaterStore.MENU_ITEMS.forEach((m) => { selFood[m.id] = 0; });
 
     guestSpriteEl.src = customer.img;
+    guestSpriteEl.className = `guest-sprite guest-${customer.name.toLowerCase()}`;
     guestSpriteEl.style.opacity = '1';
     deskScreenText.textContent = '...';
     btnStepConfirm.hidden = false;
