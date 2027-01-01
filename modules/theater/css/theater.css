@@ -165,28 +165,28 @@ body {
 ================================ */
 /* 1. 進貨爆米花機（左側吧台） */
 .hotspot-food {
-  left: 15.5%;
-  top: 45%;
-  width: 12.2%;
+  left: 14%;
+  top: 41%;
+  width: 17.2%;
 }
 
 /* 2. 租借與安排劇目（左牆最右海報框） */
 .hotspot-drama {
-  left: 35%;
-  top: 33%;
-  width: 6.2%;
+  left: 33%;
+  top: 32%;
+  width: 10.2%;
 }
 
 /* 3. 開業門牌（右側玻璃門） */
 .hotspot-board {
-  left: 67.5%;
-  top: 40.5%;
-  width: 6%;
+  left: 66.6%;
+  top: 39.5%;
+  width: 7%;
 }
 
 /* 4. 成就書（右下木頭櫃檯） */
 .hotspot-book {
   left: 63.5%;
-  top: 70.5%;
+  top: 68%;
   width: 14%;
 }
