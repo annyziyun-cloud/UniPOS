@@ -13,27 +13,196 @@
 <body>
   <div id="page-transition" class="page-transition-overlay"></div>
 
-  <!-- 頂部資訊列（右上角顯示 14:00–17:00 遊戲時間） -->
+  <!-- 頂部資訊列（左上返回、右上時間 09:00~17:00） -->
   <header class="pos-hud">
     <div class="hud-left">
       <button type="button" id="btn-back" class="hud-pill hud-back-btn">返回大廳</button>
     </div>
     <div class="hud-right">
-      <div class="hud-pill hud-clock" id="hud-clock">14:00</div>
+      <div class="hud-pill hud-guest" id="hud-guest">第 1 / 6 組</div>
+      <div class="hud-pill hud-clock" id="hud-clock">09:00</div>
     </div>
   </header>
 
   <!-- 16:9 營業舞台 -->
   <main class="pos-screen">
     <div class="pos-stage">
+      <!-- 通用提示訊息浮條 -->
+      <div id="pos-toast" class="pos-toast" aria-live="polite"></div>
+
+      <!-- ================================
+           第一階段：櫃檯售票與點餐（09:00 - 14:00）
+      ================================ -->
+      <section id="phase-ticketing" class="phase-section is-active">
+        <!-- 劇院大廳櫃檯背景 -->
+        <img src="../../assets/theater/bg-lobby.jpg" alt="劇院售票櫃檯" class="stage-bg" />
+
+        <!-- 左側：客人立繪 + 魔導購票台 -->
+        <img id="guest-sprite" src="" alt="客人" class="guest-sprite" />
+        <div class="ticket-desk-wrap">
+          <img src="../../assets/theater/icon-ticketdesk.png" alt="魔導購票台" class="ticket-desk-img" />
+          <div id="desk-screen-text" class="desk-screen-text">...</div>
+        </div>
+
+        <!-- 右側主面板容器（依步驟切換 ex23 ~ ex31） -->
+        <div id="ticket-panel-container" class="ticket-panel-container">
+          <!-- 步驟 A：客人對話框（ex23 / ex26 / ex28 / ex29） -->
+          <div id="step-dialogue" class="panel-box dialogue-box" hidden>
+            <p id="dialogue-text" class="dialogue-text"></p>
+            <span class="dialogue-next-hint">點擊繼續 &gt;&gt;&gt;</span>
+          </div>
+
+          <!-- 步驟 B：選擇劇目場次（ex24） -->
+          <div id="step-drama" class="panel-box speech-card" hidden>
+            <h3 class="card-heading">選擇劇目場次：</h3>
+            <div id="drama-choices" class="drama-choices"></div>
+          </div>
+
+          <!-- 步驟 C：選擇票卷種類（ex25） -->
+          <div id="step-tickets" class="panel-box speech-card" hidden>
+            <h3 class="card-heading">選擇票卷種類：</h3>
+            <p id="ticket-drama-sub" class="card-subheading">（劇目：）</p>
+            <div class="ticket-choices">
+              <div class="ticket-col">
+                <button type="button" class="ticket-card-btn" data-ticket="adult">
+                  <img src="../../assets/theater/icon-ticket1.png" alt="一般票" />
+                  <span class="ticket-label-dashed">一般票</span>
+                </button>
+                <button type="button" class="ticket-count-pill" data-ticket-dec="adult" title="點擊減 1 張">
+                  一般票 +<span id="cnt-adult">0</span>
+                </button>
+              </div>
+              <div class="ticket-col">
+                <button type="button" class="ticket-card-btn" data-ticket="student">
+                  <img src="../../assets/theater/icon-ticket2.png" alt="學生票" />
+                  <span class="ticket-label-dashed">學生票</span>
+                </button>
+                <button type="button" class="ticket-count-pill" data-ticket-dec="student" title="點擊減 1 張">
+                  學生票 +<span id="cnt-student">0</span>
+                </button>
+              </div>
+              <div class="ticket-col">
+                <button type="button" class="ticket-card-btn" data-ticket="concession">
+                  <img src="../../assets/theater/icon-ticket3.png" alt="優待票" />
+                  <span class="ticket-label-dashed">優待票</span>
+                </button>
+                <button type="button" class="ticket-count-pill" data-ticket-dec="concession" title="點擊減 1 張">
+                  優待票 +<span id="cnt-concession">0</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 步驟 D：6×4 劃位表（ex27） -->
+          <div id="step-seats" class="panel-box speech-card seats-card" hidden>
+            <div class="seats-header">
+              <span id="seats-drama-name" class="seats-drama-name">麵包店幽靈</span>
+              <div class="seats-ticket-badges">
+                <span><img src="../../assets/theater/icon-ticket1.png" alt="" />+<b id="badge-adult">0</b></span>
+                <span><img src="../../assets/theater/icon-ticket2.png" alt="" />+<b id="badge-student">0</b></span>
+                <span><img src="../../assets/theater/icon-ticket3.png" alt="" />+<b id="badge-concession">0</b></span>
+              </div>
+            </div>
+            <div class="stage-bar">Stage</div>
+            <div id="seats-grid" class="seats-grid"></div>
+          </div>
+
+          <!-- 步驟 E：加購餐點（ex30） -->
+          <div id="step-food" class="panel-box speech-card" hidden>
+            <h3 class="card-heading">加購餐點：</h3>
+            <div id="food-addon-grid" class="food-addon-grid"></div>
+          </div>
+
+          <!-- 步驟 F：消費明細（ex31） -->
+          <div id="step-receipt" class="panel-box speech-card receipt-card" hidden>
+            <div class="receipt-left">
+              <h3 class="receipt-title">消費明細</h3>
+              <div id="receipt-lines" class="receipt-lines"></div>
+              <div class="receipt-total-row">
+                <span>總計</span>
+                <span id="receipt-total">0 G</span>
+              </div>
+            </div>
+            <div class="receipt-right">
+              <div id="receipt-drama-box" class="receipt-drama-box">麵包店幽靈</div>
+              <div class="receipt-seat-label">座位：</div>
+              <div id="receipt-seat-grid" class="receipt-seat-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右下角確認／結帳按鈕 -->
+        <button type="button" id="btn-step-confirm" class="btn-step-confirm">
+          <span id="btn-step-label">確認</span> ▶
+        </button>
+
+        <!-- ================================
+             結帳找零覆蓋層（魔藥店同款配置）
+        ================================ -->
+        <div id="checkout-overlay" class="checkout-overlay" aria-hidden="true">
+          <div class="checkout-stage">
+            <div class="checkout-info-bar">
+              <div>應收金額：<b id="co-due">0 G</b></div>
+              <div>客人支付：<b id="co-paid">0 G</b></div>
+              <div>應找零錢：<b id="co-change-need">0 G</b></div>
+              <div>碟上金額：<b id="co-plate-val">0 G</b></div>
+            </div>
+
+            <div class="checkout-desk-area">
+              <!-- 錢箱 -->
+              <div class="register-wrap">
+                <img src="../../assets/store/money/icon-register.png" alt="錢箱" class="register-bg" />
+                <div class="money-drawer-btns">
+                  <button type="button" class="money-btn" data-denom="1">
+                    <img src="../../assets/store/money/icon-1g.png" alt="1G" /><span>1G</span>
+                  </button>
+                  <button type="button" class="money-btn" data-denom="5">
+                    <img src="../../assets/store/money/icon-5g.png" alt="5G" /><span>5G</span>
+                  </button>
+                  <button type="button" class="money-btn" data-denom="10">
+                    <img src="../../assets/store/money/icon-10g.png" alt="10G" /><span>10G</span>
+                  </button>
+                  <button type="button" class="money-btn" data-denom="50">
+                    <img src="../../assets/store/money/icon-50g.png" alt="50G" /><span>50G</span>
+                  </button>
+                  <button type="button" class="money-btn" data-denom="100">
+                    <img src="../../assets/store/money/icon-100g.png" alt="100G" /><span>100G</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 小碟子（找零區） -->
+              <div class="plate-wrap">
+                <img src="../../assets/store/money/icon-plate.png" alt="小碟子" class="plate-bg" />
+                <div id="plate-money-list" class="plate-money-list"></div>
+                <p class="plate-hint">點擊錢箱加入零錢，點擊碟上零錢可收回</p>
+              </div>
+            </div>
+
+            <div class="checkout-actions">
+              <button type="button" id="btn-clear-plate" class="btn-secondary-pill">清空碟子</button>
+              <button type="button" id="btn-confirm-checkout" class="btn-primary-pill">完成找零</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================
+           14:00 轉場提示遮罩
+      ================================ -->
+      <div id="transition-overlay" class="modal-overlay" aria-hidden="true">
+        <div class="start-box">
+          <h2 class="start-title">14:00 開演鈴響</h2>
+          <p class="start-desc">劇目快開播了! 請前往出餐檯協助出餐。</p>
+        </div>
+      </div>
+
       <!-- ================================
            第二階段：出餐檯（14:00 - 17:00）
       ================================ -->
-      <section id="phase-kitchen" class="phase-section is-active">
-        <!-- 背景圖 -->
-        <img src="../../assets/theater/counter/bg-counter.png" alt="復古出餐檯背景" class="counter-bg" />
+      <section id="phase-kitchen" class="phase-section">
+        <img src="../../assets/theater/counter/bg-counter.png" alt="復古出餐檯背景" class="stage-bg" />
 
-        <!-- 上方捲軸：點餐單顯示區 -->
         <section class="order-banner" aria-label="目前點餐單">
           <div class="order-banner-inner">
             <div id="order-title" class="order-title">準備中...</div>
@@ -41,56 +210,43 @@
           </div>
         </section>
 
-        <!-- 提示訊息浮條 -->
-        <div id="counter-toast" class="counter-toast" aria-live="polite"></div>
-
-        <!-- 左側：爆米花機與糖漿罐 -->
         <button type="button" class="counter-obj obj-popcorn" data-action="popcorn" aria-label="爆米花機">
           <img src="../../assets/theater/counter/icon-popcorn.png" alt="爆米花機" />
         </button>
-
         <button type="button" class="counter-obj obj-cr" data-action="syrup-caramel" aria-label="焦糖罐">
           <img src="../../assets/theater/counter/icon-cr.png" alt="焦糖罐" />
         </button>
-
         <button type="button" class="counter-obj obj-choc" data-action="syrup-choco" aria-label="巧克力罐">
           <img src="../../assets/theater/counter/icon-choc.png" alt="巧克力罐" />
         </button>
 
-        <!-- 中央：4 格出餐盤顯示區 -->
         <div id="tray-zone" class="tray-zone" aria-label="出餐盤"></div>
 
-        <!-- 右側：紙杯與四台飲料機 -->
         <button type="button" class="counter-obj obj-cup" data-action="cup" aria-label="空紙杯">
           <img src="../../assets/theater/counter/icon-cup.png" alt="空紙杯" />
         </button>
-
         <button type="button" class="counter-obj obj-blacktea" data-action="drink-black" aria-label="紅茶機">
           <img src="../../assets/theater/counter/icon-blacktea.png" alt="紅茶機" />
         </button>
-
         <button type="button" class="counter-obj obj-greentea" data-action="drink-green" aria-label="綠茶機">
           <img src="../../assets/theater/counter/icon-greentea.png" alt="綠茶機" />
         </button>
-
         <button type="button" class="counter-obj obj-coffee" data-action="drink-coffee" aria-label="咖啡機">
           <img src="../../assets/theater/counter/icon-coffee.png" alt="咖啡機" />
         </button>
-
         <button type="button" class="counter-obj obj-milktea" data-action="drink-milktea" aria-label="奶茶機">
           <img src="../../assets/theater/counter/icon-milktea.png" alt="奶茶機" />
         </button>
 
-        <!-- 底部出餐按鈕 -->
         <div class="tray-controls">
           <button type="button" id="btn-serve" class="btn-serve">出餐</button>
         </div>
 
-        <!-- 剛進入頁面的「開始備餐」遮罩（點擊後才開始計時） -->
-        <div id="kitchen-start-overlay" class="modal-overlay is-open">
+        <!-- 開始備餐遮罩 -->
+        <div id="kitchen-start-overlay" class="modal-overlay" aria-hidden="true">
           <div class="start-box">
             <h2 class="start-title">劇目即將開演！</h2>
-            <p class="start-desc">請在劇目開始(17:00)前完成所有觀眾的點餐。</p>
+            <p class="start-desc">請在 14:00 ～ 17:00 內完成所有觀眾的點餐。</p>
             <button type="button" id="btn-start-kitchen" class="btn-primary-pill">開始備餐</button>
           </div>
         </div>
