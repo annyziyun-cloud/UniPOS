@@ -51,9 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     slots.forEach((slotEl, idx) => {
       const dramaId = state.schedule[idx];
       const drama = dramaId ? TheaterStore.getDramaById(dramaId) : null;
-      const rented = dramaId
-        ? state.rentedDramas.find((r) => r.dramaId === dramaId && r.daysLeft > 0)
-        : null;
+      const rented = dramaId ? TheaterStore.getRentedDrama(dramaId, state) : null;
 
       if (!drama || !rented) {
         slotEl.innerHTML = `<div class="slot-empty">+</div>`;
@@ -81,7 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
 
     const slotIndex = Number(slotEl.dataset.slot);
-    // 第 3 格靠右，浮窗改顯示在左側避免超出邊界
     if (slotIndex === 2) {
       tooltipEl.style.left = '41%';
     } else if (slotIndex === 1) {
@@ -187,11 +184,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const catalog = TheaterStore.DRAMA_CATALOG;
     const drama = catalog[rentalIndex];
     const unlocked = TheaterStore.isDramaUnlocked(drama, state);
-    const rented = state.rentedDramas.find((r) => r.dramaId === drama.id && r.daysLeft > 0);
+    const rented = TheaterStore.getRentedDrama(drama.id, state);
 
+    // 依「是否達解鎖條件」決定海報是否模糊深灰＋顯示鎖頭
     rentalPoster.src = drama.poster;
     rentalPoster.alt = drama.title;
     rentalPoster.classList.toggle('is-locked', !unlocked);
+    rentalLockMask.hidden = unlocked;
 
     rentalTitle.textContent = `《${drama.title}》`;
     rentalStars.textContent = renderStars(drama.stars);
@@ -203,16 +202,15 @@ document.addEventListener('DOMContentLoaded', () => {
     statBonus.textContent = drama.bonusText;
 
     if (!unlocked) {
-      rentalLockMask.hidden = false;
       rentalLockText.textContent = drama.unlock.text;
       btnRent.disabled = true;
       btnRent.textContent = '未解鎖';
     } else if (rented) {
-      rentalLockMask.hidden = true;
+      rentalLockText.textContent = '';
       btnRent.disabled = true;
       btnRent.textContent = `已租借（剩 ${rented.daysLeft} 天）`;
     } else {
-      rentalLockMask.hidden = true;
+      rentalLockText.textContent = '';
       btnRent.disabled = state.money < drama.rentCost;
       btnRent.textContent = `租借（${drama.rentCost} G）`;
     }
