@@ -453,20 +453,32 @@
     }
 
     const state = getState();
+    const currentStock = state.inventory[item.id] || 0;
+    const addQty = item.packQty * qty;
+    const maxLimit = THEATER_CONFIG.maxInventory || 200;
+
+    if (currentStock + addQty > maxLimit) {
+      return {
+        ok: false,
+        code: 'OVER_LIMIT',
+        message: `超過庫存量上限！${item.name} 目前已有 ${currentStock} 份，購入 ${addQty} 份將超過上限 ${maxLimit} 份。`
+      };
+    }
+
     const totalCost = item.packCost * qty;
     if (state.money < totalCost) {
-      return { ok: false, message: `金幣不足！需要 ${totalCost} G` };
+      return { ok: false, code: 'NO_MONEY', message: `金幣不足！需要 ${totalCost} G` };
     }
 
     state.money -= totalCost;
-    state.inventory[item.id] = (state.inventory[item.id] || 0) + item.packQty * qty;
+    state.inventory[item.id] = currentStock + addQty;
     state.stats.totalExpenses += totalCost;
     saveState(state);
 
     return {
       ok: true,
       state,
-      message: `已購入 ${item.name} ${qty} ${item.unit}（+${item.packQty * qty} 份）`
+      message: `已購入 ${item.name} ${qty} ${item.unit}（+${addQty} 份）`
     };
   }
 
