@@ -121,24 +121,162 @@
   ];
 
   // ================================
-  // 4. 可租借劇目目錄（每部 500G / 7 天）
+  // 4. 可租借劇目目錄（9 部：每部 500G / 7 天）
   // ================================
   const DRAMA_CATALOG = [
-    { id: 'starlight_waltz',  title: '星光華爾滋',   genre: '愛情', rentCost: 500, durationDays: 7, poster: '../../assets/theater/icon-drama.png' },
-    { id: 'clockwork_spy',    title: '發條密探',     genre: '懸疑', rentCost: 500, durationDays: 7, poster: '../../assets/theater/icon-drama.png' },
-    { id: 'bakery_ghost',     title: '麵包店幽靈',   genre: '喜劇', rentCost: 500, durationDays: 7, poster: '../../assets/theater/icon-drama.png' },
-    { id: 'iron_express',     title: '鐵道夜行車',   genre: '冒險', rentCost: 500, durationDays: 7, poster: '../../assets/theater/icon-drama.png' },
-    { id: 'witch_garden',     title: '女巫的溫室',   genre: '奇幻', rentCost: 500, durationDays: 7, poster: '../../assets/theater/icon-drama.png' },
-    { id: 'border_ballad',    title: '邊境抒情詩',   genre: '歷史', rentCost: 500, durationDays: 7, poster: '../../assets/theater/icon-drama.png' }
+    {
+      id: 'starlight_waltz',
+      title: '星光華爾滋',
+      genre: '愛情',
+      stars: 2,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/1.jpg',
+      promo: '午夜鐘聲響起前，來一場跨越身分的浪漫共舞！小鎮情侶公認的約會首選。',
+      minGroup: 2,
+      maxGroup: 4,
+      groupRange: '2～4 張',
+      baseFoodRate: 40,
+      bonusText: '飲料加購率額外 +10%',
+      unlock: { type: 'default', text: '開局解鎖' }
+    },
+    {
+      id: 'bakery_ghost',
+      title: '麵包店幽靈',
+      genre: '喜劇',
+      stars: 1,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/2.jpg',
+      promo: '誰偷吃了剛出爐的克林姆麵包？笑到肚子痛的年度爆笑小品，保證讓你捧腹大笑！',
+      minGroup: 1,
+      maxGroup: 3,
+      groupRange: '1～3 張',
+      baseFoodRate: 30,
+      bonusText: '爆米花加購率額外 +15%',
+      unlock: { type: 'default', text: '開局解鎖' }
+    },
+    {
+      id: 'iron_express',
+      title: '鐵道夜行車',
+      genre: '冒險',
+      stars: 1,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/3.jpg',
+      promo: '迷霧山谷的末班車即將發車——握緊你的車票，踏上尋找失落懷錶的奇幻冒險！',
+      minGroup: 1,
+      maxGroup: 3,
+      groupRange: '1～3 張',
+      baseFoodRate: 30,
+      bonusText: '各類餐點加購均衡',
+      unlock: { type: 'default', text: '開局解鎖' }
+    },
+    {
+      id: 'clockwork_spy',
+      title: '發條密探',
+      genre: '懸疑',
+      stars: 3,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/4.jpg',
+      promo: '名畫在眾目睽睽下憑空消失！機械偵探步步逼近真相，不到最後一刻絕不揭曉的燒腦神劇。',
+      minGroup: 3,
+      maxGroup: 6,
+      groupRange: '3～6 張',
+      baseFoodRate: 50,
+      bonusText: '咖啡／紅茶加購率額外 +20%',
+      unlock: { type: 'level', value: 2, text: '劇院達 Lv.2 解鎖' }
+    },
+    {
+      id: 'freya_greenhouse',
+      title: '弗蕾亞的溫室',
+      genre: '奇幻',
+      stars: 4,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/5.jpg',
+      promo: '推開會說話的玻璃門，在月光花盛開的夜晚，找回你遺忘已久的那段溫柔記憶。',
+      minGroup: 4,
+      maxGroup: 7,
+      groupRange: '4～7 張',
+      baseFoodRate: 65,
+      bonusText: '全品項餐點加購率額外 +15%',
+      unlock: { type: 'level', value: 3, text: '劇院達 Lv.3 解鎖' }
+    },
+    {
+      id: 'crimson_encore',
+      title: '紅絲絨安可曲',
+      genre: '歌劇',
+      stars: 5,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/6.jpg',
+      promo: '全城一票難求的殿堂級傳奇歌劇！當紅絲絨布幕緩緩升起，見證最震撼人心的藝術饗宴。',
+      minGroup: 6,
+      maxGroup: 9,
+      groupRange: '6～9 張',
+      baseFoodRate: 75,
+      bonusText: '一般票比例大增・高單價餐點 +20%',
+      unlock: { type: 'level', value: 4, text: '劇院達 Lv.4 解鎖' }
+    },
+    {
+      id: 'border_ballad',
+      title: '邊境抒情詩',
+      genre: '歷史',
+      stars: 3,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/7.jpg',
+      promo: '獻給所有守護家園的無名英雄。一段跨越世代的動人史詩，請務必攜帶手帕入場。',
+      minGroup: 4,
+      maxGroup: 7,
+      groupRange: '4～7 張',
+      baseFoodRate: 50,
+      bonusText: '紅茶／綠茶／咖啡加購率額外 +35%',
+      unlock: { type: 'stat', key: 'totalConcessionTickets', value: 50, text: '累計售出 50 張優待票解鎖' }
+    },
+    {
+      id: 'cotton_candy_circus',
+      title: '棉花糖馬戲團',
+      genre: '童話',
+      stars: 4,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/8.jpg',
+      promo: '會飛的紙飛機、變出糖果的魔術師！快帶上家裡的小寶貝，一起進入最甜蜜的奇幻午後！',
+      minGroup: 5,
+      maxGroup: 8,
+      groupRange: '5～8 張',
+      baseFoodRate: 65,
+      bonusText: '甜爆米花與奶茶加購率額外 +35%',
+      unlock: { type: 'stat', key: 'totalStudentTickets', value: 30, text: '累計售出 30 張學童票解鎖' }
+    },
+    {
+      id: 'popcorn_thief',
+      title: '爆米花大盜',
+      genre: '喜劇',
+      stars: 4,
+      rentCost: 500,
+      durationDays: 7,
+      poster: '../../assets/theater/drama/9.jpg',
+      promo: '兩個笨賊、一桶焦糖秘方、一場雞飛狗跳的戲院大追逐！看這部戲，手裡沒抱桶爆米花怎麼行？',
+      minGroup: 4,
+      maxGroup: 7,
+      groupRange: '4～7 張',
+      baseFoodRate: 65,
+      bonusText: '爆米花加購率額外 +50%',
+      unlock: { type: 'stat', key: 'totalPopcornSold', value: 40, text: '累計售出 40 份爆米花解鎖' }
+    }
   ];
 
   // ================================
   // 5. 等級稱號（與帳本連動）
   // ================================
   const LEVEL_TIERS = [
-    { level: 1, title: '見習劇院', reqExp: 0,   gemReward: 0, desc: '初始稱號' },
-    { level: 2, title: '街角戲院', reqExp: 100, gemReward: 2, desc: '累積 100 EXP 解鎖' },
-    { level: 3, title: '人氣舞台', reqExp: 200, gemReward: 2, desc: '累積 200 EXP 解鎖' },
+    { level: 1, title: '見習劇院',   reqExp: 0,   gemReward: 0, desc: '初始稱號' },
+    { level: 2, title: '街角戲院',   reqExp: 100, gemReward: 2, desc: '累積 100 EXP 解鎖' },
+    { level: 3, title: '人氣舞台',   reqExp: 200, gemReward: 2, desc: '累積 200 EXP 解鎖' },
     { level: 4, title: '黃金歌劇院', reqExp: 300, gemReward: 2, desc: '累積 300 EXP 解鎖' },
     { level: 5, title: '傳奇大劇院', reqExp: 400, gemReward: 2, desc: '累積 400 EXP 解鎖' }
   ];
@@ -159,15 +297,18 @@
       day: 1,
       exp: 0,
       inventory: createEmptyInventory(),
-      rentedDramas: [],           // [{ dramaId, daysLeft }]
+      rentedDramas: [],             // [{ dramaId, daysLeft }]
       schedule: [null, null, null], // 3 個場次槽位，存 dramaId（1 部只能排 1 場）
       claimedLevels: [1],
       claimedMilestones: [],
-      dailyLogs: [],              // 每日損益紀錄
+      dailyLogs: [],                // 每日損益紀錄
       stats: {
         daysOperated: 0,
         totalGuests: 0,
         totalTicketsSold: 0,
+        totalAdultTickets: 0,
+        totalStudentTickets: 0,
+        totalConcessionTickets: 0,
         totalPopcornSold: 0,
         totalDrinksSold: 0,
         totalRevenue: 0,
@@ -223,8 +364,7 @@
   }
 
   function resetState() {
-    const fresh = createDefaultState();
-    return saveState(fresh);
+    return saveState(createDefaultState());
   }
 
   function getOwnerName(state) {
@@ -246,7 +386,7 @@
   }
 
   // ================================
-  // 8. 核心業務邏輯（進貨、租片、排片、開業檢查）
+  // 8. 查詢與等級／解鎖判斷
   // ================================
   function getSupplyById(id) {
     return SUPPLIES.find((s) => s.id === id) || null;
@@ -260,36 +400,86 @@
     return MENU_ITEMS.find((m) => m.id === id) || null;
   }
 
-  // 進貨原物料
+  function getLevelInfo(stateInput) {
+    const state = stateInput || getState();
+    let current = LEVEL_TIERS[0];
+    for (const tier of LEVEL_TIERS) {
+      if (state.exp >= tier.reqExp) current = tier;
+    }
+    return current;
+  }
+
+  function isDramaUnlocked(dramaOrId, stateInput) {
+    const drama = typeof dramaOrId === 'string' ? getDramaById(dramaOrId) : dramaOrId;
+    if (!drama) return false;
+    if (!drama.unlock || drama.unlock.type === 'default') return true;
+
+    const state = stateInput || getState();
+    if (drama.unlock.type === 'level') {
+      return getLevelInfo(state).level >= drama.unlock.value;
+    }
+    if (drama.unlock.type === 'stat') {
+      return (state.stats[drama.unlock.key] || 0) >= drama.unlock.value;
+    }
+    return false;
+  }
+
+  function getRentedDrama(dramaId, stateInput) {
+    const state = stateInput || getState();
+    return state.rentedDramas.find((r) => r.dramaId === dramaId && r.daysLeft > 0) || null;
+  }
+
+  function getActiveShows(stateInput) {
+    const state = stateInput || getState();
+    return state.schedule
+      .map((dramaId, slotIndex) => {
+        if (!dramaId) return null;
+        const rented = getRentedDrama(dramaId, state);
+        const drama = getDramaById(dramaId);
+        if (!rented || !drama) return null;
+        return { slotIndex, drama, daysLeft: rented.daysLeft };
+      })
+      .filter(Boolean);
+  }
+
+  // ================================
+  // 9. 核心業務邏輯（進貨、租片、排片、開業檢查）
+  // ================================
   function buySupply(supplyId, packs = 1) {
     const item = getSupplyById(supplyId);
-    if (!item || packs <= 0) return { ok: false, message: '無效的商品或數量' };
+    const qty = Math.floor(Number(packs));
+    if (!item || !Number.isFinite(qty) || qty <= 0) {
+      return { ok: false, message: '無效的商品或數量' };
+    }
 
     const state = getState();
-    const totalCost = item.packCost * packs;
+    const totalCost = item.packCost * qty;
     if (state.money < totalCost) {
       return { ok: false, message: `金幣不足！需要 ${totalCost} G` };
     }
 
     state.money -= totalCost;
-    state.inventory[item.id] = (state.inventory[item.id] || 0) + item.packQty * packs;
+    state.inventory[item.id] = (state.inventory[item.id] || 0) + item.packQty * qty;
     state.stats.totalExpenses += totalCost;
     saveState(state);
 
     return {
       ok: true,
       state,
-      message: `已購入 ${item.name} ${packs} ${item.unit}（+${item.packQty * packs} 份）`
+      message: `已購入 ${item.name} ${qty} ${item.unit}（+${item.packQty * qty} 份）`
     };
   }
 
-  // 租借劇目（500G / 7天）
   function rentDrama(dramaId) {
     const drama = getDramaById(dramaId);
     if (!drama) return { ok: false, message: '找不到該劇目' };
 
     const state = getState();
-    const existing = state.rentedDramas.find((r) => r.dramaId === dramaId && r.daysLeft > 0);
+    if (!isDramaUnlocked(drama, state)) {
+      return { ok: false, message: `《${drama.title}》尚未解鎖（${drama.unlock.text}）` };
+    }
+
+    const existing = getRentedDrama(dramaId, state);
     if (existing) {
       return { ok: false, message: `《${drama.title}》已在租期內（剩餘 ${existing.daysLeft} 天）` };
     }
@@ -310,7 +500,6 @@
     };
   }
 
-  // 排片：1 部劇只能排 1 場（傳入 null 代表清空該場次）
   function setScheduleSlot(slotIndex, dramaId) {
     if (slotIndex < 0 || slotIndex >= THEATER_CONFIG.scheduleSlots) {
       return { ok: false, message: '場次編號錯誤' };
@@ -324,8 +513,7 @@
       return { ok: true, state };
     }
 
-    const rented = state.rentedDramas.find((r) => r.dramaId === dramaId && r.daysLeft > 0);
-    if (!rented) {
+    if (!getRentedDrama(dramaId, state)) {
       return { ok: false, message: '尚未租借此劇目或租期已到' };
     }
 
@@ -337,13 +525,9 @@
     return { ok: true, state };
   }
 
-  // 開業前檢查條件
   function canOpenToday(stateInput) {
     const state = stateInput || getState();
-    const activeShows = state.schedule.filter((dramaId) => {
-      if (!dramaId) return false;
-      return state.rentedDramas.some((r) => r.dramaId === dramaId && r.daysLeft > 0);
-    });
+    const activeShows = getActiveShows(state);
 
     if (activeShows.length === 0) {
       return {
@@ -371,10 +555,9 @@
     };
   }
 
-  // 檢查／扣除單份餐點原物料（供出餐檯使用）
   function canMakeMenuItem(menuId, qty = 1, stateInput) {
     const menu = getMenuById(menuId);
-    if (!menu) return false;
+    if (!menu || qty <= 0) return false;
     const state = stateInput || getState();
     return Object.entries(menu.recipe).every(([supId, need]) => {
       return (state.inventory[supId] || 0) >= need * qty;
@@ -383,7 +566,7 @@
 
   function consumeMenuItem(menuId, qty = 1) {
     const menu = getMenuById(menuId);
-    if (!menu) return { ok: false, message: '無效餐點' };
+    if (!menu || qty <= 0) return { ok: false, message: '無效餐點' };
 
     const state = getState();
     if (!canMakeMenuItem(menuId, qty, state)) {
@@ -398,7 +581,6 @@
     return { ok: true, state };
   }
 
-  // 每日打烊結算：扣減租片天數、移除到期劇目、天數與經驗值 +1
   function finishDay(daySummary = {}) {
     const state = getState();
 
@@ -411,14 +593,18 @@
     const validIds = new Set(state.rentedDramas.map((r) => r.dramaId));
     state.schedule = state.schedule.map((id) => (id && validIds.has(id) ? id : null));
 
-    // 3. 更新統計與紀錄
+    // 3. 更新統計與每日損益紀錄
     const ticketRev = daySummary.ticketRevenue || 0;
     const foodRev = daySummary.foodRevenue || 0;
     const totalRev = ticketRev + foodRev;
+    const expGain = typeof daySummary.expGain === 'number' ? daySummary.expGain : 1;
 
     state.stats.daysOperated += 1;
     state.stats.totalGuests += daySummary.guests || 0;
     state.stats.totalTicketsSold += daySummary.ticketsSold || 0;
+    state.stats.totalAdultTickets += daySummary.adultTickets || 0;
+    state.stats.totalStudentTickets += daySummary.studentTickets || 0;
+    state.stats.totalConcessionTickets += daySummary.concessionTickets || 0;
     state.stats.totalPopcornSold += daySummary.popcornSold || 0;
     state.stats.totalDrinksSold += daySummary.drinksSold || 0;
     state.stats.totalRevenue += totalRev;
@@ -434,7 +620,7 @@
     });
 
     state.day += 1;
-    state.exp += 1;
+    state.exp += expGain;
 
     return saveState(state);
   }
@@ -454,6 +640,10 @@
     getSupplyById,
     getDramaById,
     getMenuById,
+    getLevelInfo,
+    isDramaUnlocked,
+    getRentedDrama,
+    getActiveShows,
     buySupply,
     rentDrama,
     setScheduleSlot,
