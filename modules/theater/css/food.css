@@ -157,22 +157,22 @@ body {
 }
 
 /* ================================
-   各原物料精準定位（依 ex17.png 三層層板）
+   各原物料精準定位（已更新為微調數值）
 ================================ */
 /* 上排：爆米花原料 */
-.item-corn     { left: 35.2%; bottom: 51.8%; width: 10.2%; }
-.item-caramel  { left: 46.5%; bottom: 51.8%; width: 5.2%;  }
-.item-choco    { left: 59.6%; bottom: 51.8%; width: 4.8%;  }
+.item-corn     { left: 35.2%; bottom: 50.5%; width: 10.2%; }
+.item-caramel  { left: 46.5%; bottom: 51.3%; width: 5.2%;  }
+.item-choco    { left: 59.6%; bottom: 50.8%; width: 5%;    }
 
 /* 中排：飲料原料 */
-.item-blacktea { left: 27.6%; bottom: 33.2%; width: 9.6%; }
-.item-greentea { left: 37.0%; bottom: 33.2%; width: 9.6%; }
-.item-coffee   { left: 53.7%; bottom: 33.2%; width: 9.3%; }
-.item-milktea  { left: 62.7%; bottom: 33.2%; width: 9.4%; }
+.item-blacktea { left: 27.6%; bottom: 32.2%; width: 9.6%; }
+.item-greentea { left: 37.0%; bottom: 32.2%; width: 9.6%; }
+.item-coffee   { left: 53.7%; bottom: 32.8%; width: 9.3%; }
+.item-milktea  { left: 62.7%; bottom: 33%;   width: 9.4%; }
 
 /* 下排：容器包材 */
-.item-bucket   { left: 35.8%; bottom: 14.8%; width: 12.2%; }
-.item-cup      { left: 52.0%; bottom: 14.8%; width: 12.2%; }
+.item-bucket   { left: 35.8%; bottom: 12.8%; width: 12.2%; }
+.item-cup      { left: 48.0%; bottom: 12.8%; width: 12.2%; }
 
 /* ================================
    右下角：今日可供應餐點預覽小看板
@@ -239,7 +239,7 @@ body {
 }
 
 /* ================================
-   購買確認彈窗
+   進貨彈窗
 ================================ */
 .buy-modal-overlay {
   position: absolute;
@@ -260,36 +260,43 @@ body {
 }
 
 .buy-modal-box {
-  width: min(400px, 84%);
-  padding: 26px 28px;
+  position: relative;
+  width: min(440px, 86%);
+  padding: 30px 34px 24px;
   box-sizing: border-box;
   background: var(--card-bg);
   border: 2.5px solid #8a6a4d;
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
   text-align: center;
 }
 
+.modal-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px 6px;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.modal-close-btn:hover {
+  color: var(--ink);
+  transform: scale(1.15);
+}
+
+/* 【玉米粒】放大 */
 .modal-title {
-  margin: 0 0 10px;
-  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+  margin: 0 0 22px;
+  font-size: clamp(1.65rem, 2.3vw, 2.1rem);
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--ink);
-}
-
-.modal-spec {
-  margin: 0 0 8px;
-  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
-}
-
-.modal-stock {
-  margin: 0 0 14px;
-  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
-  font-weight: 700;
   color: var(--ink);
 }
 
@@ -305,45 +312,67 @@ body {
   line-height: 1.5;
 }
 
-.modal-actions {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 6px;
-}
-
-.btn-modal {
-  min-width: 112px;
-  padding: 9px 20px;
+/* 「進貨」大大的長條按鈕，置於中間 */
+.btn-restock {
+  display: block;
+  width: 84%;
+  margin: 0 auto 14px;
+  padding: 13px 24px;
   border-radius: 999px;
-  font-family: inherit;
-  font-size: clamp(0.92rem, 1.15vw, 1.08rem);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  border: 2px solid var(--pill-border);
-  transition: transform 0.14s ease, background-color 0.18s ease;
-}
-
-.btn-cancel {
-  background: #e6dac6;
-  color: var(--ink);
-}
-
-.btn-confirm {
   background: #fbf5ea;
+  border: 2.5px solid #8a6a4d;
   color: var(--ink);
-  border-color: #8a6a4d;
+  font-family: inherit;
+  font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  padding-left: calc(24px + 0.25em); /* 視覺完全置中 */
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(35, 24, 18, 0.18);
+  transition: transform 0.15s ease, background-color 0.18s ease;
 }
 
-.btn-modal:hover:not(:disabled) {
-  transform: translateY(-2px);
+.btn-restock:hover:not(:disabled) {
   background: #ffffff;
+  transform: translateY(-2px);
 }
 
-.btn-confirm:disabled {
+.btn-restock:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-restock:disabled {
   background: #c8c4be;
   border-color: #8f8b85;
   color: #5e5b56;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 目前庫存 (0/200) 稍微小一些，在按鈕下方 */
+.modal-stock {
+  margin: 0 0 18px;
+  font-size: clamp(0.88rem, 1.08vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* 分隔線 */
+.modal-divider {
+  border: none;
+  border-top: 1.5px dashed #bfa586;
+  margin: 0 0 14px;
+}
+
+/* 底部簡介說明：左方 1箱 50份、右方 80G */
+.modal-spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink);
 }
