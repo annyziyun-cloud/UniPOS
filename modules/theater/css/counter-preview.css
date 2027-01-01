@@ -173,6 +173,7 @@ body {
   padding: 0;
   background: none;
   border: none;
+  outline: none;
   cursor: pointer;
   transform-origin: bottom center;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
@@ -195,7 +196,7 @@ body {
 }
 
 /* ================================
-   檯面互動物件座標（可依實際圖檔微調）
+   檯面互動物件座標（可單獨微調）
 ================================ */
 /* 左側：爆米花機（含紙桶與鏟子）、焦糖罐、巧克力罐 */
 .obj-popcorn  { left: 0.4%;  bottom: 14.5%; width: 28.2%; z-index: 12; }
@@ -224,7 +225,11 @@ body {
 
 .tray-item {
   position: absolute;
-  transform: translateX(-50%);
+  --item-w: 31%;
+  --offset-x: 0%;
+  --offset-y: 0%;
+  width: var(--item-w);
+  transform: translate(calc(-50% + var(--offset-x)), var(--offset-y));
   transform-origin: bottom center;
   pointer-events: auto;
   cursor: pointer;
@@ -232,7 +237,7 @@ body {
 }
 
 .tray-item:hover {
-  transform: translateX(-50%) scale(1.05);
+  transform: translate(calc(-50% + var(--offset-x)), var(--offset-y)) scale(1.05);
 }
 
 .tray-item img {
@@ -241,14 +246,23 @@ body {
   display: block;
 }
 
-/* 爆米花與飲料的基準寬度（相對於托盤區） */
-.tray-item.type-popcorn {
-  width: 31%;
-}
+/* ================================
+   8 張托盤顯示物件：獨立大小與位置微調
+   --item-w   : 寬度（相對於托盤區）
+   --offset-x : 左右微調（正數往右、負數往左）
+   --offset-y : 上下微調（正數往下、負數往上）
+================================ */
+/* 爆米花類（3 張） */
+.item-popcorn_plain   { --item-w: 31%;   --offset-x: 0%; --offset-y: 0%; }
+.item-popcorn_caramel { --item-w: 31%;   --offset-x: 0%; --offset-y: 0%; }
+.item-popcorn_choco   { --item-w: 31%;   --offset-x: 0%; --offset-y: 0%; }
 
-.tray-item.type-drink {
-  width: 16.5%;
-}
+/* 飲料類（5 張） */
+.item-cup_empty       { --item-w: 16.5%; --offset-x: 0%; --offset-y: 0%; }
+.item-drink_black     { --item-w: 16.5%; --offset-x: 0%; --offset-y: 0%; }
+.item-drink_green     { --item-w: 16.5%; --offset-x: 0%; --offset-y: 0%; }
+.item-drink_coffee    { --item-w: 16.5%; --offset-x: 0%; --offset-y: 0%; }
+.item-drink_milktea   { --item-w: 16.5%; --offset-x: 0%; --offset-y: 0%; }
 
 /* ================================
    出餐按鈕（置於托盤下方）
