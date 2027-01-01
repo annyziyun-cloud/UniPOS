@@ -84,16 +84,24 @@
         <p id="container-alert" class="container-alert" hidden></p>
       </aside>
 
-      <!-- 購買確認彈窗 -->
+      <!-- 進貨彈窗 -->
       <div id="buy-modal" class="buy-modal-overlay" aria-hidden="true">
         <div class="buy-modal-box">
-          <h3 id="modal-item-name" class="modal-title">玉米粒</h3>
-          <p id="modal-item-spec" class="modal-spec">1 箱（+50 份）／ 80 G</p>
-          <p id="modal-item-stock" class="modal-stock">目前庫存：0 / 200 份</p>
+          <button type="button" id="btn-close-modal" class="modal-close-btn" aria-label="關閉">✕</button>
+
+          <h3 id="modal-item-name" class="modal-title">【玉米粒】</h3>
+
           <p id="modal-warning" class="modal-warning" hidden></p>
-          <div class="modal-actions">
-            <button type="button" id="btn-cancel-buy" class="btn-modal btn-cancel">取消</button>
-            <button type="button" id="btn-confirm-buy" class="btn-modal btn-confirm">確認購買</button>
+
+          <button type="button" id="btn-confirm-buy" class="btn-restock">進貨</button>
+
+          <p id="modal-item-stock" class="modal-stock">目前庫存 (0/200)</p>
+
+          <hr class="modal-divider" />
+
+          <div class="modal-spec-row">
+            <span id="modal-spec-qty">1箱 50份</span>
+            <span id="modal-spec-price">80G</span>
           </div>
         </div>
       </div>
