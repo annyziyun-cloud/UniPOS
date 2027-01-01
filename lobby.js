@@ -11,7 +11,7 @@ const MAP_SPOTS = [
   {
     id: 'ticketing',
     icon: './assets/map/icon-theater.png',
-    path: './modules/ticketing/shop.html',
+    path: './modules/theater/theater.html',
     left: '41.5%',
     top: '28%',
     width: '23.5%'
@@ -49,6 +49,8 @@ const MAP_SPOTS = [
     width: '27%'
   }
 ];
+
+const READY_MODULES = ['retail', 'ticketing'];
 
 document.addEventListener('DOMContentLoaded', () => {
   const pinsContainer = document.getElementById('map-pins');
@@ -127,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
   btnYes.addEventListener('click', () => {
     if (!selectedSpot) return;
 
-    if (selectedSpot.id === 'retail') {
+    if (READY_MODULES.includes(selectedSpot.id)) {
       UniTransition.navigateTo(selectedSpot.path, { keepBgm: false });
       return;
     }
