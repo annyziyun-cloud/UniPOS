@@ -8,14 +8,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const previewListEl = document.getElementById('menu-preview-list');
   const containerAlertEl = document.getElementById('container-alert');
 
-  // 購買確認彈窗
+  // 進貨彈窗
   const buyModal = document.getElementById('buy-modal');
+  const btnCloseModal = document.getElementById('btn-close-modal');
   const modalNameEl = document.getElementById('modal-item-name');
-  const modalSpecEl = document.getElementById('modal-item-spec');
-  const modalStockEl = document.getElementById('modal-item-stock');
   const modalWarningEl = document.getElementById('modal-warning');
-  const btnCancelBuy = document.getElementById('btn-cancel-buy');
   const btnConfirmBuy = document.getElementById('btn-confirm-buy');
+  const modalStockEl = document.getElementById('modal-item-stock');
+  const modalSpecQtyEl = document.getElementById('modal-spec-qty');
+  const modalSpecPriceEl = document.getElementById('modal-spec-price');
 
   const MAX_STOCK = TheaterStore.CONFIG.maxInventory || 200;
   let selectedSupplyId = null;
@@ -27,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const state = TheaterStore.getState();
     moneyEl.textContent = `${state.money} G`;
 
-    // 更新 9 樣原物料的庫存標籤
     TheaterStore.SUPPLIES.forEach((sup) => {
       const tagEl = document.querySelector(`[data-stock-for="${sup.id}"]`);
       if (!tagEl) return;
@@ -56,7 +56,6 @@ document.addEventListener('DOMContentLoaded', () => {
       previewListEl.appendChild(li);
     });
 
-    // 特別檢查容器（爆米花紙桶、紙杯）是否為 0
     const missingContainers = [];
     if ((state.inventory.bucket || 0) <= 0) missingContainers.push('紙桶');
     if ((state.inventory.cup || 0) <= 0) missingContainers.push('紙杯');
@@ -71,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ================================
-  // 2. 開啟／關閉購買確認彈窗
+  // 2. 開啟／關閉進貨彈窗
   // ================================
   function openBuyModal(supplyId) {
     const item = TheaterStore.getSupplyById(supplyId);
@@ -83,17 +82,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const isOverLimit = currentQty + item.packQty > MAX_STOCK;
     const isNoMoney = state.money < item.packCost;
 
-    modalNameEl.textContent = item.name;
-    modalSpecEl.textContent = `1 ${item.unit}（+${item.packQty} 份）／ 售價 ${item.packCost} G`;
-    modalStockEl.textContent = `目前庫存：${currentQty} / ${MAX_STOCK} 份`;
+    modalNameEl.textContent = `【${item.name}】`;
+    modalStockEl.textContent = `目前庫存 (${currentQty}/${MAX_STOCK})`;
+    modalSpecQtyEl.textContent = `1${item.unit} ${item.packQty}份`;
+    modalSpecPriceEl.textContent = `${item.packCost}G`;
 
     if (isOverLimit) {
       modalWarningEl.hidden = false;
-      modalWarningEl.textContent = `無法購買：再購入 ${item.packQty} 份將超過庫存上限（${MAX_STOCK} 份）。`;
+      modalWarningEl.textContent = `超過庫存量上限！（上限 ${MAX_STOCK} 份）`;
       btnConfirmBuy.disabled = true;
     } else if (isNoMoney) {
       modalWarningEl.hidden = false;
-      modalWarningEl.textContent = `金幣不足！需要 ${item.packCost} G（目前持有 ${state.money} G）。`;
+      modalWarningEl.textContent = `金幣不足！需要 ${item.packCost}G`;
       btnConfirmBuy.disabled = true;
     } else {
       modalWarningEl.hidden = true;
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  btnCancelBuy.addEventListener('click', closeBuyModal);
+  btnCloseModal.addEventListener('click', closeBuyModal);
   buyModal.addEventListener('click', (e) => {
     if (e.target === buyModal) closeBuyModal();
   });
