@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uni-Open! - 劇院營業中</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <link rel="stylesheet" href="./css/pos.css" />
+</head>
+<body>
+  <div id="page-transition" class="page-transition-overlay"></div>
+
+  <!-- 頂部資訊列（右上角顯示 14:00–17:00 遊戲時間） -->
+  <header class="pos-hud">
+    <div class="hud-left">
+      <button type="button" id="btn-back" class="hud-pill hud-back-btn">返回大廳</button>
+    </div>
+    <div class="hud-right">
+      <div class="hud-pill hud-clock" id="hud-clock">14:00</div>
+    </div>
+  </header>
+
+  <!-- 16:9 營業舞台 -->
+  <main class="pos-screen">
+    <div class="pos-stage">
+      <!-- ================================
+           第二階段：出餐檯（14:00 - 17:00）
+      ================================ -->
+      <section id="phase-kitchen" class="phase-section is-active">
+        <!-- 背景圖 -->
+        <img src="../../assets/theater/counter/bg-counter.png" alt="復古出餐檯背景" class="counter-bg" />
+
+        <!-- 上方捲軸：點餐單顯示區 -->
+        <section class="order-banner" aria-label="目前點餐單">
+          <div class="order-banner-inner">
+            <div id="order-title" class="order-title">準備中...</div>
+            <div id="order-items" class="order-items"></div>
+          </div>
+        </section>
+
+        <!-- 提示訊息浮條 -->
+        <div id="counter-toast" class="counter-toast" aria-live="polite"></div>
+
+        <!-- 左側：爆米花機與糖漿罐 -->
+        <button type="button" class="counter-obj obj-popcorn" data-action="popcorn" aria-label="爆米花機">
+          <img src="../../assets/theater/counter/icon-popcorn.png" alt="爆米花機" />
+        </button>
+
+        <button type="button" class="counter-obj obj-cr" data-action="syrup-caramel" aria-label="焦糖罐">
+          <img src="../../assets/theater/counter/icon-cr.png" alt="焦糖罐" />
+        </button>
+
+        <button type="button" class="counter-obj obj-choc" data-action="syrup-choco" aria-label="巧克力罐">
+          <img src="../../assets/theater/counter/icon-choc.png" alt="巧克力罐" />
+        </button>
+
+        <!-- 中央：4 格出餐盤顯示區 -->
+        <div id="tray-zone" class="tray-zone" aria-label="出餐盤"></div>
+
+        <!-- 右側：紙杯與四台飲料機 -->
+        <button type="button" class="counter-obj obj-cup" data-action="cup" aria-label="空紙杯">
+          <img src="../../assets/theater/counter/icon-cup.png" alt="空紙杯" />
+        </button>
+
+        <button type="button" class="counter-obj obj-blacktea" data-action="drink-black" aria-label="紅茶機">
+          <img src="../../assets/theater/counter/icon-blacktea.png" alt="紅茶機" />
+        </button>
+
+        <button type="button" class="counter-obj obj-greentea" data-action="drink-green" aria-label="綠茶機">
+          <img src="../../assets/theater/counter/icon-greentea.png" alt="綠茶機" />
+        </button>
+
+        <button type="button" class="counter-obj obj-coffee" data-action="drink-coffee" aria-label="咖啡機">
+          <img src="../../assets/theater/counter/icon-coffee.png" alt="咖啡機" />
+        </button>
+
+        <button type="button" class="counter-obj obj-milktea" data-action="drink-milktea" aria-label="奶茶機">
+          <img src="../../assets/theater/counter/icon-milktea.png" alt="奶茶機" />
+        </button>
+
+        <!-- 底部出餐按鈕 -->
+        <div class="tray-controls">
+          <button type="button" id="btn-serve" class="btn-serve">出餐</button>
+        </div>
+
+        <!-- 剛進入頁面的「開始備餐」遮罩（點擊後才開始計時） -->
+        <div id="kitchen-start-overlay" class="modal-overlay is-open">
+          <div class="start-box">
+            <h2 class="start-title">劇目即將開演！</h2>
+            <p class="start-desc">請在劇目開始(17:00)前完成所有觀眾的點餐。</p>
+            <button type="button" id="btn-start-kitchen" class="btn-primary-pill">開始備餐</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================
+           今日打烊結算彈窗
+      ================================ -->
+      <div id="summary-overlay" class="modal-overlay" aria-hidden="true">
+        <div class="summary-box">
+          <h2 class="summary-title">今日營業結算</h2>
+          <div id="summary-details" class="summary-details"></div>
+          <button type="button" id="btn-finish-day" class="btn-primary-pill">返回劇院大廳</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/common.js"></script>
+  <script src="./js/theater-data.js"></script>
+  <script src="./js/pos.js"></script>
+</body>
+</html>
