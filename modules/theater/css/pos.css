@@ -6,6 +6,7 @@
   --pill-bg: #fcf6ea;
   --pill-border: #3c291d;
   --card-bg: #f6ecd9;
+  --parchment: #f5ebd8;
   --danger: #c93b2b;
   --ok: #3a6b43;
 }
@@ -19,7 +20,7 @@ body {
 }
 
 /* ================================
-   頂部資訊列（返回 & 右上角時間）
+   頂部資訊列
 ================================ */
 .pos-hud {
   position: fixed;
@@ -30,12 +31,15 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  z-index: 60;
+  z-index: 80;
   pointer-events: none;
 }
 
 .hud-left,
 .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   pointer-events: auto;
 }
 
@@ -44,10 +48,10 @@ body {
   border: 2px solid var(--pill-border);
   color: var(--ink);
   border-radius: 999px;
-  padding: 7px 24px;
+  padding: 7px 22px;
   font-family: inherit;
   font-weight: 700;
-  font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+  font-size: clamp(0.92rem, 1.2vw, 1.15rem);
   letter-spacing: 0.1em;
   box-shadow: 0 4px 12px rgba(15, 9, 5, 0.4);
   cursor: default;
@@ -99,7 +103,7 @@ body {
   display: block;
 }
 
-.counter-bg {
+.stage-bg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -109,8 +113,705 @@ body {
   pointer-events: none;
 }
 
+/* 通用提示浮條 */
+.pos-toast {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 90;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: rgba(35, 24, 18, 0.94);
+  border: 1.5px solid #f7dca8;
+  color: #fcf5e8;
+  font-size: clamp(0.92rem, 1.2vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.pos-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* ================================
-   上方捲軸：點餐單區域（加大字距）
+   第一階段：客人立繪 & 魔導購票台
+================================ */
+.guest-sprite {
+  position: absolute;
+  left: 16.5%;
+  bottom: 22.5%;
+  width: 18%;
+  height: auto;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.ticket-desk-wrap {
+  position: absolute;
+  left: 18.2%;
+  bottom: 18.5%;
+  width: 17.5%;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.ticket-desk-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.desk-screen-text {
+  position: absolute;
+  top: 16%;
+  left: 15%;
+  width: 70%;
+  height: 46%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.85rem, 1.25vw, 1.2rem);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.1em;
+}
+
+/* ================================
+   右側主面板（對應 ex23 ~ ex31）
+================================ */
+.ticket-panel-container {
+  position: absolute;
+  left: 35.5%;
+  top: 21%;
+  width: 49%;
+  height: 50%;
+  z-index: 20;
+}
+
+.panel-box[hidden] {
+  display: none !important;
+}
+
+/* 對話框（ex23 / ex26 / ex28 / ex29） */
+.dialogue-box {
+  position: relative;
+  width: 100%;
+  min-height: 42%;
+  padding: 26px 32px 40px;
+  box-sizing: border-box;
+  background: rgba(246, 236, 217, 0.96);
+  border: 2px solid #8a6a4d;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(15, 9, 5, 0.35);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.dialogue-text {
+  margin: 0;
+  font-size: clamp(1rem, 1.45vw, 1.38rem);
+  line-height: 1.75;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.dialogue-text b {
+  color: #24140b;
+  font-weight: 700;
+}
+
+.dialogue-next-hint {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  font-size: clamp(0.78rem, 0.98vw, 0.92rem);
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+}
+
+/* 魔導平板氣泡面板（ex24 / ex25 / ex27 / ex30 / ex31） */
+.speech-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 20px 26px;
+  box-sizing: border-box;
+  background: rgba(246, 236, 217, 0.97);
+  border: 2px solid #8a6a4d;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(15, 9, 5, 0.42);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card-heading {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.card-subheading {
+  margin: -4px 0 12px;
+  text-align: center;
+  font-size: clamp(0.88rem, 1.1vw, 1.02rem);
+  color: var(--ink-soft);
+}
+
+/* ex24：劇目場次選擇 */
+.drama-choices {
+  display: flex;
+  justify-content: center;
+  gap: 5%;
+  height: 76%;
+  align-items: center;
+}
+
+.drama-choice-btn {
+  height: 92%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #231812;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.drama-choice-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.drama-choice-btn:hover {
+  transform: translateY(-4px);
+}
+
+.drama-choice-btn.is-selected {
+  border-color: #c93b2b;
+  box-shadow: 0 0 0 3px rgba(201, 59, 43, 0.35);
+  transform: scale(1.04);
+}
+
+/* ex25：選擇票卷種類 */
+.ticket-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.ticket-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ticket-card-btn {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.14s ease;
+}
+
+.ticket-card-btn:hover {
+  transform: translateY(-3px);
+}
+
+.ticket-card-btn:active {
+  transform: scale(0.96);
+}
+
+.ticket-card-btn img {
+  width: 92%;
+  height: auto;
+  display: block;
+}
+
+.ticket-label-dashed {
+  width: 78%;
+  padding: 4px 0;
+  border: 1.5px dashed #8a6a4d;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(255, 252, 245, 0.6);
+}
+
+.ticket-count-pill {
+  width: 88%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #bfa586;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(0.85rem, 1.08vw, 1rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(15, 9, 5, 0.14);
+}
+
+.ticket-count-pill:hover {
+  background: #fdf2f0;
+  border-color: var(--danger);
+}
+
+/* ex27：6×4 劃位表 */
+.seats-card {
+  justify-content: flex-start;
+  padding: 16px 24px;
+}
+
+.seats-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.seats-drama-name {
+  font-size: clamp(1rem, 1.4vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.seats-ticket-badges {
+  display: flex;
+  gap: 12px;
+  font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+  font-weight: 700;
+}
+
+.seats-ticket-badges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.seats-ticket-badges img {
+  height: 1.4em;
+  width: auto;
+}
+
+.stage-bar {
+  width: 100%;
+  padding: 4px 0;
+  margin-bottom: 10px;
+  background: #9e8a81;
+  color: #ffffff;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  border-radius: 4px;
+  font-size: clamp(0.85rem, 1.05vw, 1rem);
+}
+
+.seats-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.seat-btn {
+  border: 1.5px solid #8a6a4d;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(0.76rem, 0.98vw, 0.92rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.12s ease;
+}
+
+.seat-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* 選中的位置以白色表示 */
+.seat-btn.is-selected {
+  background: #ffffff;
+  border-color: #3c291d;
+  box-shadow: 0 0 0 2px rgba(60, 41, 29, 0.25);
+}
+
+/* 深色區塊代表已選（已售出） */
+.seat-btn.is-occupied {
+  background: #6d5852;
+  border-color: #55423d;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: not-allowed;
+}
+
+/* ex30：加購餐點 */
+.food-addon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 14px;
+}
+
+.food-addon-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border: 1.5px dashed #8a6a4d;
+  border-radius: 8px;
+  background: rgba(255, 252, 245, 0.55);
+}
+
+.food-addon-item.is-active {
+  border-style: solid;
+  border-color: #3c291d;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.food-addon-item img {
+  height: clamp(32px, 4.2vw, 44px);
+  width: auto;
+  object-fit: contain;
+}
+
+.food-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+}
+
+.food-stepper button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #8a6a4d;
+  background: #fcf6ea;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.food-stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ex31：消費明細 */
+.receipt-card {
+  flex-direction: row;
+  gap: 18px;
+  padding: 20px 24px;
+}
+
+.receipt-left {
+  flex: 1.65;
+  display: flex;
+  flex-direction: column;
+  border-right: 1.5px dashed #bfa586;
+  padding-right: 18px;
+}
+
+.receipt-title {
+  margin: 0 0 12px;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.receipt-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: clamp(0.84rem, 1.05vw, 0.98rem);
+  font-weight: 700;
+  overflow-y: auto;
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dotted #cbb79d;
+  padding-bottom: 3px;
+}
+
+.receipt-total-row {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 2px solid #8a6a4d;
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(1.05rem, 1.35vw, 1.28rem);
+  font-weight: 700;
+}
+
+.receipt-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.receipt-drama-box {
+  padding: 6px 10px;
+  border: 1.5px solid #8a6a4d;
+  text-align: center;
+  font-weight: 700;
+  font-size: clamp(0.88rem, 1.1vw, 1.05rem);
+  background: rgba(255, 252, 245, 0.7);
+}
+
+.receipt-seat-label {
+  font-size: clamp(0.85rem, 1.05vw, 0.98rem);
+  font-weight: 700;
+}
+
+.receipt-seat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.receipt-seat-cell {
+  aspect-ratio: 1 / 1;
+  border: 1.5px solid #8a6a4d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.75rem, 0.95vw, 0.9rem);
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.receipt-seat-cell.is-empty {
+  background: linear-gradient(
+    to top left,
+    transparent calc(50% - 1px),
+    rgba(138, 106, 77, 0.45),
+    transparent calc(50% + 1px)
+  );
+}
+
+/* 右下角確認／結帳按鈕 */
+.btn-step-confirm {
+  position: absolute;
+  right: 17.5%;
+  bottom: 6%;
+  z-index: 25;
+  padding: 10px 30px;
+  border-radius: 999px;
+  background: #30221a;
+  border: 2.5px solid #fcf6ea;
+  color: #fcf6ea;
+  font-family: inherit;
+  font-size: clamp(1rem, 1.35vw, 1.28rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, background-color 0.18s ease;
+}
+
+.btn-step-confirm:hover {
+  background: #473226;
+  transform: translateY(-2px);
+}
+
+/* ================================
+   結帳找零覆蓋層（魔藥店同款配置）
+================================ */
+.checkout-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 12, 8, 0.72);
+  backdrop-filter: blur(5px);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.checkout-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.checkout-stage {
+  width: 84%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.checkout-info-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 20px;
+  box-sizing: border-box;
+  background: var(--card-bg);
+  border: 2px solid #8a6a4d;
+  border-radius: 14px;
+  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.checkout-desk-area {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.register-wrap,
+.plate-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.register-bg {
+  width: 100%;
+  max-height: 290px;
+  object-fit: contain;
+  display: block;
+}
+
+.money-drawer-btns {
+  position: absolute;
+  bottom: 10%;
+  left: 8%;
+  right: 8%;
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+}
+
+.money-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  background: rgba(252, 246, 234, 0.9);
+  border: 1.5px solid #8a6a4d;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink);
+  transition: transform 0.12s ease;
+}
+
+.money-btn:hover {
+  transform: translateY(-3px);
+  background: #ffffff;
+}
+
+.money-btn img {
+  height: clamp(32px, 4.2vw, 48px);
+  width: auto;
+  display: block;
+}
+
+.plate-bg {
+  width: 88%;
+  max-height: 250px;
+  object-fit: contain;
+  display: block;
+}
+
+.plate-money-list {
+  position: absolute;
+  inset: 18% 16% 24% 16%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.plate-coin-btn {
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.plate-coin-btn:hover {
+  transform: scale(1.12);
+}
+
+.plate-coin-btn img {
+  height: clamp(30px, 3.8vw, 44px);
+  width: auto;
+  display: block;
+}
+
+.plate-hint {
+  margin: 6px 0 0;
+  color: #f6ecd9;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+}
+
+.checkout-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.btn-secondary-pill {
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: #e6dac6;
+  border: 2px solid #8a6a4d;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+/* ================================
+   第二階段：出餐檯（完整保留微調座標）
 ================================ */
 .order-banner {
   position: absolute;
@@ -155,36 +856,6 @@ body {
   opacity: 0.65;
 }
 
-/* ================================
-   提示訊息浮條
-================================ */
-.counter-toast {
-  position: absolute;
-  top: 31%;
-  left: 50%;
-  transform: translateX(-50%) translateY(-6px);
-  z-index: 50;
-  padding: 9px 22px;
-  border-radius: 999px;
-  background: rgba(35, 24, 18, 0.92);
-  border: 1.5px solid #f7dca8;
-  color: #fcf5e8;
-  font-size: clamp(0.92rem, 1.2vw, 1.12rem);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.counter-toast.is-visible {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* ================================
-   檯面互動物件共用樣式
-================================ */
 .counter-obj {
   position: absolute;
   padding: 0;
@@ -212,9 +883,6 @@ body {
   transform: scale(0.97);
 }
 
-/* ================================
-   檯面互動物件座標（已套用微調數值）
-================================ */
 .obj-popcorn  { left: 0.4%;  bottom: 14.5%; width: 28.2%; z-index: 12; }
 .obj-cr       { left: 28.6%; bottom: 21.2%; width: 6.4%;  z-index: 14; }
 .obj-choc     { left: 32.3%; bottom: 26.2%; width: 5.9%;  z-index: 13; }
@@ -225,9 +893,6 @@ body {
 .obj-coffee   { left: 80.4%; bottom: 15.0%; width: 10.8%; z-index: 14; }
 .obj-milktea  { left: 87.6%; bottom: 11.2%; width: 11.0%; z-index: 15; }
 
-/* ================================
-   中央：4 格出餐盤顯示區
-================================ */
 .tray-zone {
   position: absolute;
   left: 33%;
@@ -261,7 +926,6 @@ body {
   display: block;
 }
 
-/* 8 張托盤顯示物件（已套用微調數值） */
 .item-popcorn_plain   { --item-w: 31%;   --offset-x: 0%;    --offset-y: 0%;   }
 .item-popcorn_caramel { --item-w: 34%;   --offset-x: 0.9%;  --offset-y: 1.2%; }
 .item-popcorn_choco   { --item-w: 33.4%; --offset-x: -0.5%; --offset-y: 1.6%; }
@@ -272,9 +936,6 @@ body {
 .item-drink_coffee    { --item-w: 16.5%; --offset-x: 0%;    --offset-y: 0%;   }
 .item-drink_milktea   { --item-w: 16.5%; --offset-x: 0%;    --offset-y: 0%;   }
 
-/* ================================
-   出餐按鈕
-================================ */
 .tray-controls {
   position: absolute;
   left: 50%;
@@ -296,28 +957,22 @@ body {
   letter-spacing: 0.2em;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(15, 9, 5, 0.45);
-  transition: transform 0.15s ease, background-color 0.18s ease;
-}
-
-.btn-serve:hover {
-  background: #ffffff;
-  transform: translateY(-2px);
 }
 
 /* ================================
-   開始備餐 & 打烊結算彈窗
+   轉場／開始備餐／結算彈窗
 ================================ */
 .modal-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(15, 10, 6, 0.7);
-  z-index: 55;
+  background: rgba(15, 10, 6, 0.72);
+  z-index: 65;
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.22s ease;
 }
 
 .modal-overlay.is-open {
@@ -343,11 +998,10 @@ body {
   font-size: clamp(1.45rem, 2.1vw, 1.9rem);
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: var(--ink);
 }
 
 .start-desc {
-  margin: 0 0 24px;
+  margin: 0 0 22px;
   font-size: clamp(0.98rem, 1.25vw, 1.15rem);
   letter-spacing: 0.08em;
   line-height: 1.6;
@@ -383,16 +1037,13 @@ body {
   border: 2.5px solid #8a6a4d;
   color: var(--ink);
   font-family: inherit;
-  font-size: clamp(1.1rem, 1.45vw, 1.35rem);
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
   font-weight: 700;
-  letter-spacing: 0.16em;
-  padding-left: calc(32px + 0.16em);
+  letter-spacing: 0.14em;
   cursor: pointer;
   box-shadow: 0 5px 12px rgba(35, 24, 18, 0.2);
-  transition: transform 0.15s ease, background-color 0.18s ease;
 }
 
 .btn-primary-pill:hover {
   background: #ffffff;
-  transform: translateY(-2px);
 }
