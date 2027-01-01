@@ -1,0 +1,398 @@
+/* modules/theater/css/pos.css */
+:root {
+  --wood-dark: #231812;
+  --ink: #3c291d;
+  --ink-soft: #644936;
+  --pill-bg: #fcf6ea;
+  --pill-border: #3c291d;
+  --card-bg: #f6ecd9;
+  --danger: #c93b2b;
+  --ok: #3a6b43;
+}
+
+body {
+  margin: 0;
+  background-color: var(--wood-dark);
+  overflow: hidden;
+  color: var(--ink);
+  font-family: 'LXGW WenKai TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+/* ================================
+   頂部資訊列（返回 & 右上角時間）
+================================ */
+.pos-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.hud-left,
+.hud-right {
+  pointer-events: auto;
+}
+
+.hud-pill {
+  background: var(--pill-bg);
+  border: 2px solid var(--pill-border);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 24px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+  letter-spacing: 0.1em;
+  box-shadow: 0 4px 12px rgba(15, 9, 5, 0.4);
+  cursor: default;
+}
+
+.hud-back-btn {
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.hud-back-btn:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.hud-clock.is-urgent {
+  background: #fdf2f0;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ================================
+   16:9 舞台與階段容器
+================================ */
+.pos-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--wood-dark);
+}
+
+.pos-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  user-select: none;
+}
+
+.phase-section {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.phase-section.is-active {
+  display: block;
+}
+
+.counter-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* ================================
+   上方捲軸：點餐單區域（加大字距）
+================================ */
+.order-banner {
+  position: absolute;
+  top: 7.2%;
+  left: 23.8%;
+  width: 52.4%;
+  height: 20.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.order-banner-inner {
+  text-align: center;
+  color: var(--ink);
+  padding: 0 12px;
+}
+
+.order-title {
+  font-size: clamp(0.95rem, 1.35vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  margin-bottom: 10px;
+}
+
+.order-items {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: clamp(1rem, 1.48vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+}
+
+.order-item-chip.is-done {
+  color: var(--ok);
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+/* ================================
+   提示訊息浮條
+================================ */
+.counter-toast {
+  position: absolute;
+  top: 31%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 50;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: rgba(35, 24, 18, 0.92);
+  border: 1.5px solid #f7dca8;
+  color: #fcf5e8;
+  font-size: clamp(0.92rem, 1.2vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.counter-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ================================
+   檯面互動物件共用樣式
+================================ */
+.counter-obj {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+}
+
+.counter-obj img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.counter-obj:hover {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 10px rgba(255, 240, 200, 0.9));
+}
+
+.counter-obj:active {
+  transform: scale(0.97);
+}
+
+/* ================================
+   檯面互動物件座標（已套用微調數值）
+================================ */
+.obj-popcorn  { left: 0.4%;  bottom: 14.5%; width: 28.2%; z-index: 12; }
+.obj-cr       { left: 28.6%; bottom: 21.2%; width: 6.4%;  z-index: 14; }
+.obj-choc     { left: 32.3%; bottom: 26.2%; width: 5.9%;  z-index: 13; }
+
+.obj-cup      { left: 62.6%; bottom: 26.4%; width: 5.3%;  z-index: 13; }
+.obj-blacktea { left: 67%;   bottom: 21.8%; width: 9.8%;  z-index: 12; }
+.obj-greentea { left: 73.6%; bottom: 18.6%; width: 10.1%; z-index: 13; }
+.obj-coffee   { left: 80.4%; bottom: 15.0%; width: 10.8%; z-index: 14; }
+.obj-milktea  { left: 87.6%; bottom: 11.2%; width: 11.0%; z-index: 15; }
+
+/* ================================
+   中央：4 格出餐盤顯示區
+================================ */
+.tray-zone {
+  position: absolute;
+  left: 33%;
+  bottom: 11.5%;
+  width: 34%;
+  height: 30%;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.tray-item {
+  position: absolute;
+  --item-w: 31%;
+  --offset-x: 0%;
+  --offset-y: 0%;
+  width: var(--item-w);
+  transform: translate(calc(-50% + var(--offset-x)), var(--offset-y));
+  transform-origin: bottom center;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.tray-item:hover {
+  transform: translate(calc(-50% + var(--offset-x)), var(--offset-y)) scale(1.05);
+}
+
+.tray-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 8 張托盤顯示物件（已套用微調數值） */
+.item-popcorn_plain   { --item-w: 31%;   --offset-x: 0%;    --offset-y: 0%;   }
+.item-popcorn_caramel { --item-w: 34%;   --offset-x: 0.9%;  --offset-y: 1.2%; }
+.item-popcorn_choco   { --item-w: 33.4%; --offset-x: -0.5%; --offset-y: 1.6%; }
+
+.item-cup_empty       { --item-w: 16.5%; --offset-x: 0%;    --offset-y: 0%;   }
+.item-drink_black     { --item-w: 16.5%; --offset-x: 0%;    --offset-y: 0%;   }
+.item-drink_green     { --item-w: 16.5%; --offset-x: 0%;    --offset-y: 0%;   }
+.item-drink_coffee    { --item-w: 16.5%; --offset-x: 0%;    --offset-y: 0%;   }
+.item-drink_milktea   { --item-w: 16.5%; --offset-x: 0%;    --offset-y: 0%;   }
+
+/* ================================
+   出餐按鈕
+================================ */
+.tray-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2%;
+  transform: translateX(-50%);
+  z-index: 25;
+}
+
+.btn-serve {
+  padding: 7px 36px;
+  padding-left: calc(36px + 0.2em);
+  border-radius: 999px;
+  background: var(--pill-bg);
+  border: 2.5px solid #8a6a4d;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 9, 5, 0.45);
+  transition: transform 0.15s ease, background-color 0.18s ease;
+}
+
+.btn-serve:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* ================================
+   開始備餐 & 打烊結算彈窗
+================================ */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 10, 6, 0.7);
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.modal-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.start-box,
+.summary-box {
+  width: min(460px, 86%);
+  padding: 32px 34px;
+  box-sizing: border-box;
+  background: var(--card-bg);
+  border: 2.5px solid #8a6a4d;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  text-align: center;
+}
+
+.start-title,
+.summary-title {
+  margin: 0 0 12px;
+  font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.start-desc {
+  margin: 0 0 24px;
+  font-size: clamp(0.98rem, 1.25vw, 1.15rem);
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.summary-details {
+  margin: 16px 0 24px;
+  padding: 16px 18px;
+  background: rgba(255, 250, 240, 0.78);
+  border-radius: 10px;
+  text-align: left;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.9;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.summary-row.is-penalty {
+  color: var(--danger);
+}
+
+.btn-primary-pill {
+  min-width: 180px;
+  padding: 11px 32px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  border: 2.5px solid #8a6a4d;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(1.1rem, 1.45vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding-left: calc(32px + 0.16em);
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(35, 24, 18, 0.2);
+  transition: transform 0.15s ease, background-color 0.18s ease;
+}
+
+.btn-primary-pill:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
