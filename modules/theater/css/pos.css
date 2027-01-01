@@ -175,14 +175,14 @@ body {
 }
 
 /* 8 位角色獨立尺寸與位置微調 */
-.guest-clara    { left: 11.5%; bottom: 19%; height: 58%; }
-.guest-damon    { left: 11.5%; bottom: 19%; height: 58%; }
-.guest-elio     { left: 11.5%; bottom: 19%; height: 58%; }
-.guest-elysia   { left: 11.5%; bottom: 19%; height: 58%; }
-.guest-harvey   { left: 11.5%; bottom: 19%; height: 58%; }
-.guest-lyra     { left: 11.5%; bottom: 19%; height: 58%; }
-.guest-morrigan { left: 11.5%; bottom: 19%; height: 58%; }
-.guest-soren    { left: 11.5%; bottom: 19%; height: 58%; }
+.guest-clara    { left: -22%;  bottom: 24.3%; height: 57%; }
+.guest-damon    { left: 3.5%;  bottom: 24%;   height: 58%; }
+.guest-elio     { left: -5%;   bottom: 24.3%; height: 57%; clip-path: inset(0 0 0 28%); }
+.guest-elysia   { left: -23%;  bottom: 24.3%; height: 57%; }
+.guest-harvey   { left: 3%;    bottom: 24.3%; height: 57%; }
+.guest-lyra     { left: 17%;   bottom: 24.3%; height: 57%; }
+.guest-morrigan { left: 16.6%; bottom: 24.3%; height: 57%; }
+.guest-soren    { left: -6%;   bottom: 24.3%; height: 55%; }
 
 .ticket-desk-wrap {
   position: absolute;
