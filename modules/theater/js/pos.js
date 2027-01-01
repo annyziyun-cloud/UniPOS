@@ -1,60 +1,70 @@
 // modules/theater/js/pos.js
 document.addEventListener('DOMContentLoaded', () => {
   // ================================
-  // DOM 參照
+  // DOM 參照集中管理
   // ================================
-  const hudGuestEl = document.getElementById('hud-guest');
-  const hudClockEl = document.getElementById('hud-clock');
-  const btnBack = document.getElementById('btn-back');
-  const toastEl = document.getElementById('pos-toast');
+  const $ = (id) => document.getElementById(id);
 
-  const phaseTicketing = document.getElementById('phase-ticketing');
-  const phaseKitchen = document.getElementById('phase-kitchen');
-  const transitionOverlay = document.getElementById('transition-overlay');
+  const el = {
+    hudGuest: $('hud-guest'),
+    hudClock: $('hud-clock'),
+    btnBack: $('btn-back'),
+    toast: $('pos-toast'),
 
-  // 第一階段 DOM
-  const guestSpriteEl = document.getElementById('guest-sprite');
-  const deskScreenText = document.getElementById('desk-screen-text');
-  const waitingBadgeEl = document.getElementById('waiting-badge');
-  const stepDialogue = document.getElementById('step-dialogue');
-  const dialogueTextEl = document.getElementById('dialogue-text');
-  const stepDrama = document.getElementById('step-drama');
-  const dramaChoicesEl = document.getElementById('drama-choices');
-  const stepTickets = document.getElementById('step-tickets');
-  const ticketDramaSubEl = document.getElementById('ticket-drama-sub');
-  const stepSeats = document.getElementById('step-seats');
-  const seatsDramaNameEl = document.getElementById('seats-drama-name');
-  const seatsGridEl = document.getElementById('seats-grid');
-  const stepFood = document.getElementById('step-food');
-  const foodAddonGridEl = document.getElementById('food-addon-grid');
-  const stepReceipt = document.getElementById('step-receipt');
-  const receiptLinesEl = document.getElementById('receipt-lines');
-  const receiptTotalEl = document.getElementById('receipt-total');
-  const receiptDramaBoxEl = document.getElementById('receipt-drama-box');
-  const receiptSeatGridEl = document.getElementById('receipt-seat-grid');
-  const btnStepConfirm = document.getElementById('btn-step-confirm');
-  const btnStepLabel = document.getElementById('btn-step-label');
+    phaseTicketing: $('phase-ticketing'),
+    phaseKitchen: $('phase-kitchen'),
+    transitionOverlay: $('transition-overlay'),
 
-  // 魔藥店同款收銀錢箱 DOM
-  const registerView = document.getElementById('register-view');
-  const notePaidEl = document.getElementById('note-paid');
-  const noteDueEl = document.getElementById('note-due');
-  const changeErrorEl = document.getElementById('change-error');
-  const plateBillsEl = document.getElementById('plate-bills');
-  const plateCoinsEl = document.getElementById('plate-coins');
-  const btnClearPlate = document.getElementById('btn-clear-plate');
-  const btnFinishCheckout = document.getElementById('btn-finish-checkout');
+    // 第一階段：櫃檯售票
+    guestSprite: $('guest-sprite'),
+    deskScreenText: $('desk-screen-text'),
+    waitingBadge: $('waiting-badge'),
+    stepDialogue: $('step-dialogue'),
+    dialogueText: $('dialogue-text'),
+    stepDrama: $('step-drama'),
+    dramaChoices: $('drama-choices'),
+    stepTickets: $('step-tickets'),
+    ticketDramaSub: $('ticket-drama-sub'),
+    cntAdult: $('cnt-adult'),
+    cntStudent: $('cnt-student'),
+    cntConcession: $('cnt-concession'),
+    stepSeats: $('step-seats'),
+    seatsDramaName: $('seats-drama-name'),
+    badgeAdult: $('badge-adult'),
+    badgeStudent: $('badge-student'),
+    badgeConcession: $('badge-concession'),
+    seatsGrid: $('seats-grid'),
+    stepFood: $('step-food'),
+    foodAddonGrid: $('food-addon-grid'),
+    stepReceipt: $('step-receipt'),
+    receiptLines: $('receipt-lines'),
+    receiptTotal: $('receipt-total'),
+    receiptDramaBox: $('receipt-drama-box'),
+    receiptSeatGrid: $('receipt-seat-grid'),
+    btnStepConfirm: $('btn-step-confirm'),
+    btnStepLabel: $('btn-step-label'),
 
-  // 第二階段 DOM
-  const orderTitleEl = document.getElementById('order-title');
-  const orderItemsEl = document.getElementById('order-items');
-  const trayZone = document.getElementById('tray-zone');
-  const btnServe = document.getElementById('btn-serve');
-  const startOverlay = document.getElementById('kitchen-start-overlay');
-  const btnStartKitchen = document.getElementById('btn-start-kitchen');
-  const summaryOverlay = document.getElementById('summary-overlay');
-  const summaryDetailsEl = document.getElementById('summary-details');
-  const btnFinishDay = document.getElementById('btn-finish-day');
+    // 找零錢箱視角
+    registerView: $('register-view'),
+    notePaid: $('note-paid'),
+    noteDue: $('note-due'),
+    changeError: $('change-error'),
+    plateBills: $('plate-bills'),
+    plateCoins: $('plate-coins'),
+    btnClearPlate: $('btn-clear-plate'),
+    btnFinishCheckout: $('btn-finish-checkout'),
+
+    // 第二階段：出餐檯
+    orderTitle: $('order-title'),
+    orderItems: $('order-items'),
+    trayZone: $('tray-zone'),
+    btnServe: $('btn-serve'),
+    startOverlay: $('kitchen-start-overlay'),
+    btnStartKitchen: $('btn-start-kitchen'),
+    summaryOverlay: $('summary-overlay'),
+    summaryDetails: $('summary-details'),
+    btnFinishDay: $('btn-finish-day')
+  };
 
   // ================================
   // 常數與素材對照
@@ -64,8 +74,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const AUDIO_BASE = '../../assets/audio/';
   const CUSTOMER_BASE = '../../assets/customer/';
 
-  const PHASE1_DURATION_SEC = 300;
-  const PHASE2_DURATION_SEC = 180;
+  const PHASE1_DURATION_SEC = 300; // 09:00 ~ 14:00
+  const PHASE2_DURATION_SEC = 180; // 14:00 ~ 17:00
   const MAX_TRAY_ITEMS = 4;
 
   const MONEY_ICONS = {
@@ -87,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { name: 'Harvey',   img: `${CUSTOMER_BASE}Harvey.png`,   defaultTicket: 'concession' }
   ];
 
+  const TICKET_TYPES = ['adult', 'student', 'concession'];
   const TICKET_NAMES = { adult: '一般票', student: '學生票', concession: '優待票' };
   const TICKET_PRICES = { adult: 30, student: 20, concession: 15 };
 
@@ -111,6 +122,13 @@ document.addEventListener('DOMContentLoaded', () => {
     drink_milktea:   { name: '奶茶',         price: 15, category: 'drink' }
   };
 
+  const DRINK_ACTION_MAP = {
+    'drink-black':   'drink_black',
+    'drink-green':   'drink_green',
+    'drink-coffee':  'drink_coffee',
+    'drink-milktea': 'drink_milktea'
+  };
+
   const FOOD_GRID_ORDER = [
     'popcorn_plain', 'drink_black', 'drink_milktea',
     'popcorn_caramel', 'drink_green', null,
@@ -118,32 +136,62 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   // ================================
-  // 音效與提示工具
+  // 共用工具（隨機、時鐘、音效、提示）
   // ================================
-  function playSfxSegment(filename, startSec = 0, durationMs = null) {
-    try {
-      const audio = new Audio(`${AUDIO_BASE}${filename}`);
-      audio.volume = 0.85;
-      const run = () => {
-        if (startSec > 0) audio.currentTime = startSec;
-        audio.play().catch(() => {});
-        if (durationMs) setTimeout(() => audio.pause(), durationMs);
-      };
-      if (startSec > 0) {
-        audio.addEventListener('loadedmetadata', run, { once: true });
-        audio.load();
-      } else {
-        run();
-      }
-    } catch (_) {}
-  }
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
   let toastTimer = null;
   function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('is-visible');
+    el.toast.textContent = msg;
+    el.toast.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+    toastTimer = setTimeout(() => el.toast.classList.remove('is-visible'), 2200);
+  }
+
+  function updateClockUI(startHour, elapsedSec, durationSec) {
+    const totalMinutes = startHour * 60 + Math.min(elapsedSec, durationSec);
+    const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+    const mm = String(totalMinutes % 60).padStart(2, '0');
+    el.hudClock.textContent = `${hh}:${mm}`;
+    el.hudClock.classList.toggle('is-urgent', durationSec - elapsedSec <= 30);
+  }
+
+  // 精準控制起訖秒數播放音效
+  function playSfxSegment(filename, startSec = 0, endSec = null) {
+    try {
+      const audio = new Audio(`${AUDIO_BASE}${filename}`);
+      audio.volume = 0.85;
+
+      const cleanup = () => {
+        audio.removeEventListener('timeupdate', onTimeUpdate);
+        audio.removeEventListener('ended', cleanup);
+      };
+
+      const onTimeUpdate = () => {
+        if (endSec !== null && audio.currentTime >= endSec) {
+          audio.pause();
+          cleanup();
+        }
+      };
+
+      if (endSec !== null) {
+        audio.addEventListener('timeupdate', onTimeUpdate);
+        audio.addEventListener('ended', cleanup);
+      }
+
+      const startPlayback = () => {
+        if (startSec > 0) audio.currentTime = startSec;
+        audio.play().catch(() => {});
+      };
+
+      if (startSec > 0 && audio.readyState < 1) {
+        audio.addEventListener('loadedmetadata', startPlayback, { once: true });
+        audio.load();
+      } else {
+        startPlayback();
+      }
+    } catch (_) {}
   }
 
   // ================================
@@ -157,8 +205,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const workingInventory = { ...TheaterStore.getState().inventory };
-  const occupiedByShow = {};
-  activeShows.forEach((s) => { occupiedByShow[s.drama.id] = new Set(); });
+  const occupiedByShow = Object.fromEntries(
+    activeShows.map((s) => [s.drama.id, new Set()])
+  );
 
   const totalGuestsToday = randInt(5, 8);
   let guestIndex = 0;
@@ -170,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let selSeats = [];
   let selFood = {};
 
-  // 找零狀態（同魔藥店）
+  // 找零狀態
   let currentTotal = 0;
   let customerPaid = 0;
   let changeDue = 0;
@@ -191,34 +240,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const pendingOrders = [];
 
+  // 計時器與流程防重複鎖
   let phase1Elapsed = 0;
   let phase1Timer = null;
   let phase1TimeUp = false;
-
-  function randInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
-
-  function pickRandom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
-  }
+  let phase2Elapsed = 0;
+  let phase2Timer = null;
+  let guestDelayTimer = null;
+  let transitionTimer = null;
+  let isTransitioning = false;
+  let isDayFinished = false;
 
   // ================================
-  // 第一階段時鐘（09:00 ~ 14:00）
+  // 第一階段：時鐘與客人生成
   // ================================
-  function updatePhase1Clock() {
-    const totalMinutes = 9 * 60 + Math.min(phase1Elapsed, PHASE1_DURATION_SEC);
-    const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
-    const mm = String(totalMinutes % 60).padStart(2, '0');
-    hudClockEl.textContent = `${hh}:${mm}`;
-    hudClockEl.classList.toggle('is-urgent', PHASE1_DURATION_SEC - phase1Elapsed <= 30);
-  }
-
   function startPhase1Timer() {
-    updatePhase1Clock();
+    updateClockUI(9, phase1Elapsed, PHASE1_DURATION_SEC);
     phase1Timer = setInterval(() => {
       phase1Elapsed += 1;
-      updatePhase1Clock();
+      updateClockUI(9, phase1Elapsed, PHASE1_DURATION_SEC);
       if (phase1Elapsed >= PHASE1_DURATION_SEC) {
         clearInterval(phase1Timer);
         phase1TimeUp = true;
@@ -227,9 +267,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1000);
   }
 
-  // ================================
-  // 生成一組客人需求
-  // ================================
   function getAvailableSeats(dramaId) {
     const occ = occupiedByShow[dramaId];
     const all = [];
@@ -248,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let run = 0;
       for (let col = 1; col <= 6; col++) {
         if (!occ.has(`${col}${row}`)) {
-          run++;
+          run += 1;
           if (run >= count) return true;
         } else {
           run = 0;
@@ -273,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function generateNextGuest() {
-    waitingBadgeEl.hidden = true;
+    el.waitingBadge.hidden = true;
 
     const openShows = activeShows.filter((s) => getAvailableSeats(s.drama.id).length > 0);
     if (openShows.length === 0 || guestIndex >= totalGuestsToday || phase1TimeUp) {
@@ -282,10 +319,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     guestIndex += 1;
-    hudGuestEl.textContent = `第 ${guestIndex} / ${totalGuestsToday} 組`;
+    el.hudGuest.textContent = `第 ${guestIndex} / ${totalGuestsToday} 組`;
 
-    const show = pickRandom(openShows);
-    const drama = show.drama;
+    const { drama } = pickRandom(openShows);
     const availSeats = getAvailableSeats(drama.id);
     const maxBuy = Math.min(9, drama.maxGroup || 4, availSeats.length);
     const minBuy = Math.min(maxBuy, drama.minGroup || 1);
@@ -294,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const customer = pickRandom(CUSTOMERS);
     const wantTickets = { adult: 0, student: 0, concession: 0 };
     for (let i = 0; i < ticketTotal; i++) {
-      const tType = Math.random() < 0.7 ? customer.defaultTicket : pickRandom(['adult', 'student', 'concession']);
+      const tType = Math.random() < 0.7 ? customer.defaultTicket : pickRandom(TICKET_TYPES);
       wantTickets[tType] += 1;
     }
 
@@ -335,24 +371,30 @@ document.addEventListener('DOMContentLoaded', () => {
     selDramaId = null;
     selTickets = { adult: 0, student: 0, concession: 0 };
     selSeats = [];
-    selFood = {};
-    TheaterStore.MENU_ITEMS.forEach((m) => { selFood[m.id] = 0; });
+    selFood = Object.fromEntries(TheaterStore.MENU_ITEMS.map((m) => [m.id, 0]));
 
-    guestSpriteEl.src = customer.img;
-    guestSpriteEl.className = `guest-sprite guest-${customer.name.toLowerCase()}`;
-    guestSpriteEl.style.opacity = '1';
-    deskScreenText.textContent = '...';
-    btnStepConfirm.hidden = false;
+    el.guestSprite.src = customer.img;
+    el.guestSprite.className = `guest-sprite guest-${customer.name.toLowerCase()}`;
+    el.guestSprite.style.opacity = '1';
+    el.deskScreenText.textContent = '...';
+    el.btnStepConfirm.hidden = false;
     setStep('intro');
   }
 
   // ================================
   // 步驟切換與畫面渲染
   // ================================
+  const stepPanels = [
+    el.stepDialogue,
+    el.stepDrama,
+    el.stepTickets,
+    el.stepSeats,
+    el.stepFood,
+    el.stepReceipt
+  ];
+
   function hideAllSteps() {
-    [stepDialogue, stepDrama, stepTickets, stepSeats, stepFood, stepReceipt].forEach((el) => {
-      el.hidden = true;
-    });
+    stepPanels.forEach((panel) => { panel.hidden = true; });
   }
 
   function formatTicketList(tObj) {
@@ -376,72 +418,60 @@ document.addEventListener('DOMContentLoaded', () => {
   function setStep(step) {
     currentStep = step;
     hideAllSteps();
-    btnStepLabel.textContent = step === 'receipt' ? '結帳' : '確認';
+    el.btnStepLabel.textContent = step === 'receipt' ? '結帳' : '確認';
 
-    if (step === 'intro') {
-      stepDialogue.hidden = false;
-      dialogueTextEl.innerHTML = `你好～我想要購買 ${formatTicketList(currentGuest.wantTickets)}，我們要看 <span class="key-info">${currentGuest.drama.title}</span>。`;
-      return;
-    }
-
-    if (step === 'drama') {
-      stepDrama.hidden = false;
-      renderDramaChoices();
-      return;
-    }
-
-    if (step === 'tickets') {
-      stepTickets.hidden = false;
-      const d = TheaterStore.getDramaById(selDramaId);
-      ticketDramaSubEl.textContent = `（劇目：${d ? d.title : ''}）`;
-      updateTicketCountUI();
-      return;
-    }
-
-    if (step === 'seat_pref') {
-      stepDialogue.hidden = false;
-      const prefMsg = {
-        consecutive: '我們的位置想要 <span class="key-info">連在一起</span>。',
-        front: '我們想坐 <span class="key-info">前兩排（A、B 排）</span>，比較看得清楚！',
-        back: '我們想坐 <span class="key-info">後兩排（C、D 排）</span>，視野比較好。',
-        none: '座位沒有特別要求，幫我們安排就可以了。'
-      };
-      dialogueTextEl.innerHTML = prefMsg[currentGuest.seatPref];
-      return;
-    }
-
-    if (step === 'seats') {
-      stepSeats.hidden = false;
-      renderSeatsGrid();
-      return;
-    }
-
-    if (step === 'seat_ok') {
-      stepDialogue.hidden = false;
-      dialogueTextEl.innerHTML = '太好了！這是我們想要的位置。';
-      return;
-    }
-
-    if (step === 'food_ask') {
-      stepDialogue.hidden = false;
-      dialogueTextEl.innerHTML = `我們想加購 ${formatFoodList(currentGuest.wantFood)}。`;
-      return;
-    }
-
-    if (step === 'food') {
-      stepFood.hidden = false;
-      renderFoodAddonGrid();
-      return;
-    }
-
-    if (step === 'receipt') {
-      stepReceipt.hidden = false;
-      renderReceipt();
+    switch (step) {
+      case 'intro':
+        el.stepDialogue.hidden = false;
+        el.dialogueText.innerHTML = `你好～我想要購買 ${formatTicketList(currentGuest.wantTickets)}，我們要看 <span class="key-info">${currentGuest.drama.title}</span>。`;
+        break;
+      case 'drama':
+        el.stepDrama.hidden = false;
+        renderDramaChoices();
+        break;
+      case 'tickets': {
+        el.stepTickets.hidden = false;
+        const d = TheaterStore.getDramaById(selDramaId);
+        el.ticketDramaSub.textContent = `（劇目：${d ? d.title : ''}）`;
+        updateTicketCountUI();
+        break;
+      }
+      case 'seat_pref': {
+        el.stepDialogue.hidden = false;
+        const prefMsg = {
+          consecutive: '我們的位置想要 <span class="key-info">連在一起</span>。',
+          front: '我們想坐 <span class="key-info">前兩排（A、B 排）</span>，比較看得清楚！',
+          back: '我們想坐 <span class="key-info">後兩排（C、D 排）</span>，視野比較好。',
+          none: '座位沒有特別要求，幫我們安排就可以了。'
+        };
+        el.dialogueText.innerHTML = prefMsg[currentGuest.seatPref];
+        break;
+      }
+      case 'seats':
+        el.stepSeats.hidden = false;
+        renderSeatsGrid();
+        break;
+      case 'seat_ok':
+        el.stepDialogue.hidden = false;
+        el.dialogueText.innerHTML = '太好了！這是我們想要的位置。';
+        break;
+      case 'food_ask':
+        el.stepDialogue.hidden = false;
+        el.dialogueText.innerHTML = `我們想加購 ${formatFoodList(currentGuest.wantFood)}。`;
+        break;
+      case 'food':
+        el.stepFood.hidden = false;
+        renderFoodAddonGrid();
+        break;
+      case 'receipt':
+        el.stepReceipt.hidden = false;
+        renderReceipt();
+        break;
     }
   }
 
   function renderDramaChoices() {
-    dramaChoicesEl.innerHTML = '';
+    el.dramaChoices.innerHTML = '';
     activeShows.forEach(({ drama }) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -451,25 +481,25 @@ document.addEventListener('DOMContentLoaded', () => {
         selDramaId = drama.id;
         renderDramaChoices();
       });
-      dramaChoicesEl.appendChild(btn);
+      el.dramaChoices.appendChild(btn);
     });
   }
 
   function updateTicketCountUI() {
-    document.getElementById('cnt-adult').textContent = selTickets.adult;
-    document.getElementById('cnt-student').textContent = selTickets.student;
-    document.getElementById('cnt-concession').textContent = selTickets.concession;
+    el.cntAdult.textContent = selTickets.adult;
+    el.cntStudent.textContent = selTickets.student;
+    el.cntConcession.textContent = selTickets.concession;
   }
 
   function renderSeatsGrid() {
     const drama = TheaterStore.getDramaById(selDramaId);
-    seatsDramaNameEl.textContent = drama ? drama.title : '';
-    document.getElementById('badge-adult').textContent = selTickets.adult;
-    document.getElementById('badge-student').textContent = selTickets.student;
-    document.getElementById('badge-concession').textContent = selTickets.concession;
+    el.seatsDramaName.textContent = drama ? drama.title : '';
+    el.badgeAdult.textContent = selTickets.adult;
+    el.badgeStudent.textContent = selTickets.student;
+    el.badgeConcession.textContent = selTickets.concession;
 
     const occ = occupiedByShow[selDramaId];
-    seatsGridEl.innerHTML = '';
+    el.seatsGrid.innerHTML = '';
 
     ['A', 'B', 'C', 'D'].forEach((row) => {
       for (let col = 1; col <= 6; col++) {
@@ -495,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           renderSeatsGrid();
         });
-        seatsGridEl.appendChild(btn);
+        el.seatsGrid.appendChild(btn);
       }
     });
   }
@@ -505,45 +535,36 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(`請選擇剛好 ${currentGuest.ticketTotal} 個座位！`);
       return false;
     }
+
     const pref = currentGuest.seatPref;
-    if (pref === 'front') {
-      const ok = selSeats.every((c) => c.endsWith('A') || c.endsWith('B'));
-      if (!ok) {
-        showToast('座位不符合需求，再聽一次客人的要求吧！');
-        setStep('seat_pref');
-        return false;
-      }
-    } else if (pref === 'back') {
-      const ok = selSeats.every((c) => c.endsWith('C') || c.endsWith('D'));
-      if (!ok) {
-        showToast('座位不符合需求，再聽一次客人的要求吧！');
-        setStep('seat_pref');
-        return false;
-      }
-    } else if (pref === 'consecutive') {
+    if (pref === 'front' && !selSeats.every((c) => c.endsWith('A') || c.endsWith('B'))) {
+      showToast('座位不符合需求，再聽一次客人的要求吧！');
+      setStep('seat_pref');
+      return false;
+    }
+    if (pref === 'back' && !selSeats.every((c) => c.endsWith('C') || c.endsWith('D'))) {
+      showToast('座位不符合需求，再聽一次客人的要求吧！');
+      setStep('seat_pref');
+      return false;
+    }
+    if (pref === 'consecutive') {
       const rows = new Set(selSeats.map((c) => c.slice(-1)));
-      if (rows.size !== 1) {
+      const cols = selSeats.map((c) => parseInt(c, 10)).sort((a, b) => a - b);
+      const isContiguous = rows.size === 1 && cols.every((c, i) => i === 0 || c === cols[i - 1] + 1);
+      if (!isContiguous) {
         showToast('座位沒有連在一起喔，再聽一次客人的要求吧！');
         setStep('seat_pref');
         return false;
-      }
-      const cols = selSeats.map((c) => parseInt(c, 10)).sort((a, b) => a - b);
-      for (let i = 1; i < cols.length; i++) {
-        if (cols[i] !== cols[i - 1] + 1) {
-          showToast('座位沒有連在一起喔，再聽一次客人的要求吧！');
-          setStep('seat_pref');
-          return false;
-        }
       }
     }
     return true;
   }
 
   function renderFoodAddonGrid() {
-    foodAddonGridEl.innerHTML = '';
+    el.foodAddonGrid.innerHTML = '';
     FOOD_GRID_ORDER.forEach((menuId) => {
       if (!menuId) {
-        foodAddonGridEl.appendChild(document.createElement('div'));
+        el.foodAddonGrid.appendChild(document.createElement('div'));
         return;
       }
       const qty = selFood[menuId] || 0;
@@ -564,35 +585,35 @@ document.addEventListener('DOMContentLoaded', () => {
         selFood[menuId] += 1;
         renderFoodAddonGrid();
       });
-      foodAddonGridEl.appendChild(box);
+      el.foodAddonGrid.appendChild(box);
     });
   }
 
   function renderReceipt() {
-    receiptLinesEl.innerHTML = '';
+    el.receiptLines.innerHTML = '';
     let total = 0;
 
-    ['adult', 'student', 'concession'].forEach((k) => {
+    TICKET_TYPES.forEach((k) => {
       const q = selTickets[k];
       if (q <= 0) return;
       const sub = q * TICKET_PRICES[k];
       total += sub;
-      receiptLinesEl.innerHTML += `<div class="receipt-line"><span>${TICKET_NAMES[k]} ×${q}</span><span>${sub} G</span></div>`;
+      el.receiptLines.innerHTML += `<div class="receipt-line"><span>${TICKET_NAMES[k]} ×${q}</span><span>${sub} G</span></div>`;
     });
 
     Object.entries(selFood).forEach(([id, q]) => {
       if (q <= 0) return;
       const sub = q * ITEM_META[id].price;
       total += sub;
-      receiptLinesEl.innerHTML += `<div class="receipt-line"><span>${ITEM_META[id].name} ×${q}</span><span>${sub} G</span></div>`;
+      el.receiptLines.innerHTML += `<div class="receipt-line"><span>${ITEM_META[id].name} ×${q}</span><span>${sub} G</span></div>`;
     });
 
     currentTotal = total;
-    receiptTotalEl.textContent = `${total} G`;
-    deskScreenText.textContent = `${total} G`;
-    receiptDramaBoxEl.textContent = currentGuest.drama.title;
+    el.receiptTotal.textContent = `${total} G`;
+    el.deskScreenText.textContent = `${total} G`;
+    el.receiptDramaBox.textContent = currentGuest.drama.title;
 
-    receiptSeatGridEl.innerHTML = '';
+    el.receiptSeatGrid.innerHTML = '';
     for (let i = 0; i < 9; i++) {
       const cell = document.createElement('div');
       if (selSeats[i]) {
@@ -601,86 +622,76 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         cell.className = 'receipt-seat-cell is-empty';
       }
-      receiptSeatGridEl.appendChild(cell);
+      el.receiptSeatGrid.appendChild(cell);
     }
   }
 
   // ================================
-  // 確認按鈕推進流程（操作失誤自動跳回對話框）
+  // 確認按鈕推進流程（失誤自動跳回對話框）
   // ================================
   function handleStepAdvance() {
     if (!currentGuest) return;
 
-    if (currentStep === 'intro') {
-      setStep('drama');
-      return;
-    }
-
-    if (currentStep === 'drama') {
-      if (!selDramaId) {
-        showToast('請先選擇劇目場次！');
-        return;
+    switch (currentStep) {
+      case 'intro':
+        setStep('drama');
+        break;
+      case 'drama':
+        if (!selDramaId) {
+          showToast('請先選擇劇目場次！');
+          return;
+        }
+        if (selDramaId !== currentGuest.drama.id) {
+          showToast('劇目好像選錯了，再確認一次客人的需求吧！');
+          setStep('intro');
+          return;
+        }
+        setStep('tickets');
+        break;
+      case 'tickets': {
+        const w = currentGuest.wantTickets;
+        const ok = TICKET_TYPES.every((k) => selTickets[k] === w[k]);
+        if (!ok) {
+          showToast('票種或張數好像不太對，再確認一次客人的需求吧！');
+          setStep('intro');
+          return;
+        }
+        setStep('seat_pref');
+        break;
       }
-      if (selDramaId !== currentGuest.drama.id) {
-        showToast('劇目好像選錯了，再確認一次客人的需求吧！');
-        setStep('intro');
-        return;
+      case 'seat_pref':
+        setStep('seats');
+        break;
+      case 'seats':
+        if (!validateSeatPref()) return;
+        setStep('seat_ok');
+        break;
+      case 'seat_ok':
+        setStep(currentGuest.hasFood ? 'food_ask' : 'receipt');
+        break;
+      case 'food_ask':
+        setStep('food');
+        break;
+      case 'food': {
+        const match = TheaterStore.MENU_ITEMS.every(
+          (m) => (selFood[m.id] || 0) === (currentGuest.wantFood[m.id] || 0)
+        );
+        if (!match) {
+          showToast('加購餐點好像不太對，再確認一次客人的需求吧！');
+          setStep('food_ask');
+          return;
+        }
+        setStep('receipt');
+        break;
       }
-      setStep('tickets');
-      return;
-    }
-
-    if (currentStep === 'tickets') {
-      const w = currentGuest.wantTickets;
-      if (selTickets.adult !== w.adult || selTickets.student !== w.student || selTickets.concession !== w.concession) {
-        showToast('票種或張數好像不太對，再確認一次客人的需求吧！');
-        setStep('intro');
-        return;
-      }
-      setStep('seat_pref');
-      return;
-    }
-
-    if (currentStep === 'seat_pref') {
-      setStep('seats');
-      return;
-    }
-
-    if (currentStep === 'seats') {
-      if (!validateSeatPref()) return;
-      setStep('seat_ok');
-      return;
-    }
-
-    if (currentStep === 'seat_ok') {
-      if (currentGuest.hasFood) setStep('food_ask');
-      else setStep('receipt');
-      return;
-    }
-
-    if (currentStep === 'food_ask') {
-      setStep('food');
-      return;
-    }
-
-    if (currentStep === 'food') {
-      const match = TheaterStore.MENU_ITEMS.every((m) => (selFood[m.id] || 0) === (currentGuest.wantFood[m.id] || 0));
-      if (!match) {
-        showToast('加購餐點好像不太對，再確認一次客人的需求吧！');
-        setStep('food_ask');
-        return;
-      }
-      setStep('receipt');
-      return;
-    }
-
-    if (currentStep === 'receipt') {
-      enterChangePhase();
+      case 'receipt':
+        enterChangePhase();
+        break;
     }
   }
 
   // ================================
-  // 找零階段（完全沿用魔藥店錢箱與金色小碟子）
+  // 找零階段（錢箱與金色小碟子）
   // ================================
   function calculateCustomerPayment(total) {
     const next10 = Math.ceil(total / 10) * 10;
@@ -701,18 +712,18 @@ document.addEventListener('DOMContentLoaded', () => {
     customerPaid = calculateCustomerPayment(currentTotal);
     changeDue = customerPaid - currentTotal;
 
-    notePaidEl.textContent = `${customerPaid} G`;
-    noteDueEl.textContent = `${changeDue} G`;
-    changeErrorEl.textContent = '';
+    el.notePaid.textContent = `${customerPaid} G`;
+    el.noteDue.textContent = `${changeDue} G`;
+    el.changeError.textContent = '';
 
     clearPlate();
-    registerView.hidden = false;
+    el.registerView.hidden = false;
   }
 
   function clearPlate() {
     plateMoney = [];
-    plateBillsEl.innerHTML = '';
-    plateCoinsEl.innerHTML = '';
+    el.plateBills.innerHTML = '';
+    el.plateCoins.innerHTML = '';
   }
 
   document.querySelectorAll('.cash-slot').forEach((slotBtn) => {
@@ -722,14 +733,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const value = Number(slotBtn.dataset.value);
       const type = slotBtn.dataset.type;
 
+      // 紙鈔播前 2 秒（0 -> 2），硬幣播完整
       if (type === 'bill') {
-        playSfxSegment('sfx-paper.mp3', 0, 2000);
+        playSfxSegment('sfx-paper.mp3', 0, 2);
       } else {
         playSfxSegment('sfx-coin.mp3', 0, null);
       }
 
       addMoneyToPlate(value, type);
-      changeErrorEl.textContent = '';
+      el.changeError.textContent = '';
     });
   });
 
@@ -743,41 +755,35 @@ document.addEventListener('DOMContentLoaded', () => {
     img.className = `plate-money-item ${type === 'bill' ? 'is-bill' : 'is-coin'}`;
 
     if (type === 'bill') {
-      const left = 6 + Math.random() * 22;
-      const top = 6 + Math.random() * 18;
-      const rot = Math.random() * 12 - 6;
-      img.style.left = `${left}%`;
-      img.style.top = `${top}%`;
-      img.style.transform = `rotate(${rot}deg)`;
-      plateBillsEl.appendChild(img);
+      img.style.left = `${6 + Math.random() * 22}%`;
+      img.style.top = `${6 + Math.random() * 18}%`;
+      img.style.transform = `rotate(${Math.random() * 12 - 6}deg)`;
+      el.plateBills.appendChild(img);
     } else {
-      const left = 10 + Math.random() * 56;
-      const top = 10 + Math.random() * 40;
-      const rot = Math.random() * 360;
-      img.style.left = `${left}%`;
-      img.style.top = `${top}%`;
-      img.style.transform = `rotate(${rot}deg)`;
-      plateCoinsEl.appendChild(img);
+      img.style.left = `${10 + Math.random() * 56}%`;
+      img.style.top = `${10 + Math.random() * 40}%`;
+      img.style.transform = `rotate(${Math.random() * 360}deg)`;
+      el.plateCoins.appendChild(img);
     }
 
     img.addEventListener('click', () => {
       plateMoney = plateMoney.filter((m) => m.uid !== uid);
       img.remove();
-      changeErrorEl.textContent = '';
+      el.changeError.textContent = '';
     });
   }
 
-  btnClearPlate.addEventListener('click', () => {
+  el.btnClearPlate.addEventListener('click', () => {
     clearPlate();
-    changeErrorEl.textContent = '';
+    el.changeError.textContent = '';
   });
 
-  btnFinishCheckout.addEventListener('click', () => {
+  el.btnFinishCheckout.addEventListener('click', () => {
     if (currentStep !== 'change') return;
 
     const currentSum = plateMoney.reduce((acc, m) => acc + m.value, 0);
     if (currentSum !== changeDue) {
-      changeErrorEl.textContent = '好像不太正確喔！再確認看看吧。';
+      el.changeError.textContent = '好像不太正確喔！再確認看看吧。';
       return;
     }
 
@@ -785,11 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
     selSeats.forEach((code) => occupiedByShow[selDramaId].add(code));
 
     // 2. 紀錄統計與票券收入
-    const ticketRev =
-      selTickets.adult * TICKET_PRICES.adult +
-      selTickets.student * TICKET_PRICES.student +
-      selTickets.concession * TICKET_PRICES.concession;
-
+    const ticketRev = TICKET_TYPES.reduce((sum, k) => sum + selTickets[k] * TICKET_PRICES[k], 0);
     dayStats.guests += 1;
     dayStats.ticketsSold += currentGuest.ticketTotal;
     dayStats.adultTickets += selTickets.adult;
@@ -797,7 +799,7 @@ document.addEventListener('DOMContentLoaded', () => {
     dayStats.concessionTickets += selTickets.concession;
     dayStats.ticketRevenue += ticketRev;
 
-    // 3. 若有加購餐點，扣除實際原物料庫存並加入出餐檯排程
+    // 3. 若有加購餐點，扣除實際庫存並排入出餐檯
     if (currentGuest.hasFood) {
       Object.entries(currentGuest.wantFood).forEach(([menuId, qty]) => {
         TheaterStore.consumeMenuItem(menuId, qty);
@@ -809,44 +811,49 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    registerView.hidden = true;
+    el.registerView.hidden = true;
     hideAllSteps();
-    btnStepConfirm.hidden = true;
-    guestSpriteEl.style.opacity = '0';
-    waitingBadgeEl.hidden = false;
+    el.btnStepConfirm.hidden = true;
+    el.guestSprite.style.opacity = '0';
+    el.waitingBadge.hidden = false;
     currentGuest = null;
 
     showToast('結帳完成！');
-    setTimeout(() => generateNextGuest(), 800);
+    clearTimeout(guestDelayTimer);
+    guestDelayTimer = setTimeout(() => generateNextGuest(), 800);
   });
 
   // ================================
   // 轉場：14:00 切換至第二階段出餐檯
   // ================================
   function triggerTransitionToKitchen() {
+    if (isTransitioning || isDayFinished) return;
+    isTransitioning = true;
+
     clearInterval(phase1Timer);
-    waitingBadgeEl.hidden = true;
+    clearTimeout(guestDelayTimer);
+    el.waitingBadge.hidden = true;
 
     if (pendingOrders.length === 0) {
       finishFullDay(0, 0);
       return;
     }
 
-    transitionOverlay.classList.add('is-open');
-    transitionOverlay.setAttribute('aria-hidden', 'false');
+    el.transitionOverlay.classList.add('is-open');
+    el.transitionOverlay.setAttribute('aria-hidden', 'false');
 
-    setTimeout(() => {
-      transitionOverlay.classList.remove('is-open');
-      transitionOverlay.setAttribute('aria-hidden', 'true');
+    transitionTimer = setTimeout(() => {
+      el.transitionOverlay.classList.remove('is-open');
+      el.transitionOverlay.setAttribute('aria-hidden', 'true');
 
-      phaseTicketing.classList.remove('is-active');
-      phaseKitchen.classList.add('is-active');
-      hudGuestEl.style.display = 'none';
-      hudClockEl.textContent = '14:00';
-      hudClockEl.classList.remove('is-urgent');
+      el.phaseTicketing.classList.remove('is-active');
+      el.phaseKitchen.classList.add('is-active');
+      el.hudGuest.style.display = 'none';
+      el.hudClock.textContent = '14:00';
+      el.hudClock.classList.remove('is-urgent');
 
-      startOverlay.classList.add('is-open');
-      startOverlay.setAttribute('aria-hidden', 'false');
+      el.startOverlay.classList.add('is-open');
+      el.startOverlay.setAttribute('aria-hidden', 'false');
     }, 3000);
   }
 
@@ -857,29 +864,19 @@ document.addEventListener('DOMContentLoaded', () => {
   let trayItems = [];
   let uidCounter = 1;
   let isKitchenRunning = false;
-  let phase2Elapsed = 0;
-  let phase2Timer = null;
-
-  function updatePhase2Clock() {
-    const totalMinutes = 14 * 60 + Math.min(phase2Elapsed, PHASE2_DURATION_SEC);
-    const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
-    const mm = String(totalMinutes % 60).padStart(2, '0');
-    hudClockEl.textContent = `${hh}:${mm}`;
-    hudClockEl.classList.toggle('is-urgent', PHASE2_DURATION_SEC - phase2Elapsed <= 30);
-  }
 
   function startKitchenTimer() {
     if (isKitchenRunning) return;
     isKitchenRunning = true;
-    startOverlay.classList.remove('is-open');
-    startOverlay.setAttribute('aria-hidden', 'true');
+    el.startOverlay.classList.remove('is-open');
+    el.startOverlay.setAttribute('aria-hidden', 'true');
 
     renderOrderBanner();
-    updatePhase2Clock();
+    updateClockUI(14, phase2Elapsed, PHASE2_DURATION_SEC);
 
     phase2Timer = setInterval(() => {
       phase2Elapsed += 1;
-      updatePhase2Clock();
+      updateClockUI(14, phase2Elapsed, PHASE2_DURATION_SEC);
       if (phase2Elapsed >= PHASE2_DURATION_SEC) {
         finishKitchenPhase();
       }
@@ -889,15 +886,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderOrderBanner() {
     const order = pendingOrders[currentOrderIdx];
     if (!order) {
-      orderTitleEl.textContent = '所有餐點皆已完成！';
-      orderItemsEl.innerHTML = '';
+      el.orderTitle.textContent = '所有餐點皆已完成！';
+      el.orderItems.innerHTML = '';
       return;
     }
 
     const leftCount = pendingOrders.length - currentOrderIdx;
-    orderTitleEl.textContent = `${order.guestLabel} 點餐單（剩餘 ${leftCount} 筆）`;
+    el.orderTitle.textContent = `${order.guestLabel} 點餐單（剩餘 ${leftCount} 筆）`;
 
-    orderItemsEl.innerHTML = '';
+    el.orderItems.innerHTML = '';
     Object.entries(order.items).forEach(([itemId, totalQty]) => {
       const remQty = order.remaining[itemId] || 0;
       const meta = ITEM_META[itemId];
@@ -906,7 +903,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const span = document.createElement('span');
       span.className = `order-item-chip${remQty <= 0 ? ' is-done' : ''}`;
       span.textContent = remQty <= 0 ? `${meta.name} ×${totalQty} ✓` : `${meta.name} ×${remQty}`;
-      orderItemsEl.appendChild(span);
+      el.orderItems.appendChild(span);
     });
   }
 
@@ -962,18 +959,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderTray() {
-    trayZone.innerHTML = '';
+    el.trayZone.innerHTML = '';
     const popcorns = trayItems.filter((item) => item.category === 'popcorn');
     const drinks = trayItems.filter((item) => item.category === 'drink');
     const { popcornSlots, drinkSlots } = getSlotPositions(popcorns.length, drinks.length);
 
     popcorns.forEach((item, idx) => {
       const pos = popcornSlots[idx];
-      if (pos) trayZone.appendChild(createTrayItemEl(item, pos));
+      if (pos) el.trayZone.appendChild(createTrayItemEl(item, pos));
     });
     drinks.forEach((item, idx) => {
       const pos = drinkSlots[idx];
-      if (pos) trayZone.appendChild(createTrayItemEl(item, pos));
+      if (pos) el.trayZone.appendChild(createTrayItemEl(item, pos));
     });
   }
 
@@ -997,7 +994,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (action === 'popcorn') {
       if (trayItems.length >= MAX_TRAY_ITEMS) { showToast('出餐盤已滿（最多 4 份）！'); return; }
-      playSfxSegment('sfx-pouringpopcorn.mp3', 0, 2000);
+      playSfxSegment('sfx-pouringpopcorn.mp3', 0, 2); // 前 2 秒
       trayItems.push({ uid: uidCounter++, category: 'popcorn', id: 'popcorn_plain' });
       renderTray();
       return;
@@ -1021,17 +1018,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (action.startsWith('drink-')) {
-      const drinkMap = {
-        'drink-black':   'drink_black',
-        'drink-green':   'drink_green',
-        'drink-coffee':  'drink_coffee',
-        'drink-milktea': 'drink_milktea'
-      };
+    if (DRINK_ACTION_MAP[action]) {
       const emptyCup = trayItems.find((t) => t.id === 'cup_empty');
       if (!emptyCup) { showToast('請先點擊右側紙杯取得空飲料杯！'); return; }
-      playSfxSegment('sfx-fillingwater.mp3', 1, 2000);
-      emptyCup.id = drinkMap[action];
+      playSfxSegment('sfx-fillingwater.mp3', 1, 3); // 1 秒播到 3 秒
+      emptyCup.id = DRINK_ACTION_MAP[action];
       renderTray();
     }
   }
@@ -1047,7 +1038,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const trayCounts = {};
     trayItems.forEach((t) => { trayCounts[t.id] = (trayCounts[t.id] || 0) + 1; });
 
-    const isValidBatch = Object.entries(trayCounts).every(([itemId, qty]) => (order.remaining[itemId] || 0) >= qty);
+    const isValidBatch = Object.entries(trayCounts).every(
+      ([itemId, qty]) => (order.remaining[itemId] || 0) >= qty
+    );
     if (!isValidBatch) { showToast('好像不太正確，請再確認看看。'); return; }
 
     Object.entries(trayCounts).forEach(([itemId, qty]) => {
@@ -1079,14 +1072,13 @@ document.addEventListener('DOMContentLoaded', () => {
     clearInterval(phase2Timer);
 
     const unfinished = pendingOrders.slice(currentOrderIdx);
-    let penaltyTotal = 0;
-    unfinished.forEach((order) => {
-      let orderPrice = 0;
-      Object.entries(order.items).forEach(([itemId, qty]) => {
-        if (ITEM_META[itemId]) orderPrice += ITEM_META[itemId].price * qty;
-      });
-      penaltyTotal += Math.round(orderPrice * 1.2);
-    });
+    const penaltyTotal = unfinished.reduce((total, order) => {
+      const orderPrice = Object.entries(order.items).reduce(
+        (sum, [itemId, qty]) => sum + (ITEM_META[itemId] ? ITEM_META[itemId].price * qty : 0),
+        0
+      );
+      return total + Math.round(orderPrice * 1.2);
+    }, 0);
 
     finishFullDay(unfinished.length, penaltyTotal);
   }
@@ -1095,6 +1087,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // 每日打烊結算與寫入存檔
   // ================================
   function finishFullDay(unfinishedCount, penaltyTotal) {
+    if (isDayFinished) return;
+    isDayFinished = true;
+
+    clearInterval(phase1Timer);
+    clearInterval(phase2Timer);
+
     const netTotal = dayStats.ticketRevenue + dayStats.foodRevenue - penaltyTotal;
 
     const state = TheaterStore.getState();
@@ -1124,21 +1122,20 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="summary-row"><span>今日淨收入</span><span>${netTotal >= 0 ? '+' : ''}${netTotal} G</span></div>
     `;
 
-    summaryDetailsEl.innerHTML = html;
-    summaryOverlay.classList.add('is-open');
-    summaryOverlay.setAttribute('aria-hidden', 'false');
+    el.summaryDetails.innerHTML = html;
+    el.summaryOverlay.classList.add('is-open');
+    el.summaryOverlay.setAttribute('aria-hidden', 'false');
   }
 
   // ================================
   // 事件綁定與啟動
   // ================================
-  stepDialogue.addEventListener('click', handleStepAdvance);
-  btnStepConfirm.addEventListener('click', handleStepAdvance);
+  el.stepDialogue.addEventListener('click', handleStepAdvance);
+  el.btnStepConfirm.addEventListener('click', handleStepAdvance);
 
   document.querySelectorAll('.ticket-card-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const t = btn.dataset.ticket;
-      selTickets[t] += 1;
+      selTickets[btn.dataset.ticket] += 1;
       updateTicketCountUI();
     });
   });
@@ -1157,12 +1154,14 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => handleCounterAction(btn.dataset.action));
   });
 
-  btnStartKitchen.addEventListener('click', startKitchenTimer);
-  btnServe.addEventListener('click', handleServe);
+  el.btnStartKitchen.addEventListener('click', startKitchenTimer);
+  el.btnServe.addEventListener('click', handleServe);
 
   function goBackToLobby() {
     clearInterval(phase1Timer);
     clearInterval(phase2Timer);
+    clearTimeout(guestDelayTimer);
+    clearTimeout(transitionTimer);
     if (window.UniTransition && typeof UniTransition.navigateTo === 'function') {
       UniTransition.navigateTo('./theater.html', { keepBgm: false });
     } else {
@@ -1170,8 +1169,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  btnBack.addEventListener('click', goBackToLobby);
-  btnFinishDay.addEventListener('click', goBackToLobby);
+  el.btnBack.addEventListener('click', goBackToLobby);
+  el.btnFinishDay.addEventListener('click', goBackToLobby);
 
   startPhase1Timer();
   generateNextGuest();
