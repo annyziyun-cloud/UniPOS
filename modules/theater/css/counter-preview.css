@@ -1,0 +1,283 @@
+/* modules/theater/css/counter-preview.css */
+:root {
+  --wood-dark: #231812;
+  --ink: #3c291d;
+  --pill-bg: #fcf6ea;
+  --danger: #c93b2b;
+}
+
+body {
+  margin: 0;
+  background-color: var(--wood-dark);
+  overflow: hidden;
+  color: var(--ink);
+  font-family: 'LXGW WenKai TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+/* ================================
+   頂部臨時測試工具列
+================================ */
+.preview-toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: rgba(20, 13, 9, 0.88);
+  border-bottom: 1px solid rgba(216, 195, 158, 0.35);
+  color: #f6ecd9;
+  font-size: 0.9rem;
+}
+
+.toolbar-label {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f7dca8;
+}
+
+.toolbar-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolbar-btns button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #d8c39e;
+  background: #fcf6ea;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.toolbar-btns button:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.toolbar-btns .btn-danger {
+  background: #fbeae7;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ================================
+   16:9 舞台與背景
+================================ */
+.counter-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--wood-dark);
+}
+
+.counter-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  user-select: none;
+}
+
+.counter-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* ================================
+   上方捲軸：點餐單區域
+================================ */
+.order-banner {
+  position: absolute;
+  top: 7.2%;
+  left: 23.8%;
+  width: 52.4%;
+  height: 20.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.order-banner-inner {
+  text-align: center;
+  color: var(--ink);
+}
+
+.order-title {
+  font-size: clamp(0.95rem, 1.35vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.order-items {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: clamp(1rem, 1.5vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* ================================
+   防呆提示浮條
+================================ */
+.counter-toast {
+  position: absolute;
+  top: 31%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 50;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(35, 24, 18, 0.92);
+  border: 1.5px solid #f7dca8;
+  color: #fcf5e8;
+  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.counter-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ================================
+   檯面互動物件共用樣式
+================================ */
+.counter-obj {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+}
+
+.counter-obj img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.counter-obj:hover {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 10px rgba(255, 240, 200, 0.9));
+}
+
+.counter-obj:active {
+  transform: scale(0.97);
+}
+
+/* ================================
+   檯面互動物件座標（可依實際圖檔微調）
+================================ */
+/* 左側：爆米花機（含紙桶與鏟子）、焦糖罐、巧克力罐 */
+.obj-popcorn  { left: 0.4%;  bottom: 14.5%; width: 28.2%; z-index: 12; }
+.obj-cr       { left: 28.6%; bottom: 21.2%; width: 5.4%;  z-index: 14; }
+.obj-choc     { left: 32.3%; bottom: 26.2%; width: 4.9%;  z-index: 13; }
+
+/* 右側：紙杯與四台飲料機 */
+.obj-cup      { left: 62.6%; bottom: 26.4%; width: 4.3%;  z-index: 13; }
+.obj-blacktea { left: 67.8%; bottom: 22.8%; width: 8.2%;  z-index: 12; }
+.obj-greentea { left: 73.4%; bottom: 18.6%; width: 9.0%;  z-index: 13; }
+.obj-coffee   { left: 80.4%; bottom: 15.0%; width: 9.8%;  z-index: 14; }
+.obj-milktea  { left: 87.6%; bottom: 11.2%; width: 11.0%; z-index: 15; }
+
+/* ================================
+   中央：4 格出餐盤顯示區
+================================ */
+.tray-zone {
+  position: absolute;
+  left: 33%;
+  bottom: 11.5%;
+  width: 34%;
+  height: 30%;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.tray-item {
+  position: absolute;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.tray-item:hover {
+  transform: translateX(-50%) scale(1.05);
+}
+
+.tray-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 爆米花與飲料的基準寬度（相對於托盤區） */
+.tray-item.type-popcorn {
+  width: 31%;
+}
+
+.tray-item.type-drink {
+  width: 16.5%;
+}
+
+/* ================================
+   出餐按鈕（置於托盤下方）
+================================ */
+.tray-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2%;
+  transform: translateX(-50%);
+  z-index: 25;
+}
+
+.btn-serve {
+  padding: 7px 36px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  border: 2.5px solid #8a6a4d;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding-left: calc(36px + 0.2em);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 9, 5, 0.45);
+  transition: transform 0.15s ease, background-color 0.18s ease;
+}
+
+.btn-serve:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
