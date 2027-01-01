@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uni-Open! - 出餐檯排版預覽（不影響存檔）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/counter-preview.css" />
+</head>
+<body>
+  <!-- 頂部臨時排版測試列（正式搬進 pos.html 時會移除） -->
+  <header class="preview-toolbar">
+    <span class="toolbar-label">排版預覽模式（不影響存檔）</span>
+    <div class="toolbar-btns">
+      <button type="button" data-preset="4p">4 爆米花 (ex19)</button>
+      <button type="button" data-preset="4d">4 飲料 (ex20)</button>
+      <button type="button" data-preset="1p3d">1 爆 3 飲 (ex22)</button>
+      <button type="button" data-preset="2p2d">2 爆 2 飲 (ex21)</button>
+      <button type="button" data-preset="3p1d">3 爆 1 飲 (ex18)</button>
+      <button type="button" id="btn-clear-tray" class="btn-danger">清空托盤</button>
+    </div>
+  </header>
+
+  <!-- 16:9 出餐檯舞台 -->
+  <main class="counter-screen">
+    <div class="counter-stage">
+      <!-- 背景圖 -->
+      <img src="../../assets/theater/counter/bg-counter.png" alt="復古出餐檯背景" class="counter-bg" />
+
+      <!-- 上方捲軸：點餐單顯示區（範例文字供對位用） -->
+      <section class="order-banner" aria-label="目前點餐單">
+        <div class="order-banner-inner">
+          <div class="order-title">第 1 組點餐單（剩餘 2 筆）</div>
+          <div class="order-items">
+            <span>焦糖爆米花 ×2</span>
+            <span>紅茶 ×1</span>
+            <span>奶茶 ×1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 提示訊息浮條（例如：請先點擊紙杯取得空杯） -->
+      <div id="counter-toast" class="counter-toast" aria-live="polite"></div>
+
+      <!-- ================================
+           左側：爆米花機與糖漿罐（互動物件）
+      ================================ -->
+      <button type="button" class="counter-obj obj-popcorn" data-action="popcorn" aria-label="爆米花機">
+        <img src="../../assets/theater/counter/icon-popcorn.png" alt="爆米花機" />
+      </button>
+
+      <button type="button" class="counter-obj obj-cr" data-action="syrup-caramel" aria-label="焦糖罐">
+        <img src="../../assets/theater/counter/icon-cr.png" alt="焦糖罐" />
+      </button>
+
+      <button type="button" class="counter-obj obj-choc" data-action="syrup-choco" aria-label="巧克力罐">
+        <img src="../../assets/theater/counter/icon-choc.png" alt="巧克力罐" />
+      </button>
+
+      <!-- ================================
+           中央：4 格出餐盤顯示區
+      ================================ -->
+      <div id="tray-zone" class="tray-zone" aria-label="出餐盤"></div>
+
+      <!-- ================================
+           右側：紙杯與四台飲料機（互動物件）
+      ================================ -->
+      <button type="button" class="counter-obj obj-cup" data-action="cup" aria-label="空紙杯">
+        <img src="../../assets/theater/counter/icon-cup.png" alt="空紙杯" />
+      </button>
+
+      <button type="button" class="counter-obj obj-blacktea" data-action="drink-black" aria-label="紅茶機">
+        <img src="../../assets/theater/counter/icon-blacktea.png" alt="紅茶機" />
+      </button>
+
+      <button type="button" class="counter-obj obj-greentea" data-action="drink-green" aria-label="綠茶機">
+        <img src="../../assets/theater/counter/icon-greentea.png" alt="綠茶機" />
+      </button>
+
+      <button type="button" class="counter-obj obj-coffee" data-action="drink-coffee" aria-label="咖啡機">
+        <img src="../../assets/theater/counter/icon-coffee.png" alt="咖啡機" />
+      </button>
+
+      <button type="button" class="counter-obj obj-milktea" data-action="drink-milktea" aria-label="奶茶機">
+        <img src="../../assets/theater/counter/icon-milktea.png" alt="奶茶機" />
+      </button>
+
+      <!-- 底部操作鈕（出餐／清空） -->
+      <div class="tray-controls">
+        <button type="button" id="btn-serve" class="btn-serve">出餐</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="./js/counter-preview.js"></script>
+</body>
+</html>
