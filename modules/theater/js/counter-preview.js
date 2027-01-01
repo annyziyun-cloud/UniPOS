@@ -20,8 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
     drink_milktea:   `${ASSET_BASE}sfx-milktea.png`
   };
 
-  // 托盤上的餐點清單（最多 4 份）
-  // 結構：{ uid, category: 'popcorn' | 'drink', id: 'popcorn_plain' | ... }
   let trayItems = [];
   let uidCounter = 1;
   let toastTimer = null;
@@ -129,7 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function createTrayItemEl(item, pos) {
     const wrap = document.createElement('div');
-    wrap.className = `tray-item type-${item.category}`;
+    // 加上獨立 class：item-popcorn_plain、item-cup_empty 等，方便單獨微調大小與位移
+    wrap.className = `tray-item type-${item.category} item-${item.id}`;
     wrap.style.left = `${pos.left}%`;
     wrap.style.bottom = `${pos.bottom}%`;
     wrap.style.zIndex = pos.z;
@@ -137,7 +136,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     wrap.innerHTML = `<img src="${ITEM_IMAGES[item.id]}" alt="${item.id}" />`;
 
-    // 點擊托盤上的單一品項可直接撤除（方便測試與防呆）
     wrap.addEventListener('click', () => {
       trayItems = trayItems.filter((t) => t.uid !== item.uid);
       renderTray();
@@ -162,7 +160,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (action === 'syrup-caramel' || action === 'syrup-choco') {
       const targetId = action === 'syrup-caramel' ? 'popcorn_caramel' : 'popcorn_choco';
-      // 優先替換最後一桶「原味爆米花」，若無原味則替換最後一桶爆米花
       const popcorns = trayItems.filter((t) => t.category === 'popcorn');
       if (popcorns.length === 0) {
         showToast('請先點擊爆米花機取得原味爆米花！');
@@ -192,7 +189,6 @@ document.addEventListener('DOMContentLoaded', () => {
         'drink-coffee':  'drink_coffee',
         'drink-milktea': 'drink_milktea'
       };
-      // 必須先點擊紙杯取得空杯才能裝飲料
       const emptyCup = trayItems.find((t) => t.id === 'cup_empty');
       if (!emptyCup) {
         showToast('請先點擊右側紙杯取得空飲料杯！');
@@ -239,7 +235,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ]
   };
 
-  // 綁定事件
   document.querySelectorAll('.counter-obj').forEach((btn) => {
     btn.addEventListener('click', () => handleCounterAction(btn.dataset.action));
   });
