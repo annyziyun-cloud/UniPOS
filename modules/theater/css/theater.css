@@ -1,0 +1,192 @@
+/* modules/theater/css/theater.css */
+:root {
+  --wood-dark: #231812;
+  --ink: #3c291d;
+  --pill-bg: rgba(252, 244, 232, 0.94);
+  --pill-border: #c9ae8c;
+  --gem-ink: #475896;
+}
+
+body {
+  margin: 0;
+  background-color: var(--wood-dark);
+  overflow: hidden;
+  color: var(--ink);
+}
+
+/* ================================
+   頂部資訊列
+================================ */
+.theater-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 22px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.hud-left   { justify-self: start;  pointer-events: auto; }
+.hud-center { justify-self: center; pointer-events: auto; }
+.hud-right {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  background: var(--pill-bg);
+  border: 1.5px solid var(--pill-border);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 800;
+  font-size: clamp(0.95rem, 1.15vw, 1.1rem);
+  box-shadow: 0 4px 12px rgba(20, 12, 8, 0.35);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-back-btn {
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.hud-back-btn:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.hud-title {
+  margin: 0;
+  padding: 8px 28px;
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  letter-spacing: 0.12em;
+}
+
+.hud-currency.is-gem {
+  color: var(--gem-ink);
+  border-color: #aeb8dc;
+}
+
+/* ================================
+   16:9 舞台與背景
+================================ */
+.theater-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--wood-dark);
+}
+
+.theater-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  user-select: none;
+}
+
+.theater-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* ================================
+   4 個互動物件共用樣式
+================================ */
+.hotspot {
+  position: absolute;
+  display: block;
+  text-decoration: none;
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+.hotspot:hover {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 12px rgba(255, 240, 200, 0.85));
+  z-index: 15;
+}
+
+.hotspot:active {
+  transform: scale(0.98);
+}
+
+.hotspot-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+/* 滑鼠移入時顯示名稱標籤 */
+.hotspot-label {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%) translateY(6px);
+  background: rgba(35, 24, 18, 0.92);
+  color: #fff6e6;
+  border: 1.5px solid var(--pill-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: clamp(0.78rem, 1vw, 0.95rem);
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.hotspot:hover .hotspot-label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ================================
+   各物件定位（依 ex13.png 比例）
+   若單張圖檔透明留白不同，微調 left / top / width 即可
+================================ */
+/* 1. 進貨爆米花機（左側吧台） */
+.hotspot-food {
+  left: 15.5%;
+  top: 45%;
+  width: 12.2%;
+}
+
+/* 2. 租借與安排劇目（左牆最右海報框） */
+.hotspot-drama {
+  left: 35%;
+  top: 33%;
+  width: 6.2%;
+}
+
+/* 3. 開業門牌（右側玻璃門） */
+.hotspot-board {
+  left: 67.5%;
+  top: 40.5%;
+  width: 6%;
+}
+
+/* 4. 成就書（右下木頭櫃檯） */
+.hotspot-book {
+  left: 63.5%;
+  top: 70.5%;
+  width: 14%;
+}
