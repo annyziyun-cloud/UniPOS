@@ -13,7 +13,7 @@
 <body>
   <div id="page-transition" class="page-transition-overlay"></div>
 
-  <!-- 頂部資訊列（左上返回、右上時間 09:00~17:00） -->
+  <!-- 頂部資訊列（左上返回、右上組數與時間） -->
   <header class="pos-hud">
     <div class="hud-left">
       <button type="button" id="btn-back" class="hud-pill hud-back-btn">返回大廳</button>
@@ -34,8 +34,7 @@
            第一階段：櫃檯售票與點餐（09:00 - 14:00）
       ================================ -->
       <section id="phase-ticketing" class="phase-section is-active">
-        <!-- 劇院大廳櫃檯背景 -->
-        <img src="../../assets/theater/bg-theater.png" alt="劇院售票櫃檯" class="stage-bg" />
+        <img src="../../assets/theater/bg-lobby.jpg" alt="劇院售票櫃檯" class="stage-bg" />
 
         <!-- 左側：客人立繪 + 魔導購票台 -->
         <img id="guest-sprite" src="" alt="客人" class="guest-sprite" />
@@ -44,21 +43,26 @@
           <div id="desk-screen-text" class="desk-screen-text">...</div>
         </div>
 
-        <!-- 右側主面板容器（依步驟切換 ex23 ~ ex31） -->
+        <!-- 等客中提示 -->
+        <div id="waiting-badge" class="waiting-badge" hidden>
+          正在等待下一組客人光臨…
+        </div>
+
+        <!-- 右側主面板容器（ex23 ~ ex31） -->
         <div id="ticket-panel-container" class="ticket-panel-container">
-          <!-- 步驟 A：客人對話框（ex23 / ex26 / ex28 / ex29） -->
+          <!-- 步驟 A：客人對話框 -->
           <div id="step-dialogue" class="panel-box dialogue-box" hidden>
             <p id="dialogue-text" class="dialogue-text"></p>
             <span class="dialogue-next-hint">點擊繼續 &gt;&gt;&gt;</span>
           </div>
 
-          <!-- 步驟 B：選擇劇目場次（ex24） -->
+          <!-- 步驟 B：選擇劇目場次 -->
           <div id="step-drama" class="panel-box speech-card" hidden>
             <h3 class="card-heading">選擇劇目場次：</h3>
             <div id="drama-choices" class="drama-choices"></div>
           </div>
 
-          <!-- 步驟 C：選擇票卷種類（ex25） -->
+          <!-- 步驟 C：選擇票卷種類 -->
           <div id="step-tickets" class="panel-box speech-card" hidden>
             <h3 class="card-heading">選擇票卷種類：</h3>
             <p id="ticket-drama-sub" class="card-subheading">（劇目：）</p>
@@ -93,7 +97,7 @@
             </div>
           </div>
 
-          <!-- 步驟 D：6×4 劃位表（ex27） -->
+          <!-- 步驟 D：6×4 劃位表 -->
           <div id="step-seats" class="panel-box speech-card seats-card" hidden>
             <div class="seats-header">
               <span id="seats-drama-name" class="seats-drama-name">麵包店幽靈</span>
@@ -107,20 +111,20 @@
             <div id="seats-grid" class="seats-grid"></div>
           </div>
 
-          <!-- 步驟 E：加購餐點（ex30） -->
+          <!-- 步驟 E：加購餐點 -->
           <div id="step-food" class="panel-box speech-card" hidden>
             <h3 class="card-heading">加購餐點：</h3>
             <div id="food-addon-grid" class="food-addon-grid"></div>
           </div>
 
-          <!-- 步驟 F：消費明細（ex31） -->
+          <!-- 步驟 F：消費明細 -->
           <div id="step-receipt" class="panel-box speech-card receipt-card" hidden>
             <div class="receipt-left">
               <h3 class="receipt-title">消費明細</h3>
               <div id="receipt-lines" class="receipt-lines"></div>
               <div class="receipt-total-row">
                 <span>總計</span>
-                <span id="receipt-total">0 G</span>
+                <span id="receipt-total" class="receipt-total-num">0 G</span>
               </div>
             </div>
             <div class="receipt-right">
@@ -137,54 +141,44 @@
         </button>
 
         <!-- ================================
-             結帳找零覆蓋層（魔藥店同款配置）
+             收銀錢箱找零視角（與魔藥店完全一致）
         ================================ -->
-        <div id="checkout-overlay" class="checkout-overlay" aria-hidden="true">
-          <div class="checkout-stage">
-            <div class="checkout-info-bar">
-              <div>應收金額：<b id="co-due">0 G</b></div>
-              <div>客人支付：<b id="co-paid">0 G</b></div>
-              <div>應找零錢：<b id="co-change-need">0 G</b></div>
-              <div>碟上金額：<b id="co-plate-val">0 G</b></div>
-            </div>
+        <section id="register-view" class="register-view" hidden>
+          <div class="register-backdrop"></div>
 
-            <div class="checkout-desk-area">
-              <!-- 錢箱 -->
-              <div class="register-wrap">
-                <img src="../../assets/store/money/icon-register.png" alt="錢箱" class="register-bg" />
-                <div class="money-drawer-btns">
-                  <button type="button" class="money-btn" data-denom="1">
-                    <img src="../../assets/store/money/icon-1g.png" alt="1G" /><span>1G</span>
-                  </button>
-                  <button type="button" class="money-btn" data-denom="5">
-                    <img src="../../assets/store/money/icon-5g.png" alt="5G" /><span>5G</span>
-                  </button>
-                  <button type="button" class="money-btn" data-denom="10">
-                    <img src="../../assets/store/money/icon-10g.png" alt="10G" /><span>10G</span>
-                  </button>
-                  <button type="button" class="money-btn" data-denom="50">
-                    <img src="../../assets/store/money/icon-50g.png" alt="50G" /><span>50G</span>
-                  </button>
-                  <button type="button" class="money-btn" data-denom="100">
-                    <img src="../../assets/store/money/icon-100g.png" alt="100G" /><span>100G</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- 小碟子（找零區） -->
-              <div class="plate-wrap">
-                <img src="../../assets/store/money/icon-plate.png" alt="小碟子" class="plate-bg" />
-                <div id="plate-money-list" class="plate-money-list"></div>
-                <p class="plate-hint">點擊錢箱加入零錢，點擊碟上零錢可收回</p>
-              </div>
-            </div>
-
-            <div class="checkout-actions">
-              <button type="button" id="btn-clear-plate" class="btn-secondary-pill">清空碟子</button>
-              <button type="button" id="btn-confirm-checkout" class="btn-primary-pill">完成找零</button>
-            </div>
+          <!-- 左側：木頭收銀機錢箱 + 5 個面額點擊區 -->
+          <div class="register-box">
+            <img src="../../assets/store/money/icon-register.png" alt="收銀錢箱" class="register-img" />
+            <button type="button" class="cash-slot slot-1g" data-value="1" data-type="coin" aria-label="拿取 1G 銅幣"></button>
+            <button type="button" class="cash-slot slot-5g" data-value="5" data-type="coin" aria-label="拿取 5G 銀幣"></button>
+            <button type="button" class="cash-slot slot-10g" data-value="10" data-type="coin" aria-label="拿取 10G 金幣"></button>
+            <button type="button" class="cash-slot slot-50g" data-value="50" data-type="bill" aria-label="拿取 50G 紙鈔"></button>
+            <button type="button" class="cash-slot slot-100g" data-value="100" data-type="bill" aria-label="拿取 100G 紙鈔"></button>
           </div>
-        </div>
+
+          <!-- 右上：完成結帳按鈕 + 小牛皮紙條 + 清空重拿 -->
+          <div class="register-controls">
+            <button type="button" id="btn-finish-checkout" class="btn-finish-checkout">完成結帳</button>
+
+            <div class="change-note">
+              <div class="change-note-row">客人實付：<strong id="note-paid">0 G</strong></div>
+              <div class="change-note-row">應找零：<strong id="note-due">0 G</strong></div>
+            </div>
+
+            <div class="register-sub-actions">
+              <button type="button" id="btn-clear-plate" class="btn-clear-plate">清空重拿</button>
+            </div>
+
+            <p id="change-error" class="change-error" aria-live="polite"></p>
+          </div>
+
+          <!-- 右下：金色找零小碟子（紙鈔下層、硬幣上層） -->
+          <div class="plate-zone">
+            <img src="../../assets/store/money/icon-plate.png" alt="找零小碟子" class="plate-img" />
+            <div id="plate-bills" class="plate-layer plate-bills"></div>
+            <div id="plate-coins" class="plate-layer plate-coins"></div>
+          </div>
+        </section>
       </section>
 
       <!-- ================================
@@ -242,7 +236,6 @@
           <button type="button" id="btn-serve" class="btn-serve">出餐</button>
         </div>
 
-        <!-- 開始備餐遮罩 -->
         <div id="kitchen-start-overlay" class="modal-overlay" aria-hidden="true">
           <div class="start-box">
             <h2 class="start-title">劇目即將開演！</h2>
