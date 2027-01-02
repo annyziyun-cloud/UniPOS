@@ -406,10 +406,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (backCount >= ticketTotal) prefCandidates.push('back');
     const seatPref = pickRandom(prefCandidates);
 
+    // 餐點加購：提高機率（至少 75%），份數依購票人數放大（支援分批出餐，最多 8 份）
     const wantFood = {};
-    const foodChance = (drama.baseFoodRate || 40) / 100;
+    const foodChance = Math.max(0.75, (drama.baseFoodRate || 75) / 100);
     if (Math.random() < foodChance) {
-      const desiredCount = randInt(1, Math.min(4, ticketTotal));
+      const minFood = ticketTotal >= 2 ? 2 : 1;
+      const maxFood = Math.min(8, Math.max(2, ticketTotal));
+      const desiredCount = randInt(minFood, maxFood);
+
       for (let i = 0; i < desiredCount; i++) {
         const makeable = TheaterStore.MENU_ITEMS.filter((m) => canMakeWithWorkingInv(m.id));
         if (makeable.length === 0) break;
