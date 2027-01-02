@@ -304,3 +304,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// 共用：計算客人合理支付金額（避開 150/250，導入 500/1000 讓 100G 找零派上用場）
+window.UniPosUtils = {
+  calculateCustomerPayment(total) {
+    const candidates = [];
+    const next100 = Math.ceil(total / 100) * 100;
+
+    if (total <= 50) {
+      candidates.push(50, 100, 500);
+    } else if (total < 500) {
+      candidates.push(next100, 500);
+      if (total >= 200) candidates.push(1000);
+    } else if (total < 1000) {
+      candidates.push(next100, 1000);
+    } else {
+      const next500 = Math.ceil(total / 500) * 500;
+      const next1000 = Math.ceil(total / 1000) * 1000;
+      candidates.push(next100, next500, next1000);
+    }
+
+    const unique = [...new Set(candidates.filter((val) => val >= total))];
+    return unique[Math.floor(Math.random() * unique.length)];
+  }
+};
