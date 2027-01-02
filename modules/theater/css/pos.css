@@ -177,7 +177,7 @@ body {
 /* 8 位角色獨立尺寸與位置微調 */
 .guest-clara    { left: -22%;  bottom: 24.3%; height: 57%; }
 .guest-damon    { left: 3.5%;  bottom: 24%;   height: 58%; }
-.guest-elio     { left: -5%;   bottom: 24.3%; height: 57%; clip-path: inset(0 0 0 40.5%); }
+.guest-elio     { left: -5%;   bottom: 24.3%; height: 57%; clip-path: inset(0 0 0 37.8%); }
 .guest-elysia   { left: -23%;  bottom: 24.3%; height: 57%; }
 .guest-harvey   { left: 3%;    bottom: 24.3%; height: 57%; }
 .guest-lyra     { left: 17%;   bottom: 24.3%; height: 57%; }
