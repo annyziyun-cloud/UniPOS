@@ -264,6 +264,68 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (_) {}
   }
 
+  // ================================
+  // 倒數 10 秒鈴聲（2 秒 × 5 次）與時間到音效
+  // ================================
+  const bellAudio = new Audio(`${AUDIO_BASE}sfx-bell1.mp3`);
+  const timeUpAudio = new Audio(`${AUDIO_BASE}sfx-timeup.mp3`);
+  bellAudio.preload = 'auto';
+  timeUpAudio.preload = 'auto';
+  bellAudio.volume = 0.85;
+  timeUpAudio.volume = 0.9;
+
+  let timeUpFallbackTimer = null;
+
+  function stopCountdownSfx() {
+    clearTimeout(timeUpFallbackTimer);
+    timeUpFallbackTimer = null;
+    [bellAudio, timeUpAudio].forEach((audio) => {
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.onended = null;
+      } catch (_) {}
+    });
+  }
+
+  // 剩餘 10, 8, 6, 4, 2 秒時各播一次 2 秒鈴聲（共 5 次）
+  function handleCountdownBell(remainingSec) {
+    if (remainingSec <= 10 && remainingSec > 0 && remainingSec % 2 === 0) {
+      try {
+        bellAudio.pause();
+        bellAudio.currentTime = 0;
+        bellAudio.play().catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  // 播放一次 sfx-timeup.mp3，結束後執行回呼（附 2.5 秒防呆逾時）
+  function playTimeUpThen(callback) {
+    stopCountdownSfx();
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timeUpFallbackTimer);
+      timeUpFallbackTimer = null;
+      timeUpAudio.onended = null;
+      callback();
+    };
+
+    timeUpFallbackTimer = setTimeout(finish, 2500);
+    timeUpAudio.onended = finish;
+
+    try {
+      timeUpAudio.currentTime = 0;
+      const playPromise = timeUpAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(finish);
+      }
+    } catch (_) {
+      finish();
+    }
+  }
+
   // 平滑切換立繪（等圖片解碼完成後才淡入，徹底消除閃爍）
   function showGuestSpriteSmoothly(customer) {
     const sprite = el.guestSprite;
@@ -356,10 +418,16 @@ document.addEventListener('DOMContentLoaded', () => {
     phase1Timer = setInterval(() => {
       phase1Elapsed += 1;
       updateClockUI(10, phase1Elapsed, PHASE1_DURATION_SEC);
-      if (phase1Elapsed >= PHASE1_DURATION_SEC) {
+
+      const remaining = PHASE1_DURATION_SEC - phase1Elapsed;
+      handleCountdownBell(remaining);
+
+      if (remaining <= 0) {
         clearInterval(phase1Timer);
         phase1TimeUp = true;
-        if (!currentGuest) triggerTransitionToKitchen();
+        playTimeUpThen(() => {
+          if (!currentGuest) triggerTransitionToKitchen();
+        });
       }
     }, 1000);
   }
@@ -938,6 +1006,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isTransitioning || isDayFinished) return;
     isTransitioning = true;
 
+    stopCountdownSfx();
     clearInterval(phase1Timer);
     clearTimeout(guestDelayTimer);
     el.waitingBadge.hidden = true;
@@ -984,8 +1053,14 @@ document.addEventListener('DOMContentLoaded', () => {
     phase2Timer = setInterval(() => {
       phase2Elapsed += 1;
       updateClockUI(14, phase2Elapsed, PHASE2_DURATION_SEC);
-      if (phase2Elapsed >= PHASE2_DURATION_SEC) {
-        finishKitchenPhase();
+
+      const remaining = PHASE2_DURATION_SEC - phase2Elapsed;
+      handleCountdownBell(remaining);
+
+      if (remaining <= 0) {
+        clearInterval(phase2Timer);
+        isKitchenRunning = false;
+        playTimeUpThen(() => finishKitchenPhase());
       }
     }, 1000);
   }
@@ -1175,6 +1250,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function finishKitchenPhase() {
+    stopCountdownSfx();
     isKitchenRunning = false;
     clearInterval(phase2Timer);
 
@@ -1197,6 +1273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isDayFinished) return;
     isDayFinished = true;
 
+    stopCountdownSfx();
     clearInterval(phase1Timer);
     clearInterval(phase2Timer);
 
@@ -1267,6 +1344,7 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnServe.addEventListener('click', handleServe);
 
   function goBackToLobby() {
+    stopCountdownSfx();
     clearInterval(phase1Timer);
     clearInterval(phase2Timer);
     clearTimeout(guestDelayTimer);
