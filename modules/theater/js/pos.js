@@ -1161,7 +1161,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ================================
-  // 每日打烊結算與寫入存檔
+  // 每日打烊結算與寫入存檔（含帳本統計與 +1 EXP）
   // ================================
   function finishFullDay(unfinishedCount, penaltyTotal) {
     if (isDayFinished) return;
@@ -1172,13 +1172,51 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const netTotal = dayStats.ticketRevenue + dayStats.foodRevenue - penaltyTotal;
 
+    // 檢查今日是否有任意場次滿座（24 席）
+    const soldOutCountToday = Object.values(occupiedByShow).filter((set) => set.size >= 24).length;
+
     const state = TheaterStore.getState();
-    state.money = Math.max(0, state.money + netTotal);
-    TheaterStore.saveState(state);
-    TheaterStore.finishDay({
-      ...dayStats,
-      expGain: Math.max(10, dayStats.guests * 5)
+    state.money = Math.max(0, (state.money || 0) + netTotal);
+    state.exp = (state.exp || 0) + 1; // 每天營業固定 +1 EXP
+
+    if (!state.stats || typeof state.stats !== 'object') state.stats = {};
+    const s = state.stats;
+    const rentedSet = new Set(Array.isArray(s.rentedDramaIds) ? s.rentedDramaIds : []);
+    activeShows.forEach((show) => {
+      if (show && show.drama && show.drama.id) rentedSet.add(show.drama.id);
     });
+
+    s.daysOperated = (s.daysOperated || 0) + 1;
+    s.totalGuests = (s.totalGuests || 0) + dayStats.guests;
+    s.totalTicketsSold = (s.totalTicketsSold || 0) + dayStats.ticketsSold;
+    s.totalPopcornSold = (s.totalPopcornSold || 0) + dayStats.popcornSold;
+    s.totalDrinksSold = (s.totalDrinksSold || 0) + dayStats.drinksSold;
+    s.soldOutShows = (s.soldOutShows || 0) + soldOutCountToday;
+    if (unfinishedCount === 0) {
+      s.perfectKitchenDays = (s.perfectKitchenDays || 0) + 1;
+    }
+    s.rentedDramaIds = [...rentedSet];
+    s.totalRevenue = (s.totalRevenue || 0) + Math.max(0, netTotal);
+    s.maxDailyRevenue = Math.max(s.maxDailyRevenue || 0, netTotal);
+
+    if (!Array.isArray(state.ledger)) state.ledger = [];
+    state.ledger.push({
+      day: s.daysOperated,
+      guests: dayStats.guests,
+      ticketsSold: dayStats.ticketsSold,
+      ticketRevenue: dayStats.ticketRevenue,
+      foodRevenue: dayStats.foodRevenue,
+      penaltyTotal,
+      netTotal
+    });
+
+    TheaterStore.saveState(state);
+    if (typeof TheaterStore.finishDay === 'function') {
+      TheaterStore.finishDay({
+        ...dayStats,
+        expGain: 0 // 已於上方固定 +1 EXP，避免重複加經驗
+      });
+    }
 
     let html = `
       <div class="summary-row"><span>今日接待組數</span><span>${dayStats.guests} 組</span></div>
