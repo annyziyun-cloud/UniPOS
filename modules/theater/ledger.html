@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uni-Open! - 劇院帳本</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <link rel="stylesheet" href="./css/ledger.css" />
+</head>
+<body>
+  <div id="page-transition" class="page-transition-overlay"></div>
+
+  <!-- 頂部資訊列 -->
+  <header class="ledger-hud">
+    <div class="hud-left">
+      <a href="./theater.html" class="hud-pill hud-back-btn">← 返回劇院</a>
+    </div>
+
+    <div class="hud-center">
+      <h1 id="ledger-hud-title" class="hud-pill hud-title">劇院帳本</h1>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-pill hud-currency" aria-label="持有金幣">
+        <span>💰</span>
+        <span id="hud-money">0 G</span>
+      </div>
+      <div class="hud-pill hud-currency is-gem" aria-label="持有寶石">
+        <span>💎</span>
+        <span id="hud-gems">1</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 16:9 帳本舞台 -->
+  <main class="ledger-screen">
+    <div class="ledger-stage">
+      <img src="../../assets/theater/bg-lobby.jpg" alt="" class="ledger-bg" aria-hidden="true" />
+      <div class="ledger-backdrop"></div>
+
+      <!-- 翻開的實體帳本容器 -->
+      <section class="book-shell" aria-label="劇院帳本內容">
+        <img src="../../assets/store/note.png" alt="復古劇院帳本" class="book-base-img" />
+
+        <!-- 左頁內容區 -->
+        <div id="page-left" class="book-page page-left"></div>
+
+        <!-- 右頁內容區 -->
+        <div id="page-right" class="book-page page-right"></div>
+
+        <!-- 3D 翻頁動畫層（使用 notepaper.png） -->
+        <div id="flip-sheet" class="flip-sheet" hidden aria-hidden="true">
+          <img src="../../assets/store/notepaper.png" alt="" class="flip-sheet-img" />
+        </div>
+
+        <!-- 頁碼與翻頁按鈕 -->
+        <button type="button" id="btn-prev-page" class="page-nav-btn nav-prev" aria-label="上一頁">❮</button>
+        <div id="page-indicator" class="page-indicator">1 / 3</div>
+        <button type="button" id="btn-next-page" class="page-nav-btn nav-next" aria-label="下一頁">❯</button>
+      </section>
+    </div>
+  </main>
+
+  <!-- 領獎浮動提示 -->
+  <div id="ledger-toast" class="ledger-toast" aria-live="polite"></div>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/common.js"></script>
+  <script src="./js/theater-data.js"></script>
+  <script src="./js/ledger.js"></script>
+</body>
+</html>
