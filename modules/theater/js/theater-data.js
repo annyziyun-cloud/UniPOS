@@ -21,9 +21,9 @@
       phase1: {
         id: 'counter',
         label: '櫃檯售票與點餐',
-        startTime: '09:00',
+        startTime: '10:00',
         endTime: '14:00',
-        durationSec: 300, // 5 分鐘
+        durationSec: 240, // 4 分鐘
         minGuests: 5,
         maxGuests: 8
       },
@@ -36,8 +36,8 @@
         id: 'kitchen',
         label: '出餐檯',
         startTime: '14:00',
-        endTime: '17:00',
-        durationSec: 180 // 3 分鐘
+        endTime: '16:00',
+        durationSec: 120 // 2 分鐘
       }
     }
   };
@@ -46,15 +46,15 @@
   // 2. 進貨原物料規格（初始庫存皆為 0）
   // ================================
   const SUPPLIES = [
-    { id: 'corn',          name: '玉米粒',       unit: '箱', packCost: 80, packQty: 50, recommendMin: 10, category: 'popcorn' },
-    { id: 'syrup_caramel', name: '糖漿（焦糖）',   unit: '包', packCost: 30, packQty: 30, recommendMin: 5,  category: 'popcorn' },
-    { id: 'syrup_choco',   name: '糖漿（巧克力）', unit: '包', packCost: 35, packQty: 30, recommendMin: 5,  category: 'popcorn' },
-    { id: 'drink_black',   name: '飲料（紅茶）',   unit: '箱', packCost: 50, packQty: 30, recommendMin: 5,  category: 'drink' },
-    { id: 'drink_green',   name: '飲料（綠茶）',   unit: '箱', packCost: 50, packQty: 30, recommendMin: 5,  category: 'drink' },
-    { id: 'drink_coffee',  name: '飲料（咖啡）',   unit: '箱', packCost: 60, packQty: 30, recommendMin: 5,  category: 'drink' },
-    { id: 'drink_milktea', name: '飲料（奶茶）',   unit: '箱', packCost: 70, packQty: 30, recommendMin: 5,  category: 'drink' },
-    { id: 'cup',           name: '紙杯',         unit: '箱', packCost: 50, packQty: 50, recommendMin: 10, category: 'container' },
-    { id: 'bucket',        name: '爆米花紙桶',   unit: '箱', packCost: 50, packQty: 50, recommendMin: 10, category: 'container' }
+    { id: 'corn',          name: '玉米粒',       unit: '箱', packCost: 80, packQty: 30, recommendMin: 10, category: 'popcorn' },
+    { id: 'syrup_caramel', name: '糖漿（焦糖）',   unit: '包', packCost: 30, packQty: 20, recommendMin: 5,  category: 'popcorn' },
+    { id: 'syrup_choco',   name: '糖漿（巧克力）', unit: '包', packCost: 35, packQty: 20, recommendMin: 5,  category: 'popcorn' },
+    { id: 'drink_black',   name: '飲料（紅茶）',   unit: '箱', packCost: 50, packQty: 20, recommendMin: 5,  category: 'drink' },
+    { id: 'drink_green',   name: '飲料（綠茶）',   unit: '箱', packCost: 50, packQty: 20, recommendMin: 5,  category: 'drink' },
+    { id: 'drink_coffee',  name: '飲料（咖啡）',   unit: '箱', packCost: 60, packQty: 20, recommendMin: 5,  category: 'drink' },
+    { id: 'drink_milktea', name: '飲料（奶茶）',   unit: '箱', packCost: 70, packQty: 20, recommendMin: 5,  category: 'drink' },
+    { id: 'cup',           name: '紙杯',         unit: '箱', packCost: 50, packQty: 30, recommendMin: 10, category: 'container' },
+    { id: 'bucket',        name: '爆米花紙桶',   unit: '箱', packCost: 50, packQty: 30, recommendMin: 10, category: 'container' }
   ];
 
   // ================================
