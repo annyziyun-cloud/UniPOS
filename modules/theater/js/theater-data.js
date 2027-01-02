@@ -9,8 +9,9 @@
     defaultName: 'XXX劇院',
     startingMoney: 1000,
     expPerLevel: 100,
+    maxInventory: 200,
     dramaRentCost: 500,
-    dramaDurationDays: 7,
+    dramaDurationDays: 5,
     scheduleSlots: 3, // 每日最多 3 場，1 部劇只能排 1 場
     seats: {
       rows: 6,
@@ -36,8 +37,8 @@
         id: 'kitchen',
         label: '出餐檯',
         startTime: '14:00',
-        endTime: '16:00',
-        durationSec: 120 // 2 分鐘
+        endTime: '15:00',
+        durationSec: 60 // 1 分鐘
       }
     }
   };
@@ -121,7 +122,7 @@
   ];
 
   // ================================
-  // 4. 可租借劇目目錄（9 部：每部 500G / 7 天）
+  // 4. 可租借劇目目錄（9 部：每部 500G / 5 天，正向加成）
   // ================================
   const DRAMA_CATALOG = [
     {
@@ -133,11 +134,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/1.jpg',
       promo: '午夜鐘聲響起前，來一場跨越身分的浪漫共舞！小鎮情侶公認的約會首選。',
-      minGroup: 2,
-      maxGroup: 4,
-      groupRange: '2～4 張',
-      baseFoodRate: 40,
-      bonusText: '飲料加購率額外 +10%',
+      popularityBonus: 0.15,
+      foodRateBonus: 0.15,
+      itemBonuses: { drink: 0.10 },
+      bonusText: '人氣 +15%・餐點 +15%・飲料額外 +10%',
       unlock: { type: 'default', text: '開局解鎖' }
     },
     {
@@ -149,11 +149,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/2.jpg',
       promo: '誰偷吃了剛出爐的克林姆麵包？笑到肚子痛的年度爆笑小品，保證讓你捧腹大笑！',
-      minGroup: 1,
-      maxGroup: 3,
-      groupRange: '1～3 張',
-      baseFoodRate: 30,
-      bonusText: '爆米花加購率額外 +15%',
+      popularityBonus: 0.10,
+      foodRateBonus: 0.10,
+      itemBonuses: { popcorn: 0.20 },
+      bonusText: '人氣 +10%・餐點 +10%・爆米花額外 +20%',
       unlock: { type: 'default', text: '開局解鎖' }
     },
     {
@@ -165,11 +164,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/3.jpg',
       promo: '迷霧山谷的末班車即將發車——握緊你的車票，踏上尋找失落懷錶的奇幻冒險！',
-      minGroup: 1,
-      maxGroup: 3,
-      groupRange: '1～3 張',
-      baseFoodRate: 30,
-      bonusText: '各類餐點加購均衡',
+      popularityBonus: 0.20,
+      foodRateBonus: 0.10,
+      itemBonuses: {},
+      bonusText: '人氣 +20%・餐點 +10%',
       unlock: { type: 'default', text: '開局解鎖' }
     },
     {
@@ -181,11 +179,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/4.jpg',
       promo: '名畫在眾目睽睽下憑空消失！機械偵探步步逼近真相，不到最後一刻絕不揭曉的燒腦神劇。',
-      minGroup: 3,
-      maxGroup: 6,
-      groupRange: '3～6 張',
-      baseFoodRate: 50,
-      bonusText: '咖啡／紅茶加購率額外 +20%',
+      popularityBonus: 0.40,
+      foodRateBonus: 0.40,
+      itemBonuses: { drink_coffee: 0.20, drink_black: 0.20 },
+      bonusText: '人氣 +40%・餐點 +40%・咖啡／紅茶額外 +20%',
       unlock: { type: 'level', value: 2, text: '劇院達 Lv.2 解鎖' }
     },
     {
@@ -197,11 +194,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/5.jpg',
       promo: '推開會說話的玻璃門，在月光花盛開的夜晚，找回你遺忘已久的那段溫柔記憶。',
-      minGroup: 4,
-      maxGroup: 7,
-      groupRange: '4～7 張',
-      baseFoodRate: 65,
-      bonusText: '全品項餐點加購率額外 +15%',
+      popularityBonus: 0.50,
+      foodRateBonus: 0.65,
+      itemBonuses: { drink_milktea: 0.80 },
+      bonusText: '人氣 +50%・餐點 +65%・奶茶額外 +80%',
       unlock: { type: 'level', value: 3, text: '劇院達 Lv.3 解鎖' }
     },
     {
@@ -213,11 +209,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/6.jpg',
       promo: '全城一票難求的殿堂級傳奇歌劇！當紅絲絨布幕緩緩升起，見證最震撼人心的藝術饗宴。',
-      minGroup: 6,
-      maxGroup: 9,
-      groupRange: '6～9 張',
-      baseFoodRate: 75,
-      bonusText: '一般票比例大增・高單價餐點 +20%',
+      popularityBonus: 0.80,
+      foodRateBonus: 0.75,
+      itemBonuses: { drink_milktea: 0.80 },
+      bonusText: '人氣 +80%・餐點 +75%・奶茶額外 +80%',
       unlock: { type: 'level', value: 4, text: '劇院達 Lv.4 解鎖' }
     },
     {
@@ -229,11 +224,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/7.jpg',
       promo: '獻給所有守護家園的無名英雄。一段跨越世代的動人史詩，請務必攜帶手帕入場。',
-      minGroup: 4,
-      maxGroup: 7,
-      groupRange: '4～7 張',
-      baseFoodRate: 50,
-      bonusText: '紅茶／綠茶／咖啡加購率額外 +35%',
+      popularityBonus: 0.60,
+      foodRateBonus: 0.35,
+      itemBonuses: { drink_coffee: 0.70 },
+      bonusText: '人氣 +60%・餐點 +35%・咖啡額外 +70%',
       unlock: { type: 'stat', key: 'totalConcessionTickets', value: 50, text: '累計售出 50 張優待票解鎖' }
     },
     {
@@ -245,11 +239,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/8.jpg',
       promo: '會飛的紙飛機、變出糖果的魔術師！快帶上家裡的小寶貝，一起進入最甜蜜的奇幻午後！',
-      minGroup: 5,
-      maxGroup: 8,
-      groupRange: '5～8 張',
-      baseFoodRate: 65,
-      bonusText: '甜爆米花與奶茶加購率額外 +35%',
+      popularityBonus: 0.70,
+      foodRateBonus: 0.70,
+      itemBonuses: { popcorn: 0.70 },
+      bonusText: '人氣 +70%・餐點 +70%・爆米花額外 +70%',
       unlock: { type: 'stat', key: 'totalStudentTickets', value: 30, text: '累計售出 30 張學童票解鎖' }
     },
     {
@@ -261,11 +254,10 @@
       durationDays: 5,
       poster: '../../assets/theater/drama/9.jpg',
       promo: '兩個笨賊、一桶焦糖秘方、一場雞飛狗跳的戲院大追逐！看這部戲，手裡沒抱桶爆米花怎麼行？',
-      minGroup: 4,
-      maxGroup: 7,
-      groupRange: '4～7 張',
-      baseFoodRate: 65,
-      bonusText: '爆米花加購率額外 +50%',
+      popularityBonus: 0.50,
+      foodRateBonus: 0.80,
+      itemBonuses: { popcorn: 0.80 },
+      bonusText: '人氣 +50%・餐點 +80%・爆米花額外 +80%',
       unlock: { type: 'stat', key: 'totalPopcornSold', value: 40, text: '累計售出 40 份爆米花解鎖' }
     }
   ];
@@ -274,11 +266,11 @@
   // 5. 等級稱號（與帳本連動）
   // ================================
   const LEVEL_TIERS = [
-    { level: 1, title: '見習劇院',   reqExp: 0,   gemReward: 0, desc: '初始稱號' },
-    { level: 2, title: '街角戲院',   reqExp: 100, gemReward: 2, desc: '累積 100 EXP 解鎖' },
-    { level: 3, title: '人氣舞台',   reqExp: 200, gemReward: 2, desc: '累積 200 EXP 解鎖' },
-    { level: 4, title: '黃金歌劇院', reqExp: 300, gemReward: 2, desc: '累積 300 EXP 解鎖' },
-    { level: 5, title: '傳奇大劇院', reqExp: 400, gemReward: 2, desc: '累積 400 EXP 解鎖' }
+    { level: 1, title: '街角戲院',   reqExp: 0,   gemReward: 0, desc: '初始稱號' },
+    { level: 2, title: '流行放映室', reqExp: 100, gemReward: 2, desc: '累積 100 EXP 解鎖' },
+    { level: 3, title: '星光劇院',   reqExp: 200, gemReward: 2, desc: '累積 200 EXP 解鎖' },
+    { level: 4, title: '皇家戲院',   reqExp: 300, gemReward: 2, desc: '累積 300 EXP 解鎖' },
+    { level: 5, title: '傳奇劇院',   reqExp: 400, gemReward: 2, desc: '累積 400 EXP 解鎖' }
   ];
 
   // ================================
@@ -301,7 +293,8 @@
       schedule: [null, null, null], // 3 個場次槽位，存 dramaId（1 部只能排 1 場）
       claimedLevels: [1],
       claimedMilestones: [],
-      dailyLogs: [],                // 每日損益紀錄
+      ledger: [],                   // 每日營業紀錄（帳本第 3 跨頁）
+      dailyLogs: [],                // 向下相容舊紀錄
       stats: {
         daysOperated: 0,
         totalGuests: 0,
@@ -311,6 +304,9 @@
         totalConcessionTickets: 0,
         totalPopcornSold: 0,
         totalDrinksSold: 0,
+        soldOutShows: 0,
+        perfectKitchenDays: 0,
+        rentedDramaIds: [],
         totalRevenue: 0,
         totalExpenses: 0,
         maxDailyRevenue: 0
@@ -325,12 +321,14 @@
     state.inventory = Object.assign(createEmptyInventory(), state.inventory || {});
     state.stats = Object.assign({}, base.stats, state.stats || {});
 
+    if (!Array.isArray(state.stats.rentedDramaIds)) state.stats.rentedDramaIds = [];
     if (!Array.isArray(state.rentedDramas)) state.rentedDramas = [];
     if (!Array.isArray(state.schedule) || state.schedule.length !== THEATER_CONFIG.scheduleSlots) {
       state.schedule = [null, null, null];
     }
     if (!Array.isArray(state.claimedLevels)) state.claimedLevels = [1];
     if (!Array.isArray(state.claimedMilestones)) state.claimedMilestones = [];
+    if (!Array.isArray(state.ledger)) state.ledger = [];
     if (!Array.isArray(state.dailyLogs)) state.dailyLogs = [];
 
     return state;
@@ -382,7 +380,7 @@
         }
       }
     }
-    return '見習店長';
+    return '劇院館長';
   }
 
   // ================================
@@ -502,6 +500,9 @@
 
     state.money -= drama.rentCost;
     state.rentedDramas.push({ dramaId: drama.id, daysLeft: drama.durationDays });
+    if (!state.stats.rentedDramaIds.includes(drama.id)) {
+      state.stats.rentedDramaIds.push(drama.id);
+    }
     state.stats.totalExpenses += drama.rentCost;
     saveState(state);
 
@@ -605,11 +606,17 @@
     const validIds = new Set(state.rentedDramas.map((r) => r.dramaId));
     state.schedule = state.schedule.map((id) => (id && validIds.has(id) ? id : null));
 
-    // 3. 更新統計與每日損益紀錄
+    // 3. 更新統計、金幣、EXP 與帳本紀錄
     const ticketRev = daySummary.ticketRevenue || 0;
     const foodRev = daySummary.foodRevenue || 0;
-    const totalRev = ticketRev + foodRev;
+    const penaltyTotal = daySummary.penaltyTotal || 0;
+    const netTotal = typeof daySummary.netTotal === 'number'
+      ? daySummary.netTotal
+      : ticketRev + foodRev - penaltyTotal;
     const expGain = typeof daySummary.expGain === 'number' ? daySummary.expGain : 1;
+
+    state.money = Math.max(0, (state.money || 0) + netTotal);
+    state.exp = (state.exp || 0) + expGain;
 
     state.stats.daysOperated += 1;
     state.stats.totalGuests += daySummary.guests || 0;
@@ -619,20 +626,26 @@
     state.stats.totalConcessionTickets += daySummary.concessionTickets || 0;
     state.stats.totalPopcornSold += daySummary.popcornSold || 0;
     state.stats.totalDrinksSold += daySummary.drinksSold || 0;
-    state.stats.totalRevenue += totalRev;
-    state.stats.maxDailyRevenue = Math.max(state.stats.maxDailyRevenue, totalRev);
+    state.stats.soldOutShows += daySummary.soldOutShows || 0;
+    if (daySummary.isPerfectKitchen) {
+      state.stats.perfectKitchenDays += 1;
+    }
+    state.stats.totalRevenue += Math.max(0, netTotal);
+    state.stats.maxDailyRevenue = Math.max(state.stats.maxDailyRevenue, netTotal);
 
-    state.dailyLogs.push({
-      day: state.day,
+    const logEntry = {
+      day: state.stats.daysOperated,
+      guests: daySummary.guests || 0,
+      ticketsSold: daySummary.ticketsSold || 0,
       ticketRevenue: ticketRev,
       foodRevenue: foodRev,
-      totalRevenue: totalRev,
-      guests: daySummary.guests || 0,
-      ticketsSold: daySummary.ticketsSold || 0
-    });
+      penaltyTotal,
+      netTotal
+    };
+    state.ledger.push(logEntry);
+    state.dailyLogs.push(logEntry);
 
     state.day += 1;
-    state.exp += expGain;
 
     return saveState(state);
   }
