@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       id: 'perfect_kitchen_15',
       title: '準時開演',
-      desc: '累計 15 天在 16:00 前完成所有出餐（無超時扣款）',
+      desc: '累計 15 天在 15:00 前完成所有出餐（無超時扣款）',
       target: 15,
       gold: 250,
       exp: 70,
