@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
 
   const el = {
-    hudGuest: $('hud-guest'),
     hudClock: $('hud-clock'),
     btnBack: $('btn-back'),
     toast: $('pos-toast'),
@@ -140,6 +139,18 @@ document.addEventListener('DOMContentLoaded', () => {
     'popcorn_plain', 'drink_black', 'drink_milktea',
     'popcorn_caramel', 'drink_green', null,
     'popcorn_choco', 'drink_coffee', null
+  ];
+
+  // 中性隨機開場台詞（依票數自動切換「我／我們」）
+  const GREETING_TEMPLATES = [
+    (tickets, drama, who) => `你好，${who}想買 ${tickets}，要看 ${drama}。`,
+    (tickets, drama, who) => `打擾了，麻煩給${who} ${tickets}，場次是 ${drama}。`,
+    (tickets, drama, who) => `你好，請問可以買 ${tickets} 嗎？${who}要看 ${drama}。`,
+    (tickets, drama)      => `請問還有位子嗎？麻煩開 ${tickets}，要看 ${drama}。`,
+    (tickets, drama)      => `聽說 ${drama} 很精彩，幫我拿 ${tickets} 吧。`,
+    (tickets, drama, who) => `不好意思，${who}想要購買 ${tickets}，劇目是 ${drama}。`,
+    (tickets, drama, who) => `今天想來看 ${drama}，麻煩幫${who}準備 ${tickets}。`,
+    (tickets, drama, who) => `你好，請給${who} ${tickets}，看 ${drama} 這一場。`
   ];
 
   // ================================
@@ -363,7 +374,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const customer = todayCustomers[guestIndex];
     guestIndex += 1;
-    el.hudGuest.textContent = `第 ${guestIndex} / ${totalGuestsToday} 組`;
 
     const { drama } = pickRandom(openShows);
     const availSeats = getAvailableSeats(drama.id);
@@ -400,6 +410,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    const who = ticketTotal > 1 ? '我們' : '我';
+    const ticketsHtml = formatTicketList(wantTickets);
+    const dramaHtml = `<span class="key-info">${drama.title}</span>`;
+    const introText = pickRandom(GREETING_TEMPLATES)(ticketsHtml, dramaHtml, who);
+
     currentGuest = {
       guestNo: guestIndex,
       customer,
@@ -408,7 +423,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ticketTotal,
       seatPref,
       wantFood,
-      hasFood: Object.keys(wantFood).length > 0
+      hasFood: Object.keys(wantFood).length > 0,
+      introText
     };
 
     selDramaId = null;
@@ -464,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
     switch (step) {
       case 'intro':
         el.stepDialogue.hidden = false;
-        el.dialogueText.innerHTML = `你好～我想要購買 ${formatTicketList(currentGuest.wantTickets)}，我們要看 <span class="key-info">${currentGuest.drama.title}</span>。`;
+        el.dialogueText.innerHTML = currentGuest.introText;
         break;
       case 'drama':
         el.stepDrama.hidden = false;
@@ -896,7 +912,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       el.phaseTicketing.classList.remove('is-active');
       el.phaseKitchen.classList.add('is-active');
-      el.hudGuest.style.display = 'none';
       el.hudClock.textContent = '14:00';
       el.hudClock.classList.remove('is-urgent');
 
