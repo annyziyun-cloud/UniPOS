@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const CUSTOMER_BASE = '../../assets/customer/';
 
   const PHASE1_DURATION_SEC = 240; // 10:00 ~ 14:00 (4 分鐘)
-  const PHASE2_DURATION_SEC = 120; // 14:00 ~ 16:00 (2 分鐘)
+  const PHASE2_DURATION_SEC = 60;  // 14:00 ~ 15:00 (1 分鐘)
   const GUEST_INTERVAL_MS = 8000;  // 客人與客人之間間隔 8 秒
   const MAX_TRAY_ITEMS = 4;
 
