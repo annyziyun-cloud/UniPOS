@@ -73,8 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const AUDIO_BASE = '../../assets/audio/';
   const CUSTOMER_BASE = '../../assets/customer/';
 
-  const PHASE1_DURATION_SEC = 240; // 10:00 ~ 14:00
-  const PHASE2_DURATION_SEC = 120; // 14:00 ~ 16:00
+  const PHASE1_DURATION_SEC = 240; // 10:00 ~ 14:00 (4 分鐘)
+  const PHASE2_DURATION_SEC = 120; // 14:00 ~ 16:00 (2 分鐘)
   const GUEST_INTERVAL_MS = 8000;  // 客人與客人之間間隔 8 秒
   const MAX_TRAY_ITEMS = 4;
 
@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let isDayFinished = false;
 
   // ================================
-  // 第一階段：時鐘與客人生成
+  // 第一階段：時鐘與客人生成（10:00 - 14:00）
   // ================================
   function startPhase1Timer() {
     updateClockUI(10, phase1Elapsed, PHASE1_DURATION_SEC);
@@ -406,9 +406,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (backCount >= ticketTotal) prefCandidates.push('back');
     const seatPref = pickRandom(prefCandidates);
 
-    // 餐點加購：提高機率（至少 75%），份數依購票人數放大（支援分批出餐，最多 8 份）
+    // 餐點加購：保留不同劇目的 baseFoodRate 差距，整體往上提 30%（最高 95%）
     const wantFood = {};
-    const foodChance = Math.max(0.75, (drama.baseFoodRate || 75) / 100);
+    const baseRate = (drama.baseFoodRate || 40) / 100;
+    const foodChance = Math.min(0.95, baseRate + 0.30);
     if (Math.random() < foodChance) {
       const minFood = ticketTotal >= 2 ? 2 : 1;
       const maxFood = Math.min(8, Math.max(2, ticketTotal));
@@ -939,7 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ================================
-  // 第二階段：出餐檯（14:00 - 17:00）
+  // 第二階段：出餐檯（14:00 - 16:00）
   // ================================
   let currentOrderIdx = 0;
   let trayItems = [];
