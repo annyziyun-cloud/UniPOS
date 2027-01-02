@@ -76,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const PHASE1_DURATION_SEC = 300; // 09:00 ~ 14:00
   const PHASE2_DURATION_SEC = 180; // 14:00 ~ 17:00
+  const GUEST_INTERVAL_MS = 8000;  // 客人與客人之間間隔 8 秒
   const MAX_TRAY_ITEMS = 4;
 
   const MONEY_ICONS = {
@@ -136,10 +137,19 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   // ================================
-  // 共用工具（隨機、時鐘、音效、提示）
+  // 共用工具（隨機、洗牌、時鐘、音效、提示）
   // ================================
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  function shuffleArray(list) {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -209,7 +219,9 @@ document.addEventListener('DOMContentLoaded', () => {
     activeShows.map((s) => [s.drama.id, new Set()])
   );
 
-  const totalGuestsToday = randInt(5, 8);
+  // 每日隨機 5~8 組客人，洗牌確保一天內不重複
+  const totalGuestsToday = randInt(5, Math.min(8, CUSTOMERS.length));
+  const todayCustomers = shuffleArray(CUSTOMERS).slice(0, totalGuestsToday);
   let guestIndex = 0;
   let currentGuest = null;
   let currentStep = 'intro'; // intro -> drama -> tickets -> seat_pref -> seats -> seat_ok -> food_ask -> food -> receipt -> change
@@ -318,6 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const customer = todayCustomers[guestIndex];
     guestIndex += 1;
     el.hudGuest.textContent = `第 ${guestIndex} / ${totalGuestsToday} 組`;
 
@@ -327,7 +340,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const minBuy = Math.min(maxBuy, drama.minGroup || 1);
     const ticketTotal = randInt(minBuy, maxBuy);
 
-    const customer = pickRandom(CUSTOMERS);
     const wantTickets = { adult: 0, student: 0, concession: 0 };
     for (let i = 0; i < ticketTotal; i++) {
       const tType = Math.random() < 0.7 ? customer.defaultTicket : pickRandom(TICKET_TYPES);
@@ -815,12 +827,19 @@ document.addEventListener('DOMContentLoaded', () => {
     hideAllSteps();
     el.btnStepConfirm.hidden = true;
     el.guestSprite.style.opacity = '0';
-    el.waitingBadge.hidden = false;
     currentGuest = null;
+
+    // 判斷是否還有下一組客人（未達組數上限、未超時、且還有場次有空位）
+    const hasOpenShow = activeShows.some((s) => getAvailableSeats(s.drama.id).length > 0);
+    const hasMoreGuests = guestIndex < totalGuestsToday && !phase1TimeUp && hasOpenShow;
+    el.waitingBadge.hidden = !hasMoreGuests;
 
     showToast('結帳完成！');
     clearTimeout(guestDelayTimer);
-    guestDelayTimer = setTimeout(() => generateNextGuest(), 800);
+    guestDelayTimer = setTimeout(
+      () => generateNextGuest(),
+      hasMoreGuests ? GUEST_INTERVAL_MS : 800
+    );
   });
 
   // ================================
