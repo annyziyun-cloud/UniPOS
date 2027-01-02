@@ -41,8 +41,14 @@ document.addEventListener('DOMContentLoaded', () => {
     moneyEl.textContent = `${state.money} G`;
   }
 
+  function switchRentalDrama(delta) {
+    const total = TheaterStore.DRAMA_CATALOG.length;
+    rentalIndex = (rentalIndex + delta + total) % total;
+    renderRentalPage();
+  }
+
   // ================================
-  // 1. 渲染三個排片海報框（ex14.png）
+  // 1. 渲染三個排片海報框
   // ================================
   function renderWall() {
     const state = TheaterStore.getState();
@@ -54,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const rented = dramaId ? TheaterStore.getRentedDrama(dramaId, state) : null;
 
       if (!drama || !rented) {
-        slotEl.innerHTML = `<div class="slot-empty">+</div>`;
+        slotEl.innerHTML = '<div class="slot-empty">+</div>';
         return;
       }
 
@@ -97,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ================================
-  // 3. 底部排片選擇抽屜（ex15.png）
+  // 3. 底部排片選擇抽屜
   // ================================
   function openPicker(slotIndex) {
     activeSlotIndex = slotIndex;
@@ -117,8 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" id="btn-empty-go-rent" class="picker-go-rent-btn">前往租借劇目</button>
         </div>
       `;
-      const goRentBtn = document.getElementById('btn-empty-go-rent');
-      goRentBtn.addEventListener('click', () => {
+      document.getElementById('btn-empty-go-rent').addEventListener('click', () => {
         closePicker();
         openRental();
       });
@@ -175,14 +180,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ================================
-  // 4. 放映機租借彈窗（ex16.png）
+  // 4. 放映機租借彈窗
   // ================================
   function renderRentalPage() {
     const state = TheaterStore.getState();
     updateMoney(state);
 
-    const catalog = TheaterStore.DRAMA_CATALOG;
-    const drama = catalog[rentalIndex];
+    const drama = TheaterStore.DRAMA_CATALOG[rentalIndex];
     const unlocked = TheaterStore.isDramaUnlocked(drama, state);
     const rented = TheaterStore.getRentedDrama(drama.id, state);
 
@@ -197,9 +201,18 @@ document.addEventListener('DOMContentLoaded', () => {
     rentalGenre.textContent = `（${drama.genre}）`;
     rentalPromo.textContent = drama.promo;
 
-    statGroup.textContent = `購票人數單組傾向 ${drama.groupRange}`;
-    statFood.textContent = `餐點加購基礎 ${drama.baseFoodRate}%`;
-    statBonus.textContent = drama.bonusText;
+    // 將劇目加成拆分成獨立三行（人氣 / 餐點 / 額外品項加成）
+    const bonusParts = (drama.bonusText || '').split('・').filter(Boolean);
+    const statEls = [statGroup, statFood, statBonus];
+    statEls.forEach((el, i) => {
+      if (bonusParts[i]) {
+        el.textContent = bonusParts[i];
+        el.hidden = false;
+      } else {
+        el.textContent = '';
+        el.hidden = true;
+      }
+    });
 
     if (!unlocked) {
       rentalLockText.textContent = drama.unlock.text;
@@ -250,18 +263,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnClosePicker.addEventListener('click', closePicker);
   btnOpenRental.addEventListener('click', openRental);
-
-  btnPrevDrama.addEventListener('click', () => {
-    const total = TheaterStore.DRAMA_CATALOG.length;
-    rentalIndex = (rentalIndex - 1 + total) % total;
-    renderRentalPage();
-  });
-
-  btnNextDrama.addEventListener('click', () => {
-    const total = TheaterStore.DRAMA_CATALOG.length;
-    rentalIndex = (rentalIndex + 1) % total;
-    renderRentalPage();
-  });
+  btnPrevDrama.addEventListener('click', () => switchRentalDrama(-1));
+  btnNextDrama.addEventListener('click', () => switchRentalDrama(1));
 
   btnRent.addEventListener('click', () => {
     const drama = TheaterStore.DRAMA_CATALOG[rentalIndex];
@@ -272,6 +275,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     renderRentalPage();
     renderWall();
+  });
+
+  // 鍵盤支援：租借彈窗開啟時可用左右鍵換片、Esc 關閉
+  document.addEventListener('keydown', (e) => {
+    if (!rentalOverlay.classList.contains('is-open')) return;
+    if (e.key === 'ArrowLeft') switchRentalDrama(-1);
+    else if (e.key === 'ArrowRight') switchRentalDrama(1);
+    else if (e.key === 'Escape') closeRental();
   });
 
   // 左上角「返回」：若正在看租借彈窗，先關閉彈窗回到排片牆；否則返回劇院大廳
