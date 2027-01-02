@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   // ================================
-  // 共用工具（隨機、洗牌、時鐘、音效、提示）
+  // 共用工具（隨機、洗牌、權重、時鐘、音效、提示）
   // ================================
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -166,6 +166,16 @@ document.addEventListener('DOMContentLoaded', () => {
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
+  }
+
+  // 權重抽購票張數：1–2 張 30%、3–6 張 50%、7–9 張 20%
+  function rollTicketCount(maxBuy) {
+    const roll = Math.random();
+    let desired;
+    if (roll < 0.30) desired = randInt(1, 2);
+    else if (roll < 0.80) desired = randInt(3, 6);
+    else desired = randInt(7, 9);
+    return Math.min(desired, maxBuy);
   }
 
   let toastTimer = null;
@@ -266,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const todayCustomers = shuffleArray(CUSTOMERS).slice(0, totalGuestsToday);
   let guestIndex = 0;
   let currentGuest = null;
-  let currentStep = 'intro'; // intro -> drama -> tickets -> seat_pref -> seats -> seat_ok -> food_ask -> food -> receipt -> change
+  let currentStep = 'intro'; // intro -> drama -> tickets -> seat_pref -> seats -> seat_ok -> food_ask -> food -> receipt -> change -> waiting
 
   let selDramaId = null;
   let selTickets = { adult: 0, student: 0, concession: 0 };
@@ -377,9 +387,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const { drama } = pickRandom(openShows);
     const availSeats = getAvailableSeats(drama.id);
-    const maxBuy = Math.min(9, drama.maxGroup || 4, availSeats.length);
-    const minBuy = Math.min(maxBuy, drama.minGroup || 1);
-    const ticketTotal = randInt(minBuy, maxBuy);
+    const maxBuy = Math.min(9, availSeats.length);
+    const ticketTotal = rollTicketCount(maxBuy);
 
     const wantTickets = { adult: 0, student: 0, concession: 0 };
     for (let i = 0; i < ticketTotal; i++) {
@@ -424,6 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
       seatPref,
       wantFood,
       hasFood: Object.keys(wantFood).length > 0,
+      who,
       introText
     };
 
@@ -477,6 +487,8 @@ document.addEventListener('DOMContentLoaded', () => {
     hideAllSteps();
     el.btnStepLabel.textContent = step === 'receipt' ? '結帳' : '確認';
 
+    const who = currentGuest ? currentGuest.who : '我們';
+
     switch (step) {
       case 'intro':
         el.stepDialogue.hidden = false;
@@ -496,10 +508,10 @@ document.addEventListener('DOMContentLoaded', () => {
       case 'seat_pref': {
         el.stepDialogue.hidden = false;
         const prefMsg = {
-          consecutive: '我們的位置想要 <span class="key-info">連在一起</span>。',
-          front: '我們想坐 <span class="key-info">前兩排（A、B 排）</span>，比較看得清楚！',
-          back: '我們想坐 <span class="key-info">後兩排（C、D 排）</span>，視野比較好。',
-          none: '座位沒有特別要求，幫我們安排就可以了。'
+          consecutive: `${who}的位置想要 <span class="key-info">連在一起</span>。`,
+          front: `${who}想坐 <span class="key-info">前兩排（A、B 排）</span>，比較看得清楚！`,
+          back: `${who}想坐 <span class="key-info">後兩排（C、D 排）</span>，視野比較好。`,
+          none: `座位沒有特別要求，幫${who}安排就可以了。`
         };
         el.dialogueText.innerHTML = prefMsg[currentGuest.seatPref];
         break;
@@ -510,11 +522,11 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'seat_ok':
         el.stepDialogue.hidden = false;
-        el.dialogueText.innerHTML = '太好了！這是我們想要的位置。';
+        el.dialogueText.innerHTML = `太好了！這是${who}想要的位置。`;
         break;
       case 'food_ask':
         el.stepDialogue.hidden = false;
-        el.dialogueText.innerHTML = `我們想加購 ${formatFoodList(currentGuest.wantFood)}。`;
+        el.dialogueText.innerHTML = `${who}想加購 ${formatFoodList(currentGuest.wantFood)}。`;
         break;
       case 'food':
         el.stepFood.hidden = false;
@@ -647,7 +659,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderReceipt() {
-    el.receiptLines.innerHTML = '';
+    const lines = [];
     let total = 0;
 
     TICKET_TYPES.forEach((k) => {
@@ -655,17 +667,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (q <= 0) return;
       const sub = q * TICKET_PRICES[k];
       total += sub;
-      el.receiptLines.innerHTML += `<div class="receipt-line"><span>${TICKET_NAMES[k]} ×${q}</span><span>${sub} G</span></div>`;
+      lines.push(`<div class="receipt-line"><span>${TICKET_NAMES[k]} ×${q}</span><span>${sub} G</span></div>`);
     });
 
     Object.entries(selFood).forEach(([id, q]) => {
       if (q <= 0) return;
       const sub = q * ITEM_META[id].price;
       total += sub;
-      el.receiptLines.innerHTML += `<div class="receipt-line"><span>${ITEM_META[id].name} ×${q}</span><span>${sub} G</span></div>`;
+      lines.push(`<div class="receipt-line"><span>${ITEM_META[id].name} ×${q}</span><span>${sub} G</span></div>`);
     });
 
     currentTotal = total;
+    el.receiptLines.innerHTML = lines.join('');
     el.receiptTotal.textContent = `${total} G`;
     el.deskScreenText.textContent = `${total} G`;
     el.receiptDramaBox.textContent = currentGuest.drama.title;
@@ -868,6 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    currentStep = 'waiting';
     el.registerView.hidden = true;
     hideAllSteps();
     el.btnStepConfirm.hidden = true;
@@ -1057,7 +1071,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (action === 'popcorn') {
       if (trayItems.length >= MAX_TRAY_ITEMS) { showToast('出餐盤已滿（最多 4 份）！'); return; }
-      playSfxSegment('sfx-pouringpopcorn.mp3', 0, 2); // 前 2 秒
+      playSfxSegment('sfx-pouringpopcorn.mp3', 0, 2);
       trayItems.push({ uid: uidCounter++, category: 'popcorn', id: 'popcorn_plain' });
       renderTray();
       return;
@@ -1084,7 +1098,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (DRINK_ACTION_MAP[action]) {
       const emptyCup = trayItems.find((t) => t.id === 'cup_empty');
       if (!emptyCup) { showToast('請先點擊右側紙杯取得空飲料杯！'); return; }
-      playSfxSegment('sfx-fillingwater.mp3', 1, 3); // 1 秒播到 3 秒
+      playSfxSegment('sfx-fillingwater.mp3', 1, 3);
       emptyCup.id = DRINK_ACTION_MAP[action];
       renderTray();
     }
