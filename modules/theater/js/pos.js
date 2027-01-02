@@ -98,6 +98,12 @@ document.addEventListener('DOMContentLoaded', () => {
     { name: 'Harvey',   img: `${CUSTOMER_BASE}Harvey.png`,   defaultTicket: 'concession' }
   ];
 
+  // 預先載入所有客人立繪，避免首次登場時解碼閃爍
+  CUSTOMERS.forEach((c) => {
+    const preload = new Image();
+    preload.src = c.img;
+  });
+
   const TICKET_TYPES = ['adult', 'student', 'concession'];
   const TICKET_NAMES = { adult: '一般票', student: '學生票', concession: '優待票' };
   const TICKET_PRICES = { adult: 30, student: 20, concession: 15 };
@@ -202,6 +208,31 @@ document.addEventListener('DOMContentLoaded', () => {
         startPlayback();
       }
     } catch (_) {}
+  }
+
+  // 平滑切換立繪（等圖片解碼完成後才淡入，徹底消除閃爍）
+  function showGuestSpriteSmoothly(customer) {
+    const sprite = el.guestSprite;
+    sprite.style.opacity = '0';
+    sprite.className = `guest-sprite guest-${customer.name.toLowerCase()}`;
+    sprite.onload = null;
+    sprite.src = customer.img;
+
+    const fadeIn = () => {
+      requestAnimationFrame(() => {
+        if (currentGuest && currentGuest.customer === customer) {
+          sprite.style.opacity = '1';
+        }
+      });
+    };
+
+    if (typeof sprite.decode === 'function') {
+      sprite.decode().then(fadeIn).catch(fadeIn);
+    } else if (sprite.complete && sprite.naturalWidth > 0) {
+      fadeIn();
+    } else {
+      sprite.onload = fadeIn;
+    }
   }
 
   // ================================
@@ -385,9 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
     selSeats = [];
     selFood = Object.fromEntries(TheaterStore.MENU_ITEMS.map((m) => [m.id, 0]));
 
-    el.guestSprite.src = customer.img;
-    el.guestSprite.className = `guest-sprite guest-${customer.name.toLowerCase()}`;
-    el.guestSprite.style.opacity = '1';
+    showGuestSpriteSmoothly(customer);
     el.deskScreenText.textContent = '...';
     el.btnStepConfirm.hidden = false;
     setStep('intro');
