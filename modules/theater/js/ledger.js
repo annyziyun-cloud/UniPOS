@@ -37,10 +37,10 @@ document.addEventListener('DOMContentLoaded', () => {
       getValue: (s) => s.totalTicketsSold
     },
     {
-      id: 'sold_out_1',
+      id: 'sold_out_10',
       title: '座無虛席',
-      desc: '任意一場劇目場次客滿（24 / 24 席）',
-      target: 1,
+      desc: '累計 10 場劇目場次客滿（24 / 24 席）',
+      target: 10,
       gold: 300,
       exp: 80,
       getValue: (s) => s.soldOutShows
