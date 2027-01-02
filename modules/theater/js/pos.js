@@ -76,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const PHASE1_DURATION_SEC = 240; // 10:00 ~ 14:00 (4 分鐘)
   const PHASE2_DURATION_SEC = 60;  // 14:00 ~ 15:00 (1 分鐘)
   const GUEST_INTERVAL_MS = 8000;  // 客人與客人之間間隔 8 秒
+  const BASE_FOOD_RATE = 0.20;     // 餐點基礎加購率 20%（疊加劇目 foodRateBonus）
   const MAX_TRAY_ITEMS = 4;
 
   const MONEY_ICONS = {
@@ -168,14 +169,42 @@ document.addEventListener('DOMContentLoaded', () => {
     return arr;
   }
 
-  // 權重抽購票張數：1–2 張 30%、3–6 張 50%、7–9 張 20%
-  function rollTicketCount(maxBuy) {
+  // 預設權重（1人10%、2-4人60%、5-6人15%、7-8人10%、9人5%）× 劇目人氣加成
+  function rollTicketCount(maxBuy, drama) {
     const roll = Math.random();
-    let desired;
-    if (roll < 0.30) desired = randInt(1, 2);
-    else if (roll < 0.80) desired = randInt(3, 6);
-    else desired = randInt(7, 9);
-    return Math.min(desired, maxBuy);
+    let base;
+    if (roll < 0.10) {
+      base = 1;
+    } else if (roll < 0.70) {
+      base = randInt(2, 4);
+    } else if (roll < 0.85) {
+      base = randInt(5, 6);
+    } else if (roll < 0.95) {
+      base = randInt(7, 8);
+    } else {
+      base = 9;
+    }
+
+    const popBonus = (drama && typeof drama.popularityBonus === 'number') ? drama.popularityBonus : 0;
+    const boosted = Math.round(base * (1 + popBonus));
+    return Math.max(1, Math.min(boosted, maxBuy));
+  }
+
+  // 依劇目的 itemBonuses（類別或品項 ID）加權抽選餐點
+  function pickWeightedMenu(makeable, itemBonuses = {}) {
+    const weights = makeable.map((m) => {
+      const catBonus = itemBonuses[m.category] || 0;
+      const idBonus = itemBonuses[m.id] || 0;
+      return Math.max(0.1, 1 + catBonus + idBonus);
+    });
+
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+    let r = Math.random() * totalWeight;
+    for (let i = 0; i < makeable.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return makeable[i];
+    }
+    return makeable[makeable.length - 1];
   }
 
   let toastTimer = null;
@@ -388,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const { drama } = pickRandom(openShows);
     const availSeats = getAvailableSeats(drama.id);
     const maxBuy = Math.min(9, availSeats.length);
-    const ticketTotal = rollTicketCount(maxBuy);
+    const ticketTotal = rollTicketCount(maxBuy, drama);
 
     const wantTickets = { adult: 0, student: 0, concession: 0 };
     for (let i = 0; i < ticketTotal; i++) {
@@ -406,10 +435,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (backCount >= ticketTotal) prefCandidates.push('back');
     const seatPref = pickRandom(prefCandidates);
 
-    // 餐點加購：保留不同劇目的 baseFoodRate 差距，整體往上提 30%（最高 95%）
+    // 餐點加購：基礎 20% + 劇目 foodRateBonus，並依 itemBonuses 加權挑選品項
     const wantFood = {};
-    const baseRate = (drama.baseFoodRate || 40) / 100;
-    const foodChance = Math.min(0.95, baseRate + 0.30);
+    const foodChance = Math.min(1, BASE_FOOD_RATE + (drama.foodRateBonus || 0));
     if (Math.random() < foodChance) {
       const minFood = ticketTotal >= 2 ? 2 : 1;
       const maxFood = Math.min(8, Math.max(2, ticketTotal));
@@ -418,7 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let i = 0; i < desiredCount; i++) {
         const makeable = TheaterStore.MENU_ITEMS.filter((m) => canMakeWithWorkingInv(m.id));
         if (makeable.length === 0) break;
-        const picked = pickRandom(makeable);
+        const picked = pickWeightedMenu(makeable, drama.itemBonuses);
         wantFood[picked.id] = (wantFood[picked.id] || 0) + 1;
         consumeWorkingInv(picked.id);
       }
@@ -933,7 +961,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ================================
-  // 第二階段：出餐檯（14:00 - 16:00）
+  // 第二階段：出餐檯（14:00 - 15:00）
   // ================================
   let currentOrderIdx = 0;
   let trayItems = [];
@@ -1159,7 +1187,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ================================
-  // 每日打烊結算與寫入存檔（含帳本統計與 +1 EXP）
+  // 每日打烊結算與寫入存檔（統一由 TheaterStore.finishDay 處理）
   // ================================
   function finishFullDay(unfinishedCount, penaltyTotal) {
     if (isDayFinished) return;
@@ -1169,52 +1197,16 @@ document.addEventListener('DOMContentLoaded', () => {
     clearInterval(phase2Timer);
 
     const netTotal = dayStats.ticketRevenue + dayStats.foodRevenue - penaltyTotal;
-
-    // 檢查今日是否有任意場次滿座（24 席）
     const soldOutCountToday = Object.values(occupiedByShow).filter((set) => set.size >= 24).length;
 
-    const state = TheaterStore.getState();
-    state.money = Math.max(0, (state.money || 0) + netTotal);
-    state.exp = (state.exp || 0) + 1; // 每天營業固定 +1 EXP
-
-    if (!state.stats || typeof state.stats !== 'object') state.stats = {};
-    const s = state.stats;
-    const rentedSet = new Set(Array.isArray(s.rentedDramaIds) ? s.rentedDramaIds : []);
-    activeShows.forEach((show) => {
-      if (show && show.drama && show.drama.id) rentedSet.add(show.drama.id);
-    });
-
-    s.daysOperated = (s.daysOperated || 0) + 1;
-    s.totalGuests = (s.totalGuests || 0) + dayStats.guests;
-    s.totalTicketsSold = (s.totalTicketsSold || 0) + dayStats.ticketsSold;
-    s.totalPopcornSold = (s.totalPopcornSold || 0) + dayStats.popcornSold;
-    s.totalDrinksSold = (s.totalDrinksSold || 0) + dayStats.drinksSold;
-    s.soldOutShows = (s.soldOutShows || 0) + soldOutCountToday;
-    if (unfinishedCount === 0) {
-      s.perfectKitchenDays = (s.perfectKitchenDays || 0) + 1;
-    }
-    s.rentedDramaIds = [...rentedSet];
-    s.totalRevenue = (s.totalRevenue || 0) + Math.max(0, netTotal);
-    s.maxDailyRevenue = Math.max(s.maxDailyRevenue || 0, netTotal);
-
-    if (!Array.isArray(state.ledger)) state.ledger = [];
-    state.ledger.push({
-      day: s.daysOperated,
-      guests: dayStats.guests,
-      ticketsSold: dayStats.ticketsSold,
-      ticketRevenue: dayStats.ticketRevenue,
-      foodRevenue: dayStats.foodRevenue,
+    TheaterStore.finishDay({
+      ...dayStats,
       penaltyTotal,
-      netTotal
+      netTotal,
+      soldOutShows: soldOutCountToday,
+      isPerfectKitchen: unfinishedCount === 0,
+      expGain: 1
     });
-
-    TheaterStore.saveState(state);
-    if (typeof TheaterStore.finishDay === 'function') {
-      TheaterStore.finishDay({
-        ...dayStats,
-        expGain: 0 // 已於上方固定 +1 EXP，避免重複加經驗
-      });
-    }
 
     let html = `
       <div class="summary-row"><span>今日接待組數</span><span>${dayStats.guests} 組</span></div>
