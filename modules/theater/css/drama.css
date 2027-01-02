@@ -403,18 +403,28 @@ body {
 
 .rental-card {
   position: relative;
-  width: 81%;
-  height: 81%;
-  background: var(--card-bg);
-  border-radius: 22px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
-  display: grid;
-  grid-template-columns: 33% 1fr;
-  gap: 5%;
-  padding: 5% 6% 4.5% 5.5%;
-  box-sizing: border-box;
+  isolation: isolate;          /* 確保偽元素只待在卡片內容後方 */
+  container-type: size;        /* 讓 ::before 可以精準互換寬高 */
+  background: transparent;     /* 移除原本的米白底色 */
+  border: none;
+  box-shadow: none;
+  padding: 5% 6%;              /* 留一點內距，避免內容壓到紙張邊緣 */
 }
 
+/* 將直立的 notepaper.png 旋轉 90 度變成橫式底圖 */
+.rental-card::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;               /* 旋轉後的寬 = 原本容器的高 */
+  height: 100cqw;              /* 旋轉後的高 = 原本容器的寬 */
+  transform: translate(-50%, -50%) rotate(90deg);
+  background: url('../../../assets/store/notepaper.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 18px 32px rgba(15, 9, 5, 0.55));
+  z-index: -1;
+  pointer-events: none;
+}
 /* 左欄 */
 .rental-left {
   display: flex;
