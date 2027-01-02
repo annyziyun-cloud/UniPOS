@@ -608,17 +608,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // 找零階段（錢箱與金色小碟子）
   // ================================
   function calculateCustomerPayment(total) {
-    const next10 = Math.ceil(total / 10) * 10;
-    const next50 = Math.ceil(total / 50) * 50;
-    const next100 = Math.ceil(total / 100) * 100;
-    const candidates = [next10, next50, next100];
-
-    if (next50 + 50 - total <= 100) {
-      candidates.push(next50 + 50);
+    if (window.UniPosUtils && typeof UniPosUtils.calculateCustomerPayment === 'function') {
+      return UniPosUtils.calculateCustomerPayment(total);
     }
-
-    const unique = [...new Set(candidates.filter((val) => val >= total))];
-    return pickRandom(unique);
+    return Math.ceil(total / 100) * 100;
   }
 
   function enterChangePhase() {
