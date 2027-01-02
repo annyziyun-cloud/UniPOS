@@ -754,6 +754,7 @@ document.addEventListener('DOMContentLoaded', () => {
       box.className = `food-addon-item${qty > 0 ? ' is-active' : ''}`;
       box.innerHTML = `
         <img src="${ITEM_IMAGES[menuId]}" alt="${ITEM_META[menuId].name}" />
+        <div class="food-addon-name">${ITEM_META[menuId].name}</div>
         <div class="food-stepper">
           <button type="button" data-dec="${menuId}" ${qty <= 0 ? 'disabled' : ''}>-</button>
           <span>${qty}</span>
