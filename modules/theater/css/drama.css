@@ -144,7 +144,7 @@ body {
   filter: brightness(1.08);
 }
 
-/* 剩餘天數標籤（置於木框正下方，對應 ex14.png） */
+/* 剩餘天數標籤（置於木框正下方） */
 .slot-days-badge {
   position: absolute;
   left: 50%;
@@ -240,7 +240,7 @@ body {
 }
 
 /* ================================
-   底部排片選擇抽屜（ex15.png）
+   底部排片選擇抽屜
 ================================ */
 .picker-drawer {
   position: absolute;
@@ -381,7 +381,7 @@ body {
 }
 
 /* ================================
-   劇目租借彈窗（ex16.png）
+   劇目租借彈窗（橫式 notepaper.png 底圖）
 ================================ */
 .rental-overlay {
   position: absolute;
@@ -403,12 +403,18 @@ body {
 
 .rental-card {
   position: relative;
-  isolation: isolate;          /* 確保偽元素只待在卡片內容後方 */
-  container-type: size;        /* 讓 ::before 可以精準互換寬高 */
-  background: transparent;     /* 移除原本的米白底色 */
+  width: 81%;
+  height: 81%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  gap: 5%;
+  padding: 5.5% 6.5%;
+  isolation: isolate;
+  container-type: size;
+  background: transparent;
   border: none;
   box-shadow: none;
-  padding: 5% 6%;              /* 留一點內距，避免內容壓到紙張邊緣 */
 }
 
 /* 將直立的 notepaper.png 旋轉 90 度變成橫式底圖 */
@@ -417,26 +423,29 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 100cqh;               /* 旋轉後的寬 = 原本容器的高 */
-  height: 100cqw;              /* 旋轉後的高 = 原本容器的寬 */
+  width: 100cqh;
+  height: 100cqw;
   transform: translate(-50%, -50%) rotate(90deg);
   background: url('../../../assets/store/notepaper.png') center / 100% 100% no-repeat;
   filter: drop-shadow(0 18px 32px rgba(15, 9, 5, 0.55));
   z-index: -1;
   pointer-events: none;
 }
+
 /* 左欄 */
 .rental-left {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
+  min-height: 0;
 }
 
 .rental-poster-wrap {
   position: relative;
   width: 100%;
+  max-height: 84%;
   aspect-ratio: 2 / 3;
   background: #ffffff;
   padding: 8px;
@@ -491,17 +500,18 @@ body {
 
 /* 租借按鈕 */
 .btn-rent {
-  min-width: 66%;
+  min-width: 68%;
   padding: 10px 24px;
   border-radius: 999px;
   background: #fbf5ea;
   border: 2px solid #8a6a4d;
   color: var(--ink);
   font-family: inherit;
-  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  font-size: clamp(1rem, 1.38vw, 1.3rem);
   font-weight: 700;
   letter-spacing: 0.12em;
   cursor: pointer;
+  white-space: nowrap;
   box-shadow: 0 4px 10px rgba(35, 24, 18, 0.18);
   transition: transform 0.15s ease, background-color 0.2s ease;
 }
@@ -524,8 +534,9 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding-top: 5%;
-  padding-bottom: 3%;
+  padding-top: 3%;
+  padding-bottom: 2%;
+  min-height: 0;
 }
 
 .rental-header {
@@ -537,35 +548,35 @@ body {
 
 .rental-title {
   margin: 0;
-  font-size: clamp(1.65rem, 2.65vw, 2.45rem);
+  font-size: clamp(1.6rem, 2.55vw, 2.4rem);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--ink);
 }
 
 .rental-stars {
-  font-size: clamp(1.35rem, 2.1vw, 1.95rem);
+  font-size: clamp(1.3rem, 2vw, 1.9rem);
   color: #7a5c43;
   letter-spacing: 4px;
 }
 
 .rental-genre {
   margin-left: auto;
-  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  font-size: clamp(1.05rem, 1.4vw, 1.32rem);
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
 }
 
 .rental-promo {
-  margin: 6% 0 0;
-  font-size: clamp(1.1rem, 1.52vw, 1.42rem);
-  line-height: 1.95;
+  margin: 5% 0 0;
+  font-size: clamp(1.08rem, 1.48vw, 1.38rem);
+  line-height: 1.9;
   letter-spacing: 0.09em;
   color: var(--ink);
 }
 
-/* 加成提示方格：適中比例並置底對齊 */
+/* 加成提示方格：置底對齊 */
 .rental-stats-box {
   margin-top: auto;
   background: var(--card-box);
@@ -574,10 +585,10 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  padding: 7.5% 6%;
+  gap: 16px;
+  padding: 6.5% 6%;
   text-align: center;
-  font-size: clamp(1.05rem, 1.42vw, 1.32rem);
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.5;
@@ -598,7 +609,7 @@ body {
   pointer-events: none;
 }
 
-/* 左右翻頁三角形（無頁碼、移除點擊白框） */
+/* 左右翻頁三角形 */
 .rental-arrow {
   position: absolute;
   top: 50%;
