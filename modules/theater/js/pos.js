@@ -73,8 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const AUDIO_BASE = '../../assets/audio/';
   const CUSTOMER_BASE = '../../assets/customer/';
 
-  const PHASE1_DURATION_SEC = 300; // 09:00 ~ 14:00
-  const PHASE2_DURATION_SEC = 180; // 14:00 ~ 17:00
+  const PHASE1_DURATION_SEC = 240; // 10:00 ~ 14:00
+  const PHASE2_DURATION_SEC = 120; // 14:00 ~ 16:00
   const GUEST_INTERVAL_MS = 8000;  // 客人與客人之間間隔 8 秒
   const MAX_TRAY_ITEMS = 4;
 
@@ -319,10 +319,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // 第一階段：時鐘與客人生成
   // ================================
   function startPhase1Timer() {
-    updateClockUI(9, phase1Elapsed, PHASE1_DURATION_SEC);
+    updateClockUI(10, phase1Elapsed, PHASE1_DURATION_SEC);
     phase1Timer = setInterval(() => {
       phase1Elapsed += 1;
-      updateClockUI(9, phase1Elapsed, PHASE1_DURATION_SEC);
+      updateClockUI(10, phase1Elapsed, PHASE1_DURATION_SEC);
       if (phase1Elapsed >= PHASE1_DURATION_SEC) {
         clearInterval(phase1Timer);
         phase1TimeUp = true;
