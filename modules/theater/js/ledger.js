@@ -33,14 +33,14 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: '累計售出 150 張電影票',
       target: 150,
       gold: 100,
-      exp: 35,
+      exp: 80,
       getValue: (s) => s.totalTicketsSold
     },
     {
       id: 'sold_out_10',
       title: '座無虛席',
-      desc: '累計 10 場劇目場次客滿（24 / 24 席）',
-      target: 10,
+      desc: '累計 5 場劇目場次客滿（24 / 24 席）',
+      target: 5,
       gold: 300,
       exp: 80,
       getValue: (s) => s.soldOutShows
