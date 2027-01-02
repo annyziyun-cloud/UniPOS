@@ -235,7 +235,7 @@ body {
   position: relative;
   width: 100%;
   min-height: 46%;
-  padding: 28px 36px 44px;
+  padding: 28px 36px 46px;
   box-sizing: border-box;
   background: transparent url('../../../assets/store/paper.png') center / 152% 158% no-repeat;
   border: none;
@@ -244,6 +244,32 @@ body {
   display: flex;
   align-items: center;
   cursor: pointer;
+}
+
+.dialogue-text {
+  margin: 0;
+  font-size: clamp(1.22rem, 1.7vw, 1.62rem);
+  line-height: 1.8;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+/* 重要資訊：特別放大 + 加粗 */
+.dialogue-text .key-info {
+  font-size: 1.22em;
+  font-weight: 900;
+  color: #1f1108;
+  padding: 0 3px;
+}
+
+.dialogue-next-hint {
+  position: absolute;
+  right: 26px;
+  bottom: 14px;
+  font-size: clamp(0.9rem, 1.12vw, 1.06rem);
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
 }
 
 /* 魔導平板氣泡面板 */
@@ -265,7 +291,7 @@ body {
 .card-heading {
   margin: 0 0 10px;
   text-align: center;
-  font-size: clamp(1.25rem, 1.75vw, 1.65rem);
+  font-size: clamp(1.3rem, 1.82vw, 1.72rem);
   font-weight: 900;
   letter-spacing: 0.12em;
 }
@@ -273,7 +299,7 @@ body {
 .card-subheading {
   margin: -4px 0 12px;
   text-align: center;
-  font-size: clamp(1rem, 1.3vw, 1.22rem);
+  font-size: clamp(1.02rem, 1.32vw, 1.25rem);
   font-weight: 700;
   color: var(--ink-soft);
 }
@@ -364,7 +390,7 @@ body {
   border: 1.5px dashed #8a6a4d;
   border-radius: 6px;
   font-family: inherit;
-  font-size: clamp(0.95rem, 1.22vw, 1.15rem);
+  font-size: clamp(0.98rem, 1.25vw, 1.18rem);
   font-weight: 700;
   color: var(--ink);
   background: rgba(255, 252, 245, 0.6);
@@ -378,7 +404,7 @@ body {
   background: #ffffff;
   color: var(--ink);
   font-family: inherit;
-  font-size: clamp(1rem, 1.3vw, 1.22rem);
+  font-size: clamp(1.02rem, 1.35vw, 1.25rem);
   font-weight: 900;
   cursor: pointer;
   box-shadow: 0 3px 8px rgba(15, 9, 5, 0.14);
@@ -403,7 +429,7 @@ body {
 }
 
 .seats-drama-name {
-  font-size: clamp(1.2rem, 1.65vw, 1.55rem);
+  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
   font-weight: 900;
   letter-spacing: 0.1em;
 }
@@ -411,7 +437,7 @@ body {
 .seats-ticket-badges {
   display: flex;
   gap: 14px;
-  font-size: clamp(0.98rem, 1.28vw, 1.2rem);
+  font-size: clamp(1rem, 1.3vw, 1.22rem);
   font-weight: 900;
 }
 
@@ -436,7 +462,7 @@ body {
   font-weight: 900;
   letter-spacing: 0.18em;
   border-radius: 4px;
-  font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+  font-size: clamp(0.98rem, 1.24vw, 1.18rem);
 }
 
 .seats-grid {
@@ -453,7 +479,7 @@ body {
   background: transparent;
   color: var(--ink);
   font-family: inherit;
-  font-size: clamp(0.92rem, 1.18vw, 1.12rem);
+  font-size: clamp(0.95rem, 1.22vw, 1.15rem);
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.14s ease, transform 0.12s ease;
@@ -511,7 +537,7 @@ body {
   align-items: center;
   gap: 8px;
   font-weight: 900;
-  font-size: clamp(1.1rem, 1.45vw, 1.35rem);
+  font-size: clamp(1.12rem, 1.48vw, 1.38rem);
 }
 
 .food-stepper button {
@@ -549,7 +575,7 @@ body {
 
 .receipt-title {
   margin: 0 0 12px;
-  font-size: clamp(1.2rem, 1.55vw, 1.48rem);
+  font-size: clamp(1.25rem, 1.6vw, 1.52rem);
   font-weight: 900;
   letter-spacing: 0.12em;
 }
@@ -559,7 +585,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: clamp(1rem, 1.28vw, 1.2rem);
+  font-size: clamp(1.02rem, 1.32vw, 1.24rem);
   font-weight: 700;
   overflow-y: auto;
 }
@@ -578,12 +604,12 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: clamp(1.15rem, 1.5vw, 1.42rem);
+  font-size: clamp(1.18rem, 1.55vw, 1.46rem);
   font-weight: 900;
 }
 
 .receipt-total-num {
-  font-size: 1.2em;
+  font-size: 1.22em;
   color: #1f1108;
 }
 
@@ -600,12 +626,12 @@ body {
   border: 2px solid #8a6a4d;
   text-align: center;
   font-weight: 900;
-  font-size: clamp(1.05rem, 1.35vw, 1.28rem);
+  font-size: clamp(1.08rem, 1.38vw, 1.32rem);
   background: rgba(255, 252, 245, 0.78);
 }
 
 .receipt-seat-label {
-  font-size: clamp(0.98rem, 1.22vw, 1.15rem);
+  font-size: clamp(1rem, 1.25vw, 1.18rem);
   font-weight: 700;
 }
 
@@ -621,7 +647,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(0.92rem, 1.18vw, 1.12rem);
+  font-size: clamp(0.95rem, 1.22vw, 1.15rem);
   font-weight: 900;
   background: rgba(255, 255, 255, 0.72);
 }
@@ -782,7 +808,7 @@ body {
 }
 
 .change-note strong {
-  font-size: 1.15em;
+  font-size: 1.18em;
   font-weight: 900;
   color: #1f1108;
 }
