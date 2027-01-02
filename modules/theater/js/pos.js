@@ -326,6 +326,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // 單次播放時間到音效（搭配轉場畫面同步出現）
+  function playTimeUpOnce() {
+    stopCountdownSfx();
+    try {
+      timeUpAudio.currentTime = 0;
+      timeUpAudio.play().catch(() => {});
+    } catch (_) {}
+  }
+
   // 平滑切換立繪（等圖片解碼完成後才淡入，徹底消除閃爍）
   function showGuestSpriteSmoothly(customer) {
     const sprite = el.guestSprite;
@@ -424,10 +433,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (remaining <= 0) {
         clearInterval(phase1Timer);
+        stopCountdownSfx();
         phase1TimeUp = true;
-        playTimeUpThen(() => {
-          if (!currentGuest) triggerTransitionToKitchen();
-        });
+        if (!currentGuest) triggerTransitionToKitchen();
       }
     }, 1000);
   }
@@ -1011,13 +1019,16 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(guestDelayTimer);
     el.waitingBadge.hidden = true;
 
+    // 若今日無人點餐，播完音效後直接進入打烊結算
     if (pendingOrders.length === 0) {
-      finishFullDay(0, 0);
+      playTimeUpThen(() => finishFullDay(0, 0));
       return;
     }
 
+    // 顯示「14:00 鈴聲響起，前往備餐。」並同步播放一次 sfx-timeup.mp3
     el.transitionOverlay.classList.add('is-open');
     el.transitionOverlay.setAttribute('aria-hidden', 'false');
+    playTimeUpOnce();
 
     transitionTimer = setTimeout(() => {
       el.transitionOverlay.classList.remove('is-open');
@@ -1246,7 +1257,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderOrderBanner();
-    if (currentOrderIdx >= pendingOrders.length) finishKitchenPhase();
+    if (currentOrderIdx >= pendingOrders.length) {
+      isKitchenRunning = false;
+      clearInterval(phase2Timer);
+      playTimeUpThen(() => finishKitchenPhase());
+    }
   }
 
   function finishKitchenPhase() {
