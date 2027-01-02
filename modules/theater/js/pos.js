@@ -169,25 +169,29 @@ document.addEventListener('DOMContentLoaded', () => {
     return arr;
   }
 
-  // 預設權重（1人10%、2-4人60%、5-6人15%、7-8人10%、9人5%）× 劇目人氣加成
+  // 基礎權重：1人 10%、2–4人 65%、5–6人 15%、7–8人 8%、9人 2%
+  // 人氣加成改為「額外 +1 張票的機率」，避免大團體被乘法直接推爆到 9 張
   function rollTicketCount(maxBuy, drama) {
     const roll = Math.random();
-    let base;
+    let count;
     if (roll < 0.10) {
-      base = 1;
-    } else if (roll < 0.70) {
-      base = randInt(2, 4);
-    } else if (roll < 0.85) {
-      base = randInt(5, 6);
-    } else if (roll < 0.95) {
-      base = randInt(7, 8);
+      count = 1;
+    } else if (roll < 0.75) {
+      count = randInt(2, 4);
+    } else if (roll < 0.90) {
+      count = randInt(5, 6);
+    } else if (roll < 0.98) {
+      count = randInt(7, 8);
     } else {
-      base = 9;
+      count = 9;
     }
 
     const popBonus = (drama && typeof drama.popularityBonus === 'number') ? drama.popularityBonus : 0;
-    const boosted = Math.round(base * (1 + popBonus));
-    return Math.max(1, Math.min(boosted, maxBuy));
+    if (Math.random() < popBonus) {
+      count += 1;
+    }
+
+    return Math.max(1, Math.min(count, maxBuy));
   }
 
   // 依劇目的 itemBonuses（類別或品項 ID）加權抽選餐點
