@@ -407,9 +407,10 @@ body {
   height: 81%;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 31% 1fr;
-  gap: 5%;
-  padding: 5.5% 6.5%;
+  grid-template-columns: 30% 1fr;
+  gap: 4%;
+  /* 保持背景不動，精準把內容收進紙面範圍內 */
+  padding: 23cqh 18.5cqw;
   isolation: isolate;
   container-type: size;
   background: transparent;
@@ -417,7 +418,7 @@ body {
   box-shadow: none;
 }
 
-/* 將直立的 notepaper.png 旋轉 90 度變成橫式底圖 */
+/* 將直立的 notepaper.png 旋轉 90 度變成橫式底圖（維持不變） */
 .rental-card::before {
   content: '';
   position: absolute;
@@ -432,25 +433,25 @@ body {
   pointer-events: none;
 }
 
-/* 左欄 */
+/* 左欄：縮小海報與按鈕間距 */
 .rental-left {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  justify-content: center;
+  gap: 8px;
   min-height: 0;
 }
 
 .rental-poster-wrap {
   position: relative;
-  width: 100%;
-  max-height: 84%;
+  height: 78%;
+  max-width: 100%;
   aspect-ratio: 2 / 3;
   background: #ffffff;
-  padding: 8px;
+  padding: 5px;
   box-sizing: border-box;
-  box-shadow: 0 6px 18px rgba(35, 24, 18, 0.28);
+  box-shadow: 0 4px 12px rgba(35, 24, 18, 0.25);
   overflow: hidden;
 }
 
@@ -469,14 +470,14 @@ body {
 
 .rental-lock-mask {
   position: absolute;
-  inset: 8px;
+  inset: 5px;
   background: rgba(38, 38, 40, 0.72);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 16px;
+  gap: 6px;
+  padding: 10px;
   text-align: center;
   color: #f4f1eb;
 }
@@ -486,39 +487,39 @@ body {
 }
 
 .lock-icon {
-  font-size: clamp(2.2rem, 3.4vw, 3.2rem);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
 }
 
 .lock-text {
   margin: 0;
-  font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+  font-size: clamp(0.72rem, 0.9vw, 0.88rem);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.6;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
-/* 租借按鈕 */
+/* 租借按鈕：縮小尺寸貼齊海報下方 */
 .btn-rent {
-  min-width: 68%;
-  padding: 10px 24px;
+  min-width: 76%;
+  padding: 5px 14px;
   border-radius: 999px;
   background: #fbf5ea;
-  border: 2px solid #8a6a4d;
+  border: 1.5px solid #8a6a4d;
   color: var(--ink);
   font-family: inherit;
-  font-size: clamp(1rem, 1.38vw, 1.3rem);
+  font-size: clamp(0.78rem, 1vw, 0.95rem);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(35, 24, 18, 0.18);
+  box-shadow: 0 3px 8px rgba(35, 24, 18, 0.18);
   transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
 .btn-rent:hover:not(:disabled) {
   background: #ffffff;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .btn-rent:disabled {
@@ -529,69 +530,68 @@ body {
   box-shadow: none;
 }
 
-/* 右欄：增加留白與呼吸感 */
+/* 右欄：縮小字級與段落間距 */
 .rental-right {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding-top: 3%;
-  padding-bottom: 2%;
+  padding: 1% 0;
   min-height: 0;
 }
 
 .rental-header {
   display: flex;
   align-items: baseline;
-  gap: 18px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .rental-title {
   margin: 0;
-  font-size: clamp(1.6rem, 2.55vw, 2.4rem);
+  font-size: clamp(1.15rem, 1.7vw, 1.55rem);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--ink);
 }
 
 .rental-stars {
-  font-size: clamp(1.3rem, 2vw, 1.9rem);
+  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
   color: #7a5c43;
-  letter-spacing: 4px;
+  letter-spacing: 2px;
 }
 
 .rental-genre {
   margin-left: auto;
-  font-size: clamp(1.05rem, 1.4vw, 1.32rem);
+  font-size: clamp(0.8rem, 1.02vw, 0.96rem);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
 
 .rental-promo {
-  margin: 5% 0 0;
-  font-size: clamp(1.08rem, 1.48vw, 1.38rem);
-  line-height: 1.9;
-  letter-spacing: 0.09em;
+  margin: 3% 0 0;
+  font-size: clamp(0.82rem, 1.04vw, 0.98rem);
+  line-height: 1.6;
+  letter-spacing: 0.06em;
   color: var(--ink);
 }
 
-/* 加成提示方格：置底對齊 */
+/* 加成提示方格：收緊內距與行距 */
 .rental-stats-box {
   margin-top: auto;
   background: var(--card-box);
-  border-radius: 8px;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 6.5% 6%;
+  gap: 6px;
+  padding: 4% 5%;
   text-align: center;
-  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  font-size: clamp(0.82rem, 1.04vw, 0.98rem);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  line-height: 1.5;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
   color: var(--ink);
 }
 
@@ -599,12 +599,12 @@ body {
   margin: 0;
 }
 
-/* 左下角裝飾放映機 */
+/* 左下角裝飾放映機：貼近紙張左下角 */
 .rental-projector-deco {
   position: absolute;
-  left: -3.5%;
-  bottom: -6%;
-  width: 15.5%;
+  left: 11%;
+  bottom: 13%;
+  width: 11%;
   height: auto;
   pointer-events: none;
 }
